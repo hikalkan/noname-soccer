@@ -1,0 +1,1 @@
+export{t as World}from"./world-BPv8XuTW.js";
