@@ -1,1 +1,0 @@
-export{t as World}from"./world-y4uojVhR.js";
