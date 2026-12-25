@@ -1,0 +1,11 @@
+The commentators of Son Dakika
+
+voice.bin / voice.json         Turkish, 933 clips
+voice-en.bin / voice-en.json   English, 947 clips
+
+All of them are the original recordings of the author's earlier football game, taken over unchanged apart from level and
+compression (art/pack_commentary.py). They were made for that game with ElevenLabs eleven_v3 and two voices of its own from
+ElevenLabs Voice Design, "Noname Soccer announcer tr A" and
+"Noname Soccer announcer en A": synthetic voices, no imitation of a real person. Licence: ElevenLabs
+Terms of Service, paid plan (Creator), commercial use of output generated while subscribed. These are static files: the game
+does not talk to any speech service.
