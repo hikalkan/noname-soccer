@@ -4618,18 +4618,24 @@ uniform sampler2D uKit, uNum, uMask, uMask2;
 uniform vec3 uHair, uShorts, uSocks, uBand, uAccent, uNumCol, uBoot, uShirt2, uGlove, uSleeve;
 uniform float uBeard, uFade, uWet, uTime, uKeeper, uDirt, uCaptain;
 flat varying float vReg; float gReg, gCloth;
+float grey(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
+/** 1 for black, navy, purple, dark red and dark green, 0 for all that is as light as orange, yellow or white */
+float dusky(vec3 c) { return 1. - smoothstep(.10, .38, grey(c)); }
+/** metres that a trim of that width lacks to be a pixel and a half wide, never more than three centimetres. Only for one that is brighter than its cloth */
+float grow(float wide, vec3 cloth) { return clamp(1.1 * gPx - wide, 0., .03) * smoothstep(.04, .12, grey(uAccent) - grey(cloth)); }
 `,l1=`
 {
   vec4 mk = texture2D(uMask, vNormalMapUv);
   gReg = floor(vReg + 0.5); gAO = mk.r; gRough = 0.8; gSkin = 0.; gCloth = 0.; gSpec = 1.; gSoft = 0.; gBump = vec3(0.); gPx = length(fwidth(vRest));
   vec3 p = vRest, col = vec3(1.);
   float ax = abs(p.x);
+  float far = smoothstep(14., 21., 2. * vViewPosition.z / projectionMatrix[1][1]), worn = 0.;      // metres the picture is high where he stands, as in fill(): 4.5 around a scorer, 12 in the close match camera, 25 in the wide one, 20 and more in the panorama
   // every texture fetch lives outside the branches: conditional fetches break the D3D11 shader compiler
   vec2 m2 = textureLod(uMask2, vNormalMapUv, max(2.2 * smoothstep(-.03, .03, vRest.z), log2(gPx * 400.))).rg;       // beard and hairline are painted with a hard edge, two millimetres a texel: on the face a softer copy, single hairs do the rest
   float back = step(vRestN.z + p.z * 3., 0.0);
   float isShort = step(1.5, gReg) * step(gReg, 2.5);
-  vec2 kuv = vec2(mix(p.x, -p.x, back) / .9 + .5, 1. - (p.y - .84) / .72);
-  vec3 kitCol = texture2D(uKit, vec2((clamp(kuv.x, .002, .998) + back) * .5, clamp(kuv.y, .002, .998))).rgb;
+  vec2 kuv = vec2(mix(p.x, -p.x, back) / .9 + .5, 1. - (p.y - .84) / .72), kat = vec2((clamp(kuv.x, .002, .998) + back) * .5, clamp(kuv.y, .002, .998));
+  vec3 kitCol = texture2D(uKit, kat).rgb, kitSoft = textureLod(uKit, kat, max(log2(gPx * 3200.), 0.)).rgb;      // kitSoft: the same place four pixels wide. The picture has 1138 texels a metre
   vec2 nq = mix(vec2((-p.x + .15) / .30, (1.425 - p.y) / .30), vec2((p.x - .062) / .10, (.79 - p.y) / .12), isShort);
   vec2 nin = step(vec2(0.), nq) * step(nq, vec2(1.));
   vec2 glyph = texture2D(uNum, vec2((clamp(nq.x, .004, .996) + isShort) * .5, clamp(nq.y, 0., 1.))).rg * nin.x * nin.y * mix(back, step(0., p.z), isShort);
@@ -4645,21 +4651,24 @@ flat varying float vReg; float gReg, gCloth;
       vec4 made = glove(p, u); col = uGlove * mix(.72, 1., made.z);          // grey foam in the palm, a white back
       col = mix(mix(mix(col, uShirt2, made.w), uSleeve, made.x), uShirt2, made.y);          // dark stretch cloth, a strap in the colour of his shirt
     } else {
-      col = kitCol;
+      worn = far * dusky(uSleeve); vec3 line = kitCol - kitSoft;          // what is brighter than the cloth around it and thinner than its pixel has lost its colour to it. That comes back, but nothing gets brighter that is bright already
+      col = min(kitCol + line * 1.6 * worn * smoothstep(.03, .08, grey(line)) * (1. - smoothstep(.18, .50, grey(kitCol))), 1.);
       if (gReg > 5.5) col = uSleeve;
-      float edge = gReg < 1.5 ? smoothstep(.1745, .1755, u) * step(.24, ax) : 0.;
-      float neck = gReg < 1.5 ? smoothstep(.0008, -.0008, collar(p)) : 0.;
+      float slack = worn * grow(.024, uSleeve);                              // collar and cuffs grow over the shirt, with a softer edge
+      float edge = gReg < 1.5 ? smoothstep(.1745 - 1.5 * slack, .1755 - .5 * slack, u) * step(.24, ax) : 0.;
+      float neck = gReg < 1.5 ? smoothstep(.0008 + 1.5 * slack, -.0008 + .5 * slack, collar(p)) : 0.;
       col = mix(col, uAccent, max(edge, neck));
       col = mix(col, uAccent * .25, glyph.g * (1. - glyph.r) * .8); col = mix(col, uNumCol, glyph.r);
     }
   } else if (gReg < 2.5) {
-    col = uShorts;
-    float sd = smoothstep(.0245, .0235, abs(p.z + .002)) * step(.12, ax);
+    col = uShorts; worn = far * dusky(uShorts);
+    float side = .5 * worn * grow(.048, uShorts), hem = worn * grow(.025, uShorts);
+    float sd = smoothstep(.0245 + 1.5 * side, .0235 + .5 * side, abs(p.z + .002)) * step(.12, ax);
     col = mix(col, uAccent, sd);
-    col = mix(col, uAccent, smoothstep(.638, .636, p.y) * .9);
+    col = mix(col, uAccent, smoothstep(.638 + 1.5 * hem, .636 + .5 * hem, p.y) * .9);
     col = mix(col, uAccent, glyph.r);
   } else if (gReg < 3.5) {
-    col = uSocks;
+    col = uSocks; worn = far * dusky(uSocks);
     float b = step(.422, p.y) + step(.385, p.y) * step(p.y, .400) + step(.355, p.y) * step(p.y, .370);
     col = mix(col, uBand, clamp(b, 0., 1.)) * .92;
   } else {
@@ -4678,6 +4687,11 @@ flat varying float vReg; float gReg, gCloth;
   float dn = vn(p * 21. + 3.) * .6 + vn(p * 63.) * .4;
   float dirt = uDirt * smoothstep(.36, .92, dn) * smoothstep(.80, .38, p.y) * step(gReg, 4.5);
   col = mix(col, col * .45 + vec3(.050, .072, .016), dirt * .62);
+  if (worn > 0.) {          // the form of dark cloth: what looks up to the lamps a little lighter, the rest deeper in its own tone, most where it is as green as the lawn and not at all where it is nearly black. And a narrow edge on top, as the lamps leave it on any polyester
+    vec3 n = normalize(vNormal); float deep = worn * dusky(col), up = smoothstep(.15, .75, dot(n, viewMatrix[1].xyz)), rim = 1. - clamp(dot(n, normalize(vViewPosition)), 0., 1.), lawn = smoothstep(.2, .5, 1. - max(col.r, col.b) / max(col.g, .002));
+    col *= 1. + deep * mix(-(.10 + .22 * lawn) * smoothstep(.01, .05, grey(col)), .08, up);
+    col += deep * .10 * rim * rim * rim * up * mix((col + .02) / (max(col.r, max(col.g, col.b)) + .02), vec3(1.), .5);
+  }
   gAO = mix(1., gAO, .92);
   gAO += (1. - gAO) * (1. - gAO) * .42 * (step(.5, gReg) * step(gReg, 2.5) + step(5.5, gReg));          // baked with his arms and legs hanging: in armpit, crotch and hem it is never as black as that, thin cloth lets light through
   diffuseColor.rgb = col;
