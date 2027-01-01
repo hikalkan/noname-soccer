@@ -1,21 +1,77 @@
-MIT License
+Noname Soccer Source Available License 1.0
 
 Copyright (c) 2027 Halil İbrahim Kalkan
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Scope
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+This license covers the original code and documentation of Noname Soccer
+(the "Software"), including the game, website, room service, tools and
+compiled forms of the code. It applies to copies and modified versions,
+including extracts. Third-party components retain their own licenses.
+Names, logos, artwork, models, audio, fonts and other media are subject
+to separate rights. See ASSETS.md for details.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. What you may do
+
+Subject to these terms, the rights holders grant you a worldwide,
+non-exclusive, royalty-free, non-transferable license to:
+
+- Read, download, copy, build, run and modify the Software privately for
+  non-commercial personal play, study, experimentation and testing.
+  You may serve local builds on a private network for these purposes.
+- Fork the official repository on GitHub, push changes to your fork and
+  share patches and pull requests there to discuss, test and contribute
+  changes to https://github.com/hikalkan/noname-soccer. This includes
+  running automated checks and committing the generated play/ files
+  required for review.
+
+Keep this license and all applicable copyright and attribution notices
+with your copies. You may link to the official game and share screenshots
+and recordings of your own gameplay.
+
+3. What requires permission
+
+Except as allowed above, you need prior written permission from the
+relevant rights holders to:
+
+- Publish, distribute, sublicense, sell or otherwise make the Software
+  available to others, in source or compiled form, free or paid.
+- Host a playable copy for others, including on GitHub Pages, embed the
+  game on another site, or release it through a store or download service.
+- Incorporate the Software into another distributed product or use it
+  commercially, including in a competing game or a paid service.
+
+These limits apply even if you rename the game, replace all media,
+change the gameplay or give credit. Approval of a contribution does
+not authorize a separate release. No trademark rights are granted.
+
+4. Contributions
+
+You retain ownership of your original contributions. By intentionally
+submitting a contribution for inclusion in Noname Soccer, you confirm
+that you have authority to grant the following rights. Identify any
+third-party material and its terms when submitting it.
+
+You license your contribution to recipients under this license. You also
+grant Halil İbrahim Kalkan a worldwide, non-exclusive, royalty-free,
+irrevocable license for the duration of copyright to use, reproduce,
+adapt, translate, modify, publish, distribute, publicly perform, display,
+communicate to the public and make available your contribution as part
+of Noname Soccer, its promotion and future versions. This includes the
+right to sublicense those rights under other terms and to sell or
+otherwise commercialize those versions on any platform.
+
+5. Other rights and termination
+
+All rights not expressly granted are reserved. Nothing here limits rights
+under applicable law, GitHub's terms for public repositories or a separate
+license you already hold, including MIT permissions for earlier copies.
+Your permissions under this license end if you breach its terms. The
+rights you granted for previous contributions survive termination.
+
+6. Disclaimer
+
+To the extent permitted by law, the Software is provided "as is", without
+warranty of any kind, including merchantability, fitness for a particular
+purpose and non-infringement. The authors and rights holders are not
+liable for claims, damages or losses arising from the Software or its use.

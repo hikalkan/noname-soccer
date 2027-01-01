@@ -122,6 +122,7 @@ kbd{display:inline-block;border:1px solid #c9d1da;box-shadow:0 2px 0 #c9d1da;bac
 .frames{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
 .frames img{transition:transform .35s ease}
 .frames .shot:hover img{transform:scale(1.04)}
+.source p a{text-decoration:underline}
 .source{background:var(--gold)}
 .source .wrap{justify-content:space-between;gap:40px;padding-block:58px}
 .source p{max-width:720px;color:var(--ink);margin-top:16px}

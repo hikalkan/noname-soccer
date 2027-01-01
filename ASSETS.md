@@ -1,12 +1,12 @@
 # Code, art and sound
 
-The [MIT license](LICENSE) covers the original source code, including the game, the website, the signaling service and the art tools. It also covers the original documentation. Bundling media in a build leaves the rights in that media unchanged.
+The [Noname Soccer Source Available License 1.0](LICENSE) covers the original source code, including the game, the website, the signaling service and the art tools. It also covers the original documentation. Bundling media in a build leaves the rights in that media unchanged.
 
 ## Game and promotional material
 
-You can run the included game locally and share your own gameplay footage. To distribute a fork with media or branding, check the rights for each item and obtain any necessary permissions or supply your own replacements.
+You can run the included game locally, test changes, share your own gameplay footage and keep bundled files in a GitHub contribution fork. Publishing a separate build requires written permission under the [license](LICENSE) even if you supply all your own media. You also need appropriate rights for any media and branding you distribute.
 
-- The Noname Soccer name and logo, club artwork, player and stadium models, textures, animations, promotional footage, artwork, recordings and trailer soundtrack are separate from the MIT grant. Rights in these materials are reserved by their respective owners.
+- The Noname Soccer name and logo, club artwork, player and stadium models, textures, animations, promotional footage, artwork, recordings and trailer soundtrack are separate from the software license. Rights in these materials are reserved by their respective owners.
 - The advertising boards use [Volosoft product marks](game/public/assets/sponsors/CREDITS.md) with the owner's permission for this game. That permission does not extend to other uses.
 - The game plays pre-rendered match effects and [Turkish and English commentary](game/public/assets/voice-credits.txt) created with ElevenLabs. No API key or speech request is needed to play. Source takes are not distributed.
 - The two trailers use captured gameplay, edited in-game sounds and commentary, and an original instrumental generated with OpenAI Sound. The same conditions apply to the web encodes, sample clips and stills.

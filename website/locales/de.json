@@ -58,8 +58,8 @@
     "Halten"
   ],
   "remap": "Mit F2 kannst du im Menü die Tasten anpassen und testen.",
-  "source": "Open Source",
-  "sourceLead": "Lies den Code, starte ein lokales Spiel oder hilf bei der Fehlerbehebung. Der Code steht unter der MIT-Lizenz. Für Grafik, Ton und Logos gelten eigene Bedingungen.",
+  "source": "Quellcode",
+  "sourceLead": "Lies den Code, spiele lokal oder schlage eine Änderung auf GitHub vor. Besprich deinen Vorschlag und warte vor Beginn auf die Zustimmung.",
   "ui": [
     "Sprache",
     "Schließen",
@@ -98,7 +98,7 @@
   ],
   "terms": [
     "Du darfst Noname Soccer kostenlos spielen und Videos deiner Spiele teilen. Lade nur Personen ein, denen du vertraust. Halte Raumcodes geheim.",
-    "Der Quellcode steht unter der MIT-Lizenz im Repository. Für Namen, Logo, Marken der Sponsoren, Aufnahmen, Schriften und weitere Medien gelten gesonderte Bedingungen. Lies vor einer Nutzung die Hinweise im Repository.",
+    "Für den Originalcode gilt die Noname Soccer Source Available License 1.0. Um das Spiel oder eine geänderte Version zu veröffentlichen, für andere zu hosten, zu verbreiten oder kommerziell zu nutzen, brauchst du vorab eine schriftliche Genehmigung. Für Medien, Schriften und Marken gelten eigene Bedingungen.",
     "Dieses unabhängige Spiel wird in seiner aktuellen Form angeboten. Online-Spiele hängen von der Netzwerkverbindung ab. Nutze die Projektseite für Fragen und Feedback."
   ]
 }

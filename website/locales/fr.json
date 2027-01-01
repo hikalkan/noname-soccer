@@ -58,8 +58,8 @@
     "Maintenir"
   ],
   "remap": "Appuie sur F2 dans le menu pour modifier et tester les commandes.",
-  "source": "Code ouvert",
-  "sourceLead": "Consulte le code, lance un match en local ou propose une correction. Le code est sous licence MIT. Les images, sons et logos ont leurs propres conditions.",
+  "source": "Code source",
+  "sourceLead": "Lis le code, joue en local ou propose une modification sur GitHub. Discute de ton idée et attends son approbation avant de commencer.",
   "ui": [
     "Langue",
     "Fermer",
@@ -98,7 +98,7 @@
   ],
   "terms": [
     "Tu peux jouer gratuitement à Noname Soccer et partager des vidéos de tes matchs. N’invite que des personnes de confiance et garde les codes de salon privés.",
-    "Le code source est sous la licence MIT du dépôt. Le nom, le logo, les marques des sponsors, les enregistrements, les polices et autres médias ont des conditions distinctes. Consulte les mentions du dépôt avant toute réutilisation.",
+    "Le code original est régi par la Noname Soccer Source Available License 1.0. Une autorisation écrite préalable est nécessaire pour publier, héberger pour des tiers, distribuer ou exploiter commercialement le jeu ou une version modifiée. Les médias, les polices et les marques ont leurs propres conditions.",
     "Ce jeu indépendant est proposé en l’état. Les matchs en ligne dépendent de la qualité du réseau. Utilise la page du projet pour tes questions ou suggestions."
   ]
 }

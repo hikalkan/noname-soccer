@@ -44,16 +44,18 @@ The build replaces `play/` with the current game and assembles `_site/`. Make ga
 
 The release checks cover local links, language pages, included assets, game languages, room protocol, saved moments and synchronized play. Use two browser windows to test a friendly locally. The [online guide](rooms/README.md) covers production pairing and relay tests.
 
-## Hosting
+## Official hosting
 
-GitHub Pages serves the contents of `_site/` at the site root. Use GitHub Actions as the Pages source. The workflow builds and tests pull requests. It publishes only from `main`. The official game uses Supabase Realtime for short codes and Cloudflare TURN for relaying traffic when necessary. The existing services run independently of Pages. See [release steps](RELEASING.md) for the launch sequence.
-
-For a game-only deployment, copy `play/` to a static HTTP host. Configure a room service for short codes or exchange connection cards manually. Set `VITE_ROOMS_URL` at build time for a custom signaling URL. On a fork, replace the website domain, analytics property, project links and branded material with your own.
+GitHub Pages serves the contents of `_site/` at the site root. The workflow builds and tests pull requests. Only the official repository publishes from `main`. The official game uses Supabase Realtime for short codes and Cloudflare TURN for relaying traffic when necessary. See the [release checklist](RELEASING.md) for authorized deployments.
 
 ## Contributing
 
-Include the relevant test results with a change. For gameplay or rendering issues, a saved moment, the controls used, the browser and a screenshot can help reproduce the problem. Never share private room codes or connection cards publicly.
+[Open or join a GitHub issue](https://github.com/hikalkan/noname-soccer/issues) and wait for a maintainer to approve the proposed change before starting development. Keep matches quick and fair, test your changes and include the results in your pull request. See the [contribution guide](CONTRIBUTING.md) for examples, testing instructions and contribution terms.
 
 ## License
 
-Original code is under the [MIT license](LICENSE), copyright © 2027 Halil İbrahim Kalkan. See [ASSETS.md](ASSETS.md) for the separate rights and credits for game media, fonts, sponsor marks and third-party software.
+Copyright © 2027 Halil İbrahim Kalkan. The original code and documentation are available under the [Noname Soccer Source Available License 1.0](LICENSE).
+
+You can study the code, play and experiment locally, fork the repository and contribute changes. Publishing or hosting a separate version, distributing the code outside the contribution process or using it commercially requires prior written permission, even if you change the name or replace the graphics. You can share your gameplay footage and link to the [official game](https://nonamesoccer.com/play/).
+
+See [ASSETS.md](ASSETS.md) for separate rights and credits for game media, fonts, sponsor marks and third-party software.

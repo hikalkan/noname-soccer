@@ -58,8 +58,8 @@
     "Basılı tut"
   ],
   "remap": "Tuşları değiştirmek ve denemek için menüde F2’ye bas.",
-  "source": "Açık kaynak",
-  "sourceLead": "Kodu incele, bilgisayarında maç yap veya bir hatayı gider. Kaynak kodu MIT lisanslıdır. Görseller, sesler ve logoların kullanım koşulları ayrıdır.",
+  "source": "Kaynak kodu",
+  "sourceLead": "Kodu incele, bilgisayarında oyna veya GitHub’da değişiklik öner. Geliştirmeye başlamadan önce önerini tartış ve onay al.",
   "ui": [
     "Dil",
     "Kapat",
@@ -98,7 +98,7 @@
   ],
   "terms": [
     "Noname Soccer’ı ücretsiz oynayabilir ve maç görüntülerini paylaşabilirsin. Yalnızca güvendiğin kişileri davet et ve oda kodunu gizli tut.",
-    "Kaynak kodu depodaki MIT lisansıyla sunulur. İsim, logo, sponsor markaları, kayıtlar, yazı tipleri ve diğer içeriklerin kullanım koşulları ayrıdır. Bunları kullanmadan önce depodaki açıklamaları incele.",
+    "Özgün kod Noname Soccer Source Available License 1.0 kapsamındadır. Oyunu veya değiştirilmiş bir sürümünü yayımlamak, başkalarının erişimine açmak, dağıtmak ya da ticari amaçla kullanmak için önceden yazılı izin gerekir. Medya dosyaları, yazı tipleri ve markalar ayrı koşullara tabidir.",
     "Bu bağımsız oyun mevcut haliyle sunulur. Çevrimiçi oyun deneyimi ağ koşullarına bağlıdır. Soruların ve görüşlerin için proje sayfasını kullanabilirsin."
   ]
 }

@@ -1,6 +1,6 @@
 # Noname Soccer · Arcade Football
 
-[Play now](https://nonamesoccer.com/play/) · [Project overview](../README.md) · [Saved moments](docs/saved-moments.md) · [Licenses and credits](../ASSETS.md)
+[Play now](https://nonamesoccer.com/play/) · [Project overview](../README.md) · [Saved moments](docs/saved-moments.md) · [Contributing](../CONTRIBUTING.md) · [Licenses and credits](../ASSETS.md)
 
 Play 3D arcade football in your browser. Take on the computer, share a screen with a friend on the same or opposing teams, or play a friend online. All eight clubs have equally skilled outfield players and evenly matched keepers. Pick the kit you like. The clubs, players, kits and stadium are fictional, the music is original, and the pitchside ads feature Volosoft products.
 
@@ -421,7 +421,7 @@ Run these commands from `game/`. For a full website release including the commit
 - `src/game` contains the simulation, rules, AI and camera. The simulation runs at 60 steps per second and is deterministic for the same seed and inputs.
 - `src/render` handles stadiums, grass, spectators and effects. `src/player` handles models and animation. `src/audio` covers the pitch, crowd, commentary and music.
 - `src/ui` contains menus, the HUD, controls, settings and analysis. `src/training` holds the drills, `src/marks` the F8 recordings, `src/video` the goal recorder and `src/core` the input system and shared utilities.
-- `src/net` handles online matches. The development and preview servers include an in-memory room service. A static `dist/` export needs a separate service for short codes. The official site uses [Supabase and Cloudflare](../rooms/README.md). For self-hosting, run `node tools/rooms.mjs` and forward the game's `api/rooms` requests to it. [The server source](tools/rooms.mjs) lists settings for STUN, TURN and reverse proxies.
+- `src/net` handles online matches. The development and preview servers include an in-memory room service. A static `dist/` export needs a separate service for short codes. The official site uses [Supabase and Cloudflare](../rooms/README.md). For [authorized hosting](../LICENSE), run `node tools/rooms.mjs` and forward the game's `api/rooms` requests to it. [The server source](tools/rooms.mjs) lists settings for STUN, TURN and reverse proxies.
 - See [match.ts](src/match.ts) for match settings, [cup.ts](src/cup.ts) for cup progress, [formations.ts](src/formations.ts) for formations and [presentation.ts](src/presentation.ts) for presentation. Browser preference keys start with `sd.`.
 
 ### Audio and visual assets

@@ -134,7 +134,7 @@ function home(l) {
 <div class="frames">${shots.map((s,i)=>`<button class="shot" data-photo="${i}" aria-label="${c.photo[i]}">${image(s,c.photo[i])}${icon('open')}</button>`).join('')}</div>
 </div></section>
 <section id="source" class="source"><div class="wrap">
-<div><h2>${c.source}</h2><p>${c.sourceLead}</p></div>
+<div><h2>${c.source}</h2><p>${c.sourceLead} <a href="${repo}/blob/main/LICENSE">LICENSE</a> · <a href="${repo}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a></p></div>
 <a class="btn dark" href="${repo}"><span>${icon('code')} GitHub ${icon('go')}</span></a></div>
 </section>
 <dialog id="player" aria-label="${c.trailer}">
@@ -181,7 +181,7 @@ for (const l of langs) {
     const toggle = `<label class="consent"><input type="checkbox" id="analytics"> ${c.extras[2]}</label>`;
     const content = `<article class="wrap section"><a class="back" href="/${l}/">${icon('back')} ${c.ui[5]}</a><h1>${label}</h1>
       ${c[key].map((t,i)=>`<p>${t}</p>${key==='privacy'&&i===1?toggle:''}`).join('\n')}
-      <a href="${repo}/blob/main/ASSETS.md">ASSETS.md</a> · <a href="${repo}">GitHub</a></article>`;
+      <a href="${repo}/blob/main/LICENSE">LICENSE</a> · <a href="${repo}/blob/main/ASSETS.md">ASSETS.md</a> · <a href="${repo}">GitHub</a></article>`;
     write(`${l}/${key}/index.html`,layout(l,content,key+'/',label));
     urls.push(`${host}/${l}/${key}/`);
   }
