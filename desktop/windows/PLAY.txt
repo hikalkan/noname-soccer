@@ -1,0 +1,16 @@
+Noname Soccer
+
+Extract the whole folder before opening NonameSoccer.exe.
+Play offline against the CPU or locally with a friend. For online matches,
+create a room and share its code or link. Both players need the same game rules.
+
+F2       Controls and gamepad layouts
+F3       Settings and version
+F7       Goal video
+F8       Save a moment
+Alt+Enter or F11   Toggle full screen
+Esc or Start       Pause
+
+Settings and saved moments belong to this Windows account.
+The portable build has no automatic updater. Get official builds from
+https://github.com/hikalkan/noname-soccer/releases

@@ -1,5 +1,6 @@
 // Official rooms use Supabase Realtime. Self-hosted games can use /api/rooms or exchange cards by hand.
 // Each of the four ways runs until the connection is open or throws a Fault, and leaves nothing behind when its signal is aborted: no room, no peer connection, no timer.
+import { desktop } from '../core/platform.ts';
 import { whole } from './code.ts';
 import { Dial, Fault, type Link, type Why } from './dial.ts';
 
@@ -9,7 +10,7 @@ export interface Trip {
   /** the room is open under this code */ room(code: string): void; /** and that long, ms */ left(ms: number): void; /** the other one is there, from here on it takes seconds. wide = it goes over the internet, which both have to want */ met(wide: boolean): void;
   /** without a server: our card, for the friend */ card(text: string): void; /** and his answer */ reply(): Promise<string>;
 }
-const official = () => !import.meta.env?.VITE_ROOMS_URL && ['nonamesoccer.com', 'www.nonamesoccer.com'].includes(location.hostname);
+const official = () => !import.meta.env?.VITE_ROOMS_URL && (desktop || ['nonamesoccer.com', 'www.nonamesoccer.com'].includes(location.hostname));
 interface Seat { code: string; key: string }
 interface Answer extends Seat { error?: string; left: number; wide: boolean; ice: RTCIceServer[]; text: string | null; met: boolean }
 

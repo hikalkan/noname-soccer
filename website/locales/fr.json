@@ -91,7 +91,7 @@
     "Rejouer"
   ],
   "privacy": [
-    "Le navigateur conserve tes préférences, ta progression en coupe et les actions enregistrées. Tu peux les effacer dans ses paramètres.",
+    "Le navigateur conserve tes préférences, ta progression en coupe et les actions enregistrées. Tu peux les effacer dans ses paramètres. Sous Windows, le jeu enregistre ces données et les réglages de la fenêtre dans le profil local de la personne connectée. Les vidéos et les actions exportées restent dans le dossier choisi. Le jeu de bureau n’utilise pas l’outil de mesure d’audience du site.",
     "GitHub Pages héberge le site et le jeu. Google Analytics mesure les visites du site uniquement si tu l’actives ci-dessous. Tu peux le désactiver ici à tout moment.",
     "Les codes de salon utilisent Supabase pour échanger les informations de connexion. Ton adversaire peut voir ton adresse IP. En mode Internet, le jeu peut utiliser les serveurs STUN de Cloudflare ou de Google et le relais TURN de Cloudflare. Pour limiter les abus, Supabase enregistre ton adresse IP et l’heure de la demande de relais. Les entrées de plus d’un jour sont supprimées au contrôle suivant.",
     "Pour toute question de confidentialité, contacte Halil İbrahim Kalkan sur la page du projet. N’y publie aucune donnée privée."

@@ -6,7 +6,11 @@
     "build": "node tools/release.mjs",
     "site": "node tools/release.mjs --site-only",
     "preview": "node tools/preview.mjs",
-    "test": "node tools/check.mjs"
+    "test": "node tools/check.mjs",
+    "desktop:dev": "node desktop/build.mjs dev",
+    "desktop:windows": "node desktop/build.mjs windows",
+    "desktop:msix": "node desktop/build.mjs msix",
+    "desktop:test": "node desktop/test.mjs"
   },
   "engines": { "node": ">=24" }
 }

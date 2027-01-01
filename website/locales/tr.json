@@ -91,7 +91,7 @@
     "Tekrar"
   ],
   "privacy": [
-    "Site ve oyun tercihlerini, kupa ilerlemeni ve kaydettiğin pozisyonları tarayıcında tutar. Tarayıcı ayarlarından bu verileri silebilirsin.",
+    "Site ve oyun tercihlerini, kupa ilerlemeni ve kaydettiğin pozisyonları tarayıcında tutar. Tarayıcı ayarlarından bu verileri silebilirsin. Windows uygulaması bu verileri ve pencere ayarlarını o anki kullanıcının bilgisayardaki profilinde saklar. Dışa aktardığın videolar ve pozisyon dosyaları seçtiğin klasörde kalır. Masaüstü oyunu, web sitesinin ziyaret ölçümünü kullanmaz.",
     "Site ve oyun GitHub Pages üzerinden sunulur. Google Analytics yalnızca aşağıdan açarsan site ziyaretlerini ölçer. İstediğin zaman buradan kapatabilirsin.",
     "Kısa oda koduyla buluşurken bağlantı bilgileri Supabase üzerinden paylaşılır. Rakibin IP adresini görebilir. İnternet modunda bağlantı için Cloudflare veya Google STUN, gerektiğinde maçı aktarmak için Cloudflare TURN kullanılır. Kötüye kullanımı sınırlamak için Supabase, aktarım isteğinin zamanını ve IP adresini kaydeder. Bir günden eski kayıtlar bir sonraki kontrolde silinir.",
     "Gizlilikle ilgili soruların için proje sayfasından Halil İbrahim Kalkan’a ulaşabilirsin. Herkese açık yazışmalarda kişisel bilgilerini paylaşma."

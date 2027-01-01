@@ -57,6 +57,7 @@ These match and menu shortcuts are fixed.
 | Keyboard | Gamepad | Action |
 | --- | --- | --- |
 | Esc or P | Start | Pause |
+| F11 or Alt+Enter | | Toggle full screen in the [Windows app](../desktop/README.md) |
 | Enter or click | A | Skip a goal replay, play of the match, highlights or ceremony |
 | L | Select | Cycle through Close, Medium, Wide and Panoramic during a match |
 | M / N | | Toggle sound / menu music |
@@ -250,6 +251,8 @@ Each gamepad can have its own bindings. In two-player mode, pressing Select open
 - Kits are selected automatically. A team switches to its second kit if colors clash with the other team or the snow. Keepers and officials wear colors distinct from both teams.
 
 ## Online play (F)
+
+The Windows app and the browser game can play together when their match rules are compatible. Desktop invitations open the web game. To join from the Windows app, enter the room code in **Online**.
 
 Play head to head on two devices.
 

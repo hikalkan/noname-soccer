@@ -169,6 +169,10 @@
   .lb-sheet{top:auto;width:100%;max-height:78%;padding:1.5em var(--lb-x) 1.1em;transform:translateY(3em)}.lb-sheet::before{clip-path:polygon(0 1.4em,100% 0,100% 100%,0 100%)}.lb-sheet h2{font-size:2em}.lb-body{margin-top:.5em}.lb-line,[data-page=tactics] .lb-line{grid-template-columns:minmax(0,1fr)}.lb-line+.lb-line{margin-top:.6em}.lb-opt{min-height:2.5em;padding:.25em .5em}.lb-opts.tall .lb-opt{min-height:3.7em}.lb-pitch{width:100%}
 }
 /* a friend and the training: under the other buttons, which keep the room for it whatever the size of the logo. In a low or narrow window they stand beside them without their words, and in a low one the keys of the others make room */
+.tt .lb-util .lb-exit{color:#ffcd47;font-size:.94em;height:2.77em}
+.tt .lb-exit span{font-size:1.14em}
+.tt .lb-exit:hover::before{background:#9c1531}
+.tt .lb-exit:hover{color:white}
 .lb-more{display:contents}.tt .nt-door .ic{color:var(--gold)}
 @media (min-width:761px) and (min-height:600px){.lb-util{position:relative;min-height:7.7em}.tt .lb-util .lb-more{position:absolute;right:0;top:3.4em;display:flex;gap:inherit}.tt .lb-util .lb-more .lb-set{position:relative;right:auto;top:auto}}
 @media (max-width:760px),(max-height:599px){.nt-door :is(.nt-word,kbd){display:none}}

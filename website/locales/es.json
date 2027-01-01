@@ -91,7 +91,7 @@
     "Repetir"
   ],
   "privacy": [
-    "El navegador guarda tus preferencias, el progreso en la copa y las jugadas que guardes. Puedes borrarlos en la configuración del navegador.",
+    "El navegador guarda tus preferencias, el progreso en la copa y las jugadas que guardes. Puedes borrarlos en la configuración del navegador. En Windows, el juego de escritorio guarda esos datos y la configuración de la ventana en el perfil local del usuario actual. Los vídeos y las jugadas que exportes se quedan en la carpeta que elijas. El juego de escritorio no usa las estadísticas de visitas del sitio web.",
     "GitHub Pages aloja el sitio y el juego. Google Analytics solo mide las visitas al sitio si lo activas abajo. Puedes desactivarlo aquí cuando quieras.",
     "Los códigos de sala usan Supabase para intercambiar datos de conexión. Tu rival puede ver tu dirección IP. El modo Internet puede usar servidores STUN de Cloudflare o Google y un relé TURN de Cloudflare. Para prevenir abusos, Supabase registra tu IP y la hora de la solicitud de relé. El siguiente control borra las entradas de más de un día.",
     "Para cuestiones de privacidad, contacta con Halil İbrahim Kalkan en la página del proyecto. No publiques datos privados."

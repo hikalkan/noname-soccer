@@ -7,6 +7,7 @@
 // Short codes need a room service. Only Internet matches may use external STUN and TURN.
 import './rooms.css';
 import type { Dev } from '../core/binds.ts';
+import { invitationBase } from '../core/platform.ts';
 import { lang, onLang } from '../core/lang.ts';
 import { attrs, button, h, item, put, reveal, step, type Item } from '../ui/menu.ts';
 import { ALPHABET, invited, inviting, SIZE, spaced, tidy, uninvited, unpack, whole } from './code.ts';
@@ -46,7 +47,7 @@ export class Rooms {
   private near = this.press('rm-opt', 'near', () => this.net(false)); private far = this.press('rm-opt', 'far', () => this.net(true)); private create = this.press('rm-main an', 'create', () => (this.page === 'hand' ? this.make() : this.host()));
   private field = h('input', 'rm-code an'); private typing = item(this.field, 'press', (dev) => { if (dev === 'pad' && !whole(tidy(this.field.value))) this.go(this.letters[0]); else this.enter(); }); private goIn = this.press('rm-main an', 'join', () => this.enter());
   private letters = [...ALPHABET, ''].map((c) => this.press('rm-key an', c || 'erase', () => (c ? this.type(c) : this.rub())));
-  private link = this.press('rm-main an', 'invite', () => this.copy(inviting(location.href, this.code))); private short = this.press('rm-side', 'copy', () => this.copy(this.page === 'wait' ? this.code : this.mine.value));
+  private link = this.press('rm-main an', 'invite', () => this.copy(inviting(invitationBase(location.href), this.code))); private short = this.press('rm-side', 'copy', () => this.copy(this.page === 'wait' ? this.code : this.mine.value));
   private his = h('textarea', 'rm-text'); private pasting = item(this.his, 'press', () => this.submit()); private paste = this.press('rm-side', 'paste', () => void this.pasted()); private send = this.press('rm-main an', 'send', () => this.submit());
   private next = this.press('rm-main an', 'next', () => this.further()); private door = this.press('rm-side', 'hand', () => this.show('hand')); private back = this.press('rm-side', 'back', () => this.leave());
   private cur: Item = this.create;

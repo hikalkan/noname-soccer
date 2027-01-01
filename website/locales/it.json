@@ -91,7 +91,7 @@
     "Rivedi"
   ],
   "privacy": [
-    "Il browser memorizza le preferenze, i progressi in coppa e le azioni salvate. Puoi eliminarli dalle impostazioni del browser.",
+    "Il browser memorizza le preferenze, i progressi in coppa e le azioni salvate. Puoi eliminarli dalle impostazioni del browser. Su Windows, il gioco salva questi dati e le impostazioni della finestra nel profilo locale dell’utente corrente. I video e le azioni esportate restano nella cartella che scegli. Il gioco per desktop non usa il sistema di analisi delle visite del sito.",
     "GitHub Pages ospita il sito e il gioco. Google Analytics misura le visite al sito solo se lo attivi qui sotto. Puoi disattivarlo qui in qualsiasi momento.",
     "I codici stanza usano Supabase per scambiare i dati di connessione. Il tuo avversario può vedere il tuo indirizzo IP. La modalità Internet può usare i server STUN di Cloudflare o Google e il servizio TURN di Cloudflare per trasferire i dati della partita. Per limitare gli abusi, Supabase registra il tuo indirizzo IP e l’ora della richiesta di inoltro. Il controllo successivo elimina i dati più vecchi di un giorno.",
     "Per domande sulla privacy contatta Halil İbrahim Kalkan sulla pagina del progetto. Non pubblicare dati privati."

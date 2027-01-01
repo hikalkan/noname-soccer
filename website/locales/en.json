@@ -91,7 +91,7 @@
     "Replay"
   ],
   "privacy": [
-    "This site and game use your browser to store preferences, cup progress and any moments you save. You can remove them in your browser settings.",
+    "This site and game use your browser to store preferences, cup progress and any moments you save. You can remove them in your browser settings. On Windows the desktop game stores those items and window settings in the current user’s local profile. Exported videos and match files stay in the folder you choose. The desktop game does not include website analytics.",
     "GitHub Pages serves the site and game. Optional Google Analytics measures visits to the website only if you enable it below. You can switch it off here at any time.",
     "Short room codes use Supabase to exchange connection details. Your opponent may see your IP address. Internet matches can use Cloudflare or Google STUN to find a route and Cloudflare TURN to relay play. To limit abuse, Supabase records your IP address and the request time when you request a relay. The next check removes entries older than a day.",
     "For privacy questions contact Halil İbrahim Kalkan through the project page. Never post private information in a public issue."

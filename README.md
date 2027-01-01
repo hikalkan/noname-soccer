@@ -1,12 +1,12 @@
 # Noname Soccer
 
-**Free 11-a-side arcade football for the browser.** Eight clubs start on equal terms. Every outfield player has the same abilities and the two keepers are evenly matched.
+**Free 11-a-side arcade football for browsers and Windows.** Eight clubs start on equal terms. Every outfield player has the same abilities and the two keepers are evenly matched.
 
 [Play](https://nonamesoccer.com/play/) · [Website](https://nonamesoccer.com/) · [English trailer](website/media/trailer-en.mp4) · [Turkish trailer](website/media/trailer-tr.mp4) · [Game guide](game/README.md)
 
 ![Noname Soccer overhead kick](website/media/share.jpg)
 
-Play a quick match against the computer, take Şimşek through four cup rounds, train, or play a friend. Two players can share a screen on the same side or face off. Online friendlies connect two browsers. Menus and commentary can each be set to English or Turkish.
+Play a quick match against the computer, take Şimşek through four cup rounds, train, or play a friend. Two players can share a screen on the same side or face off. Play online friendlies between Windows and browser players. Menus and commentary can each be set to English or Turkish.
 
 ## Run the game
 
@@ -19,11 +19,16 @@ npm run dev --prefix game
 
 Open [localhost:5180](http://localhost:5180/). Press Enter to start. Use the arrow keys to move, E to sprint, S to pass, W for a through ball, D to shoot and A to cross. On defense, tap D for a challenge, hold it to press, slide with A and switch players with Q. Press F2 in the menu for controls, T for training or F for a friendly. A standard gamepad also works.
 
+### Windows desktop
+
+With the game dependencies installed, run `npm ci --prefix desktop` and `npm run desktop:dev` from the project root. The desktop app includes the full game for offline play. F11 or Alt+Enter toggles full screen. See [Windows packaging and tests](desktop/README.md) for the portable ZIP and Microsoft Store build.
+
 ## Project layout
 
 | Path | Purpose |
 | --- | --- |
 | [game/](game/) | TypeScript, Three.js, match simulation, game art, audio and developer tools |
+| [desktop/](desktop/) | Electron shell, Windows packaging and offline tests |
 | [play/](play/) | Generated static game, committed for direct hosting |
 | [website/](website/) | Site generator, seven locales, media and trailer captions |
 | [rooms/](rooms/) | Online setup, TURN credential function and rate limits |

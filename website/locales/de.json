@@ -91,7 +91,7 @@
     "Wiederholen"
   ],
   "privacy": [
-    "Dein Browser speichert Einstellungen, Pokalfortschritt und gespeicherte Spielszenen. Du kannst diese Daten in den Browsereinstellungen löschen.",
+    "Dein Browser speichert Einstellungen, Pokalfortschritt und gespeicherte Spielszenen. Du kannst diese Daten in den Browsereinstellungen löschen. Die Windows-Version speichert diese Daten und die Fenstereinstellungen lokal im aktuellen Benutzerprofil. Exportierte Videos und Spielszenen bleiben im gewählten Ordner. Die Besuchsstatistik der Website ist in der Desktop-Version nicht enthalten.",
     "GitHub Pages stellt Website und Spiel bereit. Google Analytics misst nur die Besuche der Website, wenn du es unten aktivierst. Du kannst es hier jederzeit deaktivieren.",
     "Bei kurzen Raumcodes tauscht ihr Verbindungsdaten über Supabase aus. Dein Gegenüber kann deine IP-Adresse sehen. Im Internetmodus kann das Spiel STUN von Cloudflare oder Google und bei Bedarf TURN von Cloudflare zur Weiterleitung nutzen. Um Missbrauch einzudämmen, speichert Supabase bei einer TURN-Anfrage deine IP-Adresse und die Uhrzeit. Einträge, die älter als ein Tag sind, werden bei der nächsten Prüfung gelöscht.",
     "Bei Datenschutzfragen erreichst du Halil İbrahim Kalkan über die Projektseite. Teile dort keine privaten Informationen öffentlich."

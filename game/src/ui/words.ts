@@ -15,7 +15,7 @@ export interface Words {
   line: Record<'level' | 'half' | 'time' | 'sky' | 'draw' | 'layout', Line>; match: string; matchNote: string; tactics: string; tacticsNote: string; tacticsCup: string; done: string; random: (sky: string) => string;
   /** one sentence above the keys */ note: { cup: string; titles: (n: string) => string; points: (n: string) => string; best: (n: string) => string; quick: string; versus: string; coop: string; plug: (who: string) => string; strange: string };
   /** what the keys do at this place */ help: Record<'mode' | 'walk' | 'start' | 'people' | 'club' | 'ok' | 'pick' | 'back' | 'change' | 'line', string>;
-  language: string; post: Record<Post, string>;
+  language: string; exit: string; post: Record<Post, string>;
 }
 
 export const WORDS: Record<Lang, Words> = {
@@ -35,7 +35,7 @@ export const WORDS: Record<Lang, Words> = {
       versus: 'İki taraf da eşit güçte, iki takımı da siz yönetirsiniz.', coop: 'İkiniz aynı takımdasınız, rakip bilgisayar.', plug: (who) => `${who} için kumandayı kabloyla ya da Bluetooth ile bağla, sonra bir tuşuna bas.`, strange: 'Takılı kumandanın tuş düzeni tanınmıyor. Başka bir kumanda dene.',
     },
     help: { mode: 'Oyun türü', walk: 'Gezin', start: 'Başla', people: 'Oyuncu sayısı', club: 'Kulüp', ok: 'Tamam', pick: 'Seç', back: 'Geri', change: 'Değiştir', line: 'Satır' },
-    language: 'Dil: Türkçe. İngilizceye geç', post: { GK: 'KL', LB: 'SLB', CB: 'STP', RB: 'SĞB', LWB: 'SLK', RWB: 'SĞK', DM: 'DOS', CM: 'MO', LM: 'SLO', RM: 'SĞO', LW: 'SLA', RW: 'SĞA', ST: 'SF' },
+    exit: 'OYUNDAN ÇIK', language: 'Dil: Türkçe. İngilizceye geç', post: { GK: 'KL', LB: 'SLB', CB: 'STP', RB: 'SĞB', LWB: 'SLK', RWB: 'SĞK', DM: 'DOS', CM: 'MO', LM: 'SLO', RM: 'SĞO', LW: 'SLA', RW: 'SĞA', ST: 'SF' },
   },
   en: {
     tab: { cup: 'CUP', quick: 'QUICK MATCH', duo: 'TWO PLAYERS' }, people: { versus: 'HEAD TO HEAD', coop: 'SAME TEAM' }, start: 'KICK OFF', wait: 'WAITING FOR A GAMEPAD',
@@ -53,7 +53,7 @@ export const WORDS: Record<Lang, Words> = {
       versus: 'Both sides are equally strong, and both are yours to play.', coop: 'You two share a team against the computer.', plug: (who) => `Connect a gamepad for ${who} by cable or Bluetooth, then press a button on it.`, strange: 'The layout of this gamepad is unknown. Try another one.',
     },
     help: { mode: 'Mode', walk: 'Move', start: 'Kick off', people: 'Players', club: 'Club', ok: 'OK', pick: 'Select', back: 'Back', change: 'Change', line: 'Row' },
-    language: 'Language: English. Switch to Turkish', post: { GK: 'GK', LB: 'LB', CB: 'CB', RB: 'RB', LWB: 'LWB', RWB: 'RWB', DM: 'DM', CM: 'CM', LM: 'LM', RM: 'RM', LW: 'LW', RW: 'RW', ST: 'ST' },
+    exit: 'QUIT GAME', language: 'Language: English. Switch to Turkish', post: { GK: 'GK', LB: 'LB', CB: 'CB', RB: 'RB', LWB: 'LWB', RWB: 'RWB', DM: 'DM', CM: 'CM', LM: 'LM', RM: 'RM', LW: 'LW', RW: 'RW', ST: 'ST' },
   },
 };
 

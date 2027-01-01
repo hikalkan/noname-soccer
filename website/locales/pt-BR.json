@@ -91,7 +91,7 @@
     "Repetir"
   ],
   "privacy": [
-    "O navegador armazena preferências, progresso na copa e lances salvos. Você pode apagar esses dados nas configurações do navegador.",
+    "O navegador armazena preferências, progresso na copa e lances salvos. Você pode apagar esses dados nas configurações do navegador. No Windows, o jogo salva esses dados e as configurações da janela no perfil local do usuário atual. Os vídeos e as jogadas exportadas ficam na pasta que você escolher. O jogo para desktop não usa o sistema de análise de visitas do site.",
     "O GitHub Pages hospeda o site e o jogo. O Google Analytics só mede visitas ao site se você ativar a opção abaixo. Você pode desativá-la aqui a qualquer momento.",
     "Os códigos de sala usam o Supabase para trocar dados de conexão. Seu adversário pode ver seu endereço IP. No modo Internet, o jogo pode usar os servidores STUN da Cloudflare ou do Google e o serviço TURN da Cloudflare para retransmitir a partida. Para evitar abusos, o Supabase registra seu IP e o horário da solicitação de retransmissão. A próxima verificação apaga os registros com mais de um dia.",
     "Para dúvidas sobre privacidade, fale com Halil İbrahim Kalkan na página do projeto. Não publique informações privadas."

@@ -12,6 +12,7 @@ import type { CupState } from '../cup.ts';
 import { FORMATIONS, type Tactics } from '../formations.ts';
 import { CHOICES, type Fixture, type QuickMatch, type Settings, type Spot } from '../match.ts';
 import { TEAMS, type Team } from '../player/kit.ts';
+import { desktop } from '../core/platform.ts';
 import { Board } from './board.ts';
 import { NAME } from './brand.ts';
 import { crest, PERSON } from './hud.ts';
@@ -56,7 +57,7 @@ export class Lobby {
   private io: Io; private root: HTMLElement; private view: View | null = null; private W: Words = WORDS[lang()]; /** the kind of match for two that was played last */ private pairing: Pair = 'versus';
   private at: Place = 'home'; private cur: Item; /** where the focus goes when a page closes */ private back: Item; private until = 0; /** what somebody has touched last */ private hand: Dev = 'kb'; private told = '';
   // ---- everything that can be chosen
-  private tabs: Record<Tab, Item>; private tongue: Item; /** the buttons of other screens: key editor, settings */ private doors: Item[]; private clubs: Record<Spot, Item>; private swap: Item; private pairs: Record<Pair, Item>; private strip: Item[]; private go: Item; private lines: Record<Setting, Choice>; private lineup: Choice[];
+  private tabs: Record<Tab, Item>; private tongue: Item; private exit?: Item; /** the buttons of other screens: key editor, settings */ private doors: Item[]; private clubs: Record<Spot, Item>; private swap: Item; private pairs: Record<Pair, Item>; private strip: Item[]; private go: Item; private lines: Record<Setting, Choice>; private lineup: Choice[];
   // ---- and everything that is only shown
   private main: HTMLElement; private pages: Record<Page, Sheet>; private sides: Record<Spot, Side>; private people = [new Player('seat'), new Player('seat two')]; private cpu = new Player('lb-cpu'); private road = new Road(); private cup = new CupInfo(); private board = new Board();
   private cells = { layout: new Cell('layout', 'pad'), level: new Cell('level', 'level'), match: new Cell('match', 'tune'), tactics: new Cell('tactics', 'board') }; private crests = [h('span', 'lb-dot'), h('span', 'lb-dot')];
@@ -67,6 +68,10 @@ export class Lobby {
     this.tabs = each(TABS, (t) => this.press(button('lb-tab an', t), () => this.mode(t)));
     this.tongue = this.press(button('lb-lang', 'lang', h('span', '', 'TR'), h('span', '', 'EN')), () => { setLang(lang() === 'tr' ? 'en' : 'tr'); io.tick(); });
     this.doors = [item(io.launch, 'press', (dev) => io.keys(dev)), ...[io.settings, io.online, io.training].flatMap((o) => (o ? [item(o.launch, 'press', (dev) => o.open(dev))] : []))];      // they take their own clicks
+    if (desktop) {
+      this.exit = this.press(button('lb-set lb-exit', 'quit', h('span', 'an')), () => window.close());
+      this.doors.push(this.exit);
+    }
     const hit = (at: Spot, f: () => boolean, e: MouseEvent) => { if (!this.awake) return; this.choose(f); this.settle(e, this.clubs[at]); };
     this.sides = each(['home', 'rival'], (at) => new Side(at, (club, e) => hit(at, () => match.pick(at, club), e), (by, e) => hit(at, () => match.turn(at, by), e)));
     this.clubs = each(['home', 'rival'], (at) => this.club(at)); this.swap = this.press(button('lb-vs an', 'swap', h('span', '', 'VS'), art('lb-ic', icon('swap'))), () => this.choose(() => match.swap()));
@@ -178,6 +183,7 @@ export class Lobby {
   // ------------------------------------------------------------------ what it looks like
   private paint() {
     const v = this.view; if (!v) return; const { W, tab } = this, { now } = this.io.match, { tie } = v, cup = tab === 'cup', { root } = this; root.lang = lang(); root.dataset.tab = tab; if (now.people !== 'single') this.pairing = now.people;
+    if (this.exit) put(this.exit.el.firstElementChild as HTMLElement, W.exit);
     for (const t of TABS) { const { el } = this.tabs[t]; put(el, W.tab[t]); el.classList.toggle('on', t === tab); attrs(el, { 'aria-pressed': t === tab }); } attrs(this.tongue.el, { 'aria-label': W.language }); [...this.tongue.el.children].forEach((e) => e.classList.toggle('on', e.textContent === lang().toUpperCase()));
     this.sides.home.show(tie.home, tie.away, cup, W); this.sides.rival.show(tie.away, tie.home, cup, W); (this.swap.el as HTMLButtonElement).disabled = cup; attrs(this.swap.el, { 'aria-label': cup ? 'VS' : W.swap });
     this.road.e.hidden = !cup; this.road.show(v.cup.r, W); this.cup.show(v.cup, SKY[v.sky], W.line.sky.of[SKY[v.sky]], W); this.who(v); this.offer(v); this.say(v); this.settings(v);
