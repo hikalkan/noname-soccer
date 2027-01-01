@@ -18,16 +18,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            game/package-lock.json
-            rooms/package-lock.json
+          cache-dependency-path: game/package-lock.json
       - run: npm ci --prefix game
-      - run: npm ci --prefix rooms
       - run: npm run build
       - run: npm test
-      - run: npm test --prefix rooms
-        env:
-          WRANGLER_SEND_METRICS: 'false'
       - name: Prepare Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

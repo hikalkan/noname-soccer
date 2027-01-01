@@ -25,4 +25,4 @@ The licenses bundled with the game also ship in [play/third-party](play/third-pa
 | Saira | [SIL Open Font License](game/public/third-party/Saira.txt) |
 | Barlow | [SIL Open Font License](website/fonts/OFL-Barlow.txt) |
 
-The website also includes [Anton's license](website/fonts/OFL-Anton.txt). Development dependencies and the Cloudflare development tools remain under their own licenses.
+The website also includes [Anton's license](website/fonts/OFL-Anton.txt). Development dependencies remain under their own licenses.

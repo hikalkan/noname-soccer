@@ -1,26 +1,24 @@
-# Signaling for online friendlies
+# Online friendlies
 
-The Worker connects two players by room code. It accepts JSON POST requests at `/api/rooms` and answers CORS preflights for allowed origins. A Durable Object holds the connection messages for one code. The match itself runs over WebRTC between the browsers.
+The official game uses the existing Supabase project and Cloudflare TURN app. Updating GitHub Pages does not require deploying a Worker, changing DNS or rotating any keys.
 
-- The host receives an eight-character room code and a private key. Only one guest may join.
-- A room waits for up to ten minutes. Once joined, the players have up to 90 seconds to exchange their connection cards. Closing or expiring a room removes the stored messages.
-- Room codes, keys and cards stay out of request URLs. Do not log request bodies. Keep rate limits, expiry checks and input size limits in place.
-- Internet mode requires both players' agreement. Public STUN servers help establish a route. Some networks require a TURN relay. The Worker does not provision one, so those connections can fail.
+## How it works
 
-## Local development
+1. The host opens an eight-character room for up to ten minutes. Both browsers join a dedicated Supabase Realtime Broadcast channel. The room code stays out of the channel name. The clients use it to encrypt the setup messages with Web Crypto. Only share an invitation with the intended player.
+2. The first guest who accepts the host's connection mode takes the seat. Internet mode requires both players to opt in. Each browser then requests temporary ICE servers from the Supabase `turn` function. Same-network rooms still use Realtime to meet, with no STUN or TURN request.
+3. The guest sends an offer and the host answers. Once WebRTC connects, both leave Realtime. Match inputs and rematches use the data channel. WebRTC prefers a direct route and can relay via Cloudflare. If TURN cannot be provisioned, the game can still attempt a direct connection.
+4. Manual cards bypass Realtime and the TURN function entirely. Internet mode with manual cards uses public STUN.
 
-```sh
-npm ci
-npm test
-npm run dev -- --var ORIGINS:http://127.0.0.1:5190
-```
+## Configuration
 
-Run from `rooms/`. Tests start a local Worker and exercise simultaneous joins, room closure, exchanging the two cards and error handling. The local server listens at `http://127.0.0.1:8787/api/rooms`. To test the Worker with the site, set `VITE_ROOMS_URL` to this address **before** building the game and running the root preview. Unset the variable and rebuild before committing `play/`.
+The public client settings in [online.json](../game/src/net/online.json) contain the project URL and an `sb_publishable_` key. Cloudflare credentials and the Supabase service role belong exclusively in the function environment. Never put them in a Vite variable, the public configuration or the build.
 
-The normal development and preview servers use the in-memory Node implementation in [game/tools/rooms.mjs](../game/tools/rooms.mjs). They work without a Cloudflare account. To run that implementation on another host behind a reverse proxy, see the environment variables in that file.
+For a separate deployment using Supabase, replace the official hostnames in [meet.ts](../game/src/net/meet.ts) and the two public settings with your own. Serve over HTTPS. Enable Realtime public channels and verify that database policies protect your data. Apply [turn_guard.sql](supabase/sql/turn_guard.sql) in your own project and set the function secrets `CF_TURN_KEY_ID` and `CF_TURN_API_TOKEN`. Deploy the [turn function](supabase/functions/turn/index.ts) from this folder with `supabase functions deploy turn --no-verify-jwt`. It accepts anonymous game clients. Configure the rate limits for your traffic and monitor usage. The supplied guard limits requests to 20 per IP per hour and 1,000 per day in total. The next request clears IP and timestamp records older than one day.
 
-## Production setup
+For local development, Vite and the root preview include [the Node room service](../game/tools/rooms.mjs). Other hosts use `api/rooms` relative to the game page by default. Set `VITE_ROOMS_URL` at build time to override the HTTP endpoint. Local tests do not require a Supabase or Cloudflare account.
 
-The project uses the custom domain `rooms.nonamesoccer.com` and allows requests from `https://nonamesoccer.com` and `https://www.nonamesoccer.com`. Review the domain, origin list, rate limit namespaces and migration in [wrangler.jsonc](wrangler.jsonc) for your account. Deploy from a Cloudflare account that controls the relevant zone and can create the Worker and SQLite-backed Durable Object. An existing custom domain or DNS record on that hostname may need attention before deployment.
+## Release checks
 
-After authorization, run `npm run deploy` in this directory. Test the custom domain from an allowed origin with two devices before announcing online support. A successful Pages build says nothing about the availability of the separate signaling service. Never commit credentials.
+- Run `npm test` at the repository root after building. Offline checks cover admission, competing joins, cancellation, ICE filtering and the match simulation.
+- On the official site, press F and open a room in Internet mode. In a second browser, enter the code and accept Internet mode. Check both participants receive TURN credentials, start a match, finish both halves and request a rematch.
+- For a relay test, use a test browser that forces the WebRTC relay policy. Confirm that the selected candidate pair uses relay on both ends. Repeat under normal policy, then check that a same-network room makes no TURN request. Keep the game build unchanged during these tests.

@@ -93,7 +93,7 @@
   "privacy": [
     "Site ve oyun tercihlerini, kupa ilerlemeni ve kaydettiğin pozisyonları tarayıcında tutar. Tarayıcı ayarlarından bu verileri silebilirsin.",
     "Site ve oyun GitHub Pages üzerinden sunulur. Google Analytics yalnızca aşağıdan açarsan site ziyaretlerini ölçer. İstediğin zaman buradan kapatabilirsin.",
-    "Çevrimiçi maçta rakibinle paylaşılan bağlantı bilgileri IP adresini gösterebilir. Cloudflare üzerindeki oda servisi bağlantı mesajlarını beklerken en fazla on dakika, katılımdan sonra en fazla doksan saniye saklar. Maç iki tarayıcı arasında oynanır. İnternet modu Google ve Cloudflare STUN sunucularını kullanabilir.",
+    "Kısa oda koduyla buluşurken bağlantı bilgileri Supabase üzerinden paylaşılır. Rakibin IP adresini görebilir. İnternet modunda bağlantı için Cloudflare veya Google STUN, gerektiğinde maçı aktarmak için Cloudflare TURN kullanılır. Kötüye kullanımı sınırlamak için Supabase, aktarım isteğinin zamanını ve IP adresini kaydeder. Bir günden eski kayıtlar bir sonraki kontrolde silinir.",
     "Gizlilikle ilgili soruların için proje sayfasından Halil İbrahim Kalkan’a ulaşabilirsin. Herkese açık yazışmalarda kişisel bilgilerini paylaşma."
   ],
   "terms": [

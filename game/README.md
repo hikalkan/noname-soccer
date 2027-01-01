@@ -245,12 +245,12 @@ Oda 10 dakika açık kalır, kodu bir kez kullanılır. Kulüpler, dizilişler, 
 | Nereden | Ne gerekir |
 |---|---|
 | Aynı ağ | Oyunu `npm run dev` yerine `npx vite --host` ile başlat. İkiniz de terminalde yazan ağ adresini açın, örneğin `http://192.168.1.20:5180`. `localhost` ile kopyalanan davet arkadaşında açılmaz. |
-| İnternet | Oyun ikinizin de açabildiği bir adreste durmalı ve orada oda servisi çalışmalıdır. Hazır bir sunucu yoktur. |
+| İnternet | İkiniz de [oyunu açın](https://nonamesoccer.com/play/). Odayı kuran **İNTERNET** seçsin. Katılan da aynı seçeneği işaretlesin veya gelen isteği kabul etsin. |
 | Oda servisi yoksa | **ELLE BAĞLAN**. İkiniz de aynı sürümü kendi bilgisayarınızda açabilirsiniz. |
 
 **Elle bağlantı.** Farklı yerlerdeyseniz önce ikiniz de **İNTERNET** seçin. Biriniz **KOD OLUŞTUR** der ve uzun kodu gönderir. Öteki onu yapıştırıp **BAĞLAN** der, çıkan yanıt kodunu geri yollar. İlk kişi yanıtı yapıştırıp **BAĞLAN** deyince bağlanırsınız. Kodlar cihazların ulaşılabileceği adresleri taşır ve tek bağlantı içindir. O sırada ekranı kapatmayın, yanıt 10 dakika içinde girilmelidir.
 
-**Bağlantının sınırı.** Oda servisi yalnız tanıştırır, maç iki tarayıcı arasında doğrudan oynanır ve arkadaşın IP adresini görebilir. İnternet seçeneği adresini dışarıdaki bir STUN sunucusuna sorar. Mobil veri, iş yeri ağı ve bazı modemler doğrudan bağlantıya izin vermeyebilir, o zaman bağlantıyı aktaran bir TURN sunucusu gerekir. Oyunla TURN gelmez. Kendi TURN sunucun varsa oda servisine tanıtabilirsin, elle bağlantı onu kullanmaz.
+**Bağlantı.** Resmî sitede iki tarayıcı oda koduyla Supabase Realtime üzerinden buluşur. Bağlandıktan sonra oda kapanır. Arkadaşın IP adresini görebilir. **AYNI AĞ** maçında STUN ve TURN kullanılmaz. **İNTERNET** seçildiğinde oyun doğrudan bağlantı kuramazsa Cloudflare TURN üzerinden oynayabilir. Elle bağlantıda TURN kullanılmaz.
 
 - Esc, P, START ya da F3 maçı ikiniz için durdurur, en çok 60 saniye. Durduran **DEVAM ET** deyince sürer. Sekme gizlenince de durur, pencereye odak kaybettirmek durdurmaz.
 - Gol sevinci, tekrar ve devre arası iki tarafta aynı süreyi alır ve geçilemez. Yakın planlar, ağır çekim ve F8 çevrimiçinde yoktur.
@@ -396,7 +396,7 @@ Adresteki değer kayıtlı seçimin önüne geçer ama kaydedilmez. Aynı şeyi 
 - `src/game` simülasyon, kurallar, yapay zekâ ve kamera. Simülasyon saniyede 60 adımla ve aynı tohumla hep aynı biçimde çalışır.
 - `src/render` stadyum, çim, seyirci ve efektler. `src/player` oyuncu modeli ve animasyon. `src/audio` saha, tribün, spiker ve müzik.
 - `src/ui` açılış ekranı, maç içi göstergeler, tuşlar, ayarlar ve analiz. `src/training` antrenman, `src/marks` F8 kayıtları, `src/video` gol videosu, `src/core` girdi ve ortak araçlar.
-- `src/net` çevrimiçi maç. Oda servisi `npm run dev` ve `npm run preview` içinde hazırdır, `dist/` içinde yoktur. Statik sunucuda `node tools/rooms.mjs` ayrıca çalışmalı, web sunucusu `/api/rooms` isteklerini ona iletmelidir. STUN, TURN ve vekil sunucu ayarları [tools/rooms.mjs](tools/rooms.mjs) dosyasının başında yazar.
+- `src/net` çevrimiçi maç. Oda servisi `npm run dev` ve `npm run preview` içinde hazırdır, `dist/` içinde yoktur. Resmî sitede [Supabase ve Cloudflare](../rooms/README.md) kullanılır. Kendi statik sunucunda kısa kodlar için `node tools/rooms.mjs` ayrıca çalışmalı, web sunucusu `/api/rooms` isteklerini ona iletmelidir. STUN, TURN ve vekil sunucu ayarları [tools/rooms.mjs](tools/rooms.mjs) dosyasının başında yazar.
 - Maç seçimleri [src/match.ts](src/match.ts), kupa [src/cup.ts](src/cup.ts), dizilişler [src/formations.ts](src/formations.ts), sunum [src/presentation.ts](src/presentation.ts) dosyasındadır. Seçimler tarayıcıda `sd.` ile başlayan adlarla saklanır.
 
 ### Ses ve görsel kaynaklar

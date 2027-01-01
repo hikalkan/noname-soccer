@@ -93,7 +93,7 @@
   "privacy": [
     "El navegador guarda tus preferencias, el progreso en la copa y las jugadas que guardes. Puedes borrarlos en la configuración del navegador.",
     "GitHub Pages aloja el sitio y el juego. Google Analytics solo mide las visitas al sitio si lo activas abajo. Puedes desactivarlo aquí cuando quieras.",
-    "Al jugar en línea, tu rival recibe datos de conexión que pueden revelar tu dirección IP. El servicio de salas en Cloudflare guarda los mensajes de conexión un máximo de diez minutos durante la espera y noventa segundos tras el acceso del rival. El partido transcurre entre navegadores. El modo por internet puede usar servidores STUN de Google y Cloudflare.",
+    "Los códigos de sala usan Supabase para intercambiar datos de conexión. Tu rival puede ver tu dirección IP. El modo Internet puede usar servidores STUN de Cloudflare o Google y un relé TURN de Cloudflare. Para prevenir abusos, Supabase registra tu IP y la hora de la solicitud de relé. El siguiente control borra las entradas de más de un día.",
     "Para cuestiones de privacidad, contacta con Halil İbrahim Kalkan en la página del proyecto. No publiques datos privados."
   ],
   "terms": [

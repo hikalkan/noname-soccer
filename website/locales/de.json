@@ -93,7 +93,7 @@
   "privacy": [
     "Dein Browser speichert Einstellungen, Pokalfortschritt und gespeicherte Spielszenen. Du kannst diese Daten in den Browsereinstellungen löschen.",
     "GitHub Pages stellt Website und Spiel bereit. Google Analytics misst nur die Besuche der Website, wenn du es unten aktivierst. Du kannst es hier jederzeit deaktivieren.",
-    "Beim Online-Spiel kann dein Gegner über die Verbindungsdaten deine IP-Adresse sehen. Der Raumdienst bei Cloudflare speichert Nachrichten zum Verbindungsaufbau während der Wartezeit maximal zehn Minuten und nach dem Beitritt maximal 90 Sekunden. Das Spiel läuft direkt zwischen den Browsern. Im Internetmodus können STUN-Server von Google und Cloudflare zum Einsatz kommen.",
+    "Bei kurzen Raumcodes tauscht ihr Verbindungsdaten über Supabase aus. Dein Gegenüber kann deine IP-Adresse sehen. Im Internetmodus kann das Spiel STUN von Cloudflare oder Google und bei Bedarf TURN von Cloudflare zur Weiterleitung nutzen. Um Missbrauch einzudämmen, speichert Supabase bei einer TURN-Anfrage deine IP-Adresse und die Uhrzeit. Einträge, die älter als ein Tag sind, werden bei der nächsten Prüfung gelöscht.",
     "Bei Datenschutzfragen erreichst du Halil İbrahim Kalkan über die Projektseite. Teile dort keine privaten Informationen öffentlich."
   ],
   "terms": [

@@ -4,7 +4,7 @@
 //   cancel()      the player has gone back from the first page. close() does not call it
 //   key(code)     what Controls.onKey hears goes through here first, true = it is not for anybody else. That is the pad: the keyboard is caught before Controls gets it
 //   busy          open, or closed only a moment ago: nothing else may start now
-// Nothing is asked of any server before somebody presses a button here, and nothing outside of our own before he has chosen the internet.
+// Short codes need a room service. Only Internet matches may use external STUN and TURN.
 import './rooms.css';
 import type { Dev } from '../core/binds.ts';
 import { lang, onLang } from '../core/lang.ts';
@@ -69,7 +69,7 @@ export class Rooms {
   }
   /** Gone, and with it whatever was on its way, typed or shown. A connection that has been handed over is not touched */
   close() {
-    if (!this.on) return; this.stop(); this.on = false; this.until = performance.now() + CALM; this.code = this.field.value = this.his.value = this.mine.value = ''; put(this.big, ''); put(this.say, '');
+    if (!this.on) return; this.stop(); this.on = false; this.wide = false; this.until = performance.now() + CALM; this.code = this.field.value = this.his.value = this.mine.value = ''; put(this.big, ''); put(this.say, '');
     const box = this.box!; box.classList.add('off'); box.parentElement!.classList.remove('rm-on'); (document.activeElement as HTMLElement | null)?.blur?.();
   }
   get busy(): boolean { return this.on || performance.now() < this.until; }

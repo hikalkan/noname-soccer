@@ -26,7 +26,7 @@ Open [localhost:5180](http://localhost:5180/). Press Enter to start. Use the arr
 | [game/](game/) | TypeScript, Three.js, match simulation, game art, audio and developer tools |
 | [play/](play/) | Generated static game, committed for direct hosting |
 | [website/](website/) | Site generator, seven locales, media and trailer captions |
-| [rooms/](rooms/) | Separately deployed signaling service for short room codes |
+| [rooms/](rooms/) | Online setup, TURN credential function and rate limits |
 | [tools/](tools/) | Build, release checks and local preview |
 | `_site/` | Ignored Pages output containing the website and `/play/` |
 
@@ -42,11 +42,11 @@ npm run preview
 
 The build replaces `play/` with the current game and assembles `_site/`. Make game changes in `game/`, then commit the updated `play/` alongside them. For website changes alone, `npm run site` reuses the existing export. Preview the site at [127.0.0.1:5190](http://127.0.0.1:5190/) with the local room service. Serve the files over HTTP. A direct file open cannot load all modules or game assets.
 
-The release checks cover local links, language pages, included assets, game languages, room protocol, saved moments and synchronized play. The [room service](rooms/README.md) has its own install and test. Use two browser windows to test a friendly locally.
+The release checks cover local links, language pages, included assets, game languages, room protocol, saved moments and synchronized play. Use two browser windows to test a friendly locally. The [online guide](rooms/README.md) covers production pairing and relay tests.
 
 ## Hosting
 
-GitHub Pages serves the contents of `_site/` at the site root. Use GitHub Actions as the Pages source. The workflow builds and tests pull requests. It publishes only from `main`. The Pages job does not provision the room service. See [release steps](RELEASING.md) for the launch sequence.
+GitHub Pages serves the contents of `_site/` at the site root. Use GitHub Actions as the Pages source. The workflow builds and tests pull requests. It publishes only from `main`. The official game uses Supabase Realtime for short codes and Cloudflare TURN for relaying traffic when necessary. The existing services run independently of Pages. See [release steps](RELEASING.md) for the launch sequence.
 
 For a game-only deployment, copy `play/` to a static HTTP host. Configure a room service for short codes or exchange connection cards manually. Set `VITE_ROOMS_URL` at build time for a custom signaling URL. On a fork, replace the website domain, analytics property, project links and branded material with your own.
 

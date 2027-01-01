@@ -93,7 +93,7 @@
   "privacy": [
     "Il browser memorizza le preferenze, i progressi in coppa e le azioni salvate. Puoi eliminarli dalle impostazioni del browser.",
     "GitHub Pages ospita il sito e il gioco. Google Analytics misura le visite al sito solo se lo attivi qui sotto. Puoi disattivarlo qui in qualsiasi momento.",
-    "Nelle partite online l’avversario riceve informazioni di connessione che possono rivelare il tuo indirizzo IP. Il servizio stanze su Cloudflare conserva i messaggi di connessione per un massimo di dieci minuti di attesa e novanta secondi dopo l’accesso del secondo giocatore. La partita si svolge tra i browser. La modalità Internet può usare server STUN di Google e Cloudflare.",
+    "I codici stanza usano Supabase per scambiare i dati di connessione. Il tuo avversario può vedere il tuo indirizzo IP. La modalità Internet può usare i server STUN di Cloudflare o Google e il servizio TURN di Cloudflare per trasferire i dati della partita. Per limitare gli abusi, Supabase registra il tuo indirizzo IP e l’ora della richiesta di inoltro. Il controllo successivo elimina i dati più vecchi di un giorno.",
     "Per domande sulla privacy contatta Halil İbrahim Kalkan sulla pagina del progetto. Non pubblicare dati privati."
   ],
   "terms": [

@@ -48,7 +48,7 @@ for (const v of ['tr','en']) {
     assert(statSync(join(out,'media',name)).size>0, name);
   }
 }
-for (const name of ['languages.ts','netmatch.ts','marks.ts','roomtest.mjs','wireversion.mjs']) {
+for (const name of ['languages.ts','netmatch.ts','marks.ts','roomtest.mjs','realtimetest.mjs','wireversion.mjs']) {
   const result = spawnSync(process.execPath, ['--experimental-transform-types','tools/'+name], {
     cwd:game, encoding:'utf8', maxBuffer:16*1024*1024, timeout:600000,
   });

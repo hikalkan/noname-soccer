@@ -93,7 +93,7 @@
   "privacy": [
     "Le navigateur conserve tes préférences, ta progression en coupe et les actions enregistrées. Tu peux les effacer dans ses paramètres.",
     "GitHub Pages héberge le site et le jeu. Google Analytics mesure les visites du site uniquement si tu l’actives ci-dessous. Tu peux le désactiver ici à tout moment.",
-    "En ligne, les données de connexion échangées avec ton adversaire peuvent révéler ton adresse IP. Le service de salons sur Cloudflare conserve les messages de connexion dix minutes au plus pendant l’attente et 90 secondes maximum après l’arrivée du second joueur. Le match se déroule entre les navigateurs. Le mode Internet peut utiliser les serveurs STUN de Google et Cloudflare.",
+    "Les codes de salon utilisent Supabase pour échanger les informations de connexion. Ton adversaire peut voir ton adresse IP. En mode Internet, le jeu peut utiliser les serveurs STUN de Cloudflare ou de Google et le relais TURN de Cloudflare. Pour limiter les abus, Supabase enregistre ton adresse IP et l’heure de la demande de relais. Les entrées de plus d’un jour sont supprimées au contrôle suivant.",
     "Pour toute question de confidentialité, contacte Halil İbrahim Kalkan sur la page du projet. N’y publie aucune donnée privée."
   ],
   "terms": [
