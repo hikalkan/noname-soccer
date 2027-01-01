@@ -13,6 +13,8 @@ const files = dir => readdirSync(dir, {withFileTypes:true}).flatMap(e => {
   const path = join(dir,e.name);
   return e.isDirectory() ? files(path) : [path];
 });
+const { version } = JSON.parse(read(join(game, 'package.json')));
+assert.equal(JSON.parse(read(join(game, 'package-lock.json'))).version, version, 'Game version and lockfile disagree');
 const preview = read(join(out, 'v2-preview', 'index.html'));
 assert.equal(read(join(out, 'v2-preview.html')), preview);
 assert(preview.includes("location.replace('/')") && preview.includes('http-equiv="refresh" content="0;url=/"'), 'Preview links must lead to the homepage');
@@ -25,6 +27,7 @@ for (const l of locales) {
     const path = join(out,l,part,'index.html');
     const html = read(path);
     assert(html.includes('lang="'+l+'"'),path);
+    assert(html.includes('<b class="game-version">v'+version+'</b>'), 'Game version missing in '+path);
     assert(!/undefined|Noname Soccer\s+2/i.test(html),path);
     if (!part) assert(html.includes('data-film="'+(l==='tr'?'tr':'en')+'"'),path);
   }

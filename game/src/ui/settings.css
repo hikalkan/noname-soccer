@@ -23,6 +23,9 @@
 
 /* ---- the left: what this is, and what the topic is about. The stadium shows through */
 .pf-side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:1em;padding:1.9em 0 2.4em var(--x);text-shadow:0 .06em .4em #000b;transition:translate .32s var(--ease)}
+.pf-heading{display:flex;flex-direction:column;align-items:flex-start;gap:.7em}
+.pf-version{display:flex;align-items:center;gap:.55em;color:#fff;font-size:.95em;font-weight:700;letter-spacing:.06em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pf-version::before{content:'';width:1.5em;height:.2em;background:#ffca26;transform:skewX(-14deg)}
 .pf-title{align-self:flex-start;font-size:4.1em;line-height:1.1;transform:skewX(-9deg);transform-origin:0 100%;white-space:nowrap;text-shadow:.02em .024em 0 #c5081c,.042em .048em 0 #0b0e15}
 .pf-big{display:block;width:3.4em;color:var(--gold)}.pf-big .ic{width:3.4em;height:3.4em;stroke-width:1.6;filter:drop-shadow(0 .1em .2em #000a)}
 .pf-about b{display:block;margin:.12em 0 .3em;font-size:3em;line-height:1.15}.pf-about p{max-width:17em;font-size:1.12em;text-wrap:balance}
@@ -93,10 +96,14 @@
 }
 /* narrower than the sheet and the stadium need beside each other: the name goes on top */
 @media (max-width:1000px){
+  .pf-heading{flex-direction:row;align-items:center;gap:1.2em}
   .pf{flex-direction:column}.pf-side{flex:none;padding:1.1em var(--x) .5em}.pf-title{font-size:2.8em}.pf-about{display:none}
   .pf-sheet{flex:1 1 0;min-height:0;width:100%;padding:2.1em var(--x) 1.1em}.pf-sheet::before{clip-path:polygon(0 1.1em,100% 0,100% 100%,0 100%)}.pf.off .pf-sheet{translate:0 2em}
 }
 @media (max-width:1000px) and (max-height:599px){.pf-side{position:absolute;z-index:1;left:0;top:0;padding:.55em 0 0 var(--x)}.pf-title{font-size:1.9em}.pf-sheet{padding-top:.7em;padding-bottom:.6em}.pf-sheet::before{clip-path:none}.pf-tabs{margin-left:11em}}
+@media (min-width:761px) and (max-width:1000px) and (max-height:599px){
+  .pf-heading{gap:.8em}.pf-version::before{display:none}.pf-tabs{margin-left:14em}
+}
 @media (max-width:760px){
   .pf-tabs{margin-left:-.3em}.pf-tabs>kbd{display:none}.pf-list{flex:1 1 auto;justify-content:space-between;gap:0}.pf-tab{padding:.18em .3em .42em;font-size:1.4em}.pf-tab::after{left:.2em;right:.2em}
   .pf-row{grid-template-columns:1.6em minmax(0,1fr);gap:.25em .9em;min-height:3.6em;padding:.4em .9em}.pf-row:not(.flip) .pf-ctl{grid-column:1/-1}.pf-row.flip{grid-template-columns:1.6em minmax(0,1fr) auto}

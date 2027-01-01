@@ -128,6 +128,8 @@ kbd{display:inline-block;border:1px solid #c9d1da;box-shadow:0 2px 0 #c9d1da;bac
 .source p{max-width:720px;color:var(--ink);margin-top:16px}
 .foot{min-height:130px;gap:28px;flex-wrap:wrap;padding-block:25px}
 .foot .wordmark{width:125px}
+.foot-links{display:flex;align-items:center;gap:inherit;flex-wrap:wrap}
+.foot .game-version{display:inline-block;color:var(--gold);letter-spacing:.04em;white-space:nowrap;padding-right:14px;margin-right:14px;border-right:1px solid #46546a}
 .foot span{color:#9eacc0;font-weight:400;margin-right:auto}
 .git,.back{gap:9px}
 dialog{max-width:none;max-height:none;width:min(94vw,145vh,1500px);padding:0;border:none;color:white;background:var(--ink);overflow:visible}
@@ -180,7 +182,6 @@ article a{font-weight:bold;text-decoration:underline;text-underline-offset:4px}
   .calls{background-size:100% 100%,cover}
   .keys{column-gap:22px}
   .keys div{font-size:15px}
-  .foot span{width:65%}
   .guide .switch button{padding:10px 14px}
   .source .wrap{padding-block:45px}
 }
@@ -215,7 +216,6 @@ article a{font-weight:bold;text-decoration:underline;text-underline-offset:4px}
   .source .wrap{align-items:baseline;flex-direction:column;gap:26px}
   .source .btn,.gallery .watch{min-height:47px;padding-inline:20px;font-size:18px}
   .foot{font-size:14px;gap:20px}
-  .foot span{width:auto}
   dialog .round{width:38px;height:38px}
 }
 @media(max-width:550px){
@@ -241,7 +241,9 @@ article a{font-weight:bold;text-decoration:underline;text-underline-offset:4px}
   .keys{display:block}
   .gallery .lead{align-items:center}
   .foot{display:grid;grid-template-columns:repeat(2,1fr);column-gap:12px}
+  .foot-links{display:contents}
   .foot span{font-size:13px}
+  .foot .game-version{display:block;border:0;margin:0 0 4px;padding:0;font-size:14px}
   .samples button{flex:1;font-size:15px}
   .samples .ico{width:12px}
   dialog .prev,dialog .next{top:36%}

@@ -3,6 +3,7 @@
 These steps are for authorized releases of Noname Soccer. For local testing and pull requests, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 1. Use Node.js 24. Install the pinned dependencies with `npm ci --prefix game`. Keep deployment credentials outside the checkout.
+   For a new version, run `npm version <major.minor.patch> --no-git-tag-version` inside `game/`. Commit the package manifest and lockfile along with the rebuilt export. Settings and the website footer both read the version from `game/package.json`.
 2. Review the [asset notices](ASSETS.md), domain, privacy information, sponsor rights and included speech and media before each release. Remove any local `VITE_ROOMS_URL` override.
 3. From the root, run `npm run build` and `npm test`. Review `git status` and include regenerated `play/`. Keep raw match captures, original audio takes, delivery masters, local caches and signed links out of Git.
 4. Run `npm run preview`. Try a match, both trailers and captions, each commentary sample, touch-size layouts, the gallery, gamepad controls and two browser windows. Check that only the site and playable game are in `_site/`.

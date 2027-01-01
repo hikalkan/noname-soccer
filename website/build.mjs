@@ -7,6 +7,7 @@ const out = join(dir, '../_site');
 const host = 'https://nonamesoccer.com';
 const repo = 'https://github.com/hikalkan/noname-soccer';
 const read = path => JSON.parse(readFileSync(join(dir, path), 'utf8'));
+const { version } = read('../game/package.json');
 const teams = read('teams.json');
 const langs = ['en', 'tr', 'de', 'es', 'fr', 'it', 'pt-BR'];
 const dict = Object.fromEntries(langs.map(l => [l, read(`locales/${l}.json`)]));
@@ -33,7 +34,7 @@ function layout(l, body, page='', label='', isRoot=false) {
   const logo = `<a class="wordmark" href="/${l}/" aria-label="Noname Soccer · ${c.ui[5]}"><img width="1600" height="704" src="/media/logo.png" alt="Noname Soccer"></a>`;
   const game = {
     '@context':'https://schema.org', '@type':'VideoGame', name:'Noname Soccer', url,
-    description:c.lead, image:host+'/media/share.jpg', gamePlatform:'Web browser',
+    description:c.lead, image:host+'/media/share.jpg', gamePlatform:'Web browser', softwareVersion:version,
     genre:'Arcade football', inLanguage:['en','tr'], isAccessibleForFree:true,
     author:{'@type':'Person',name:'Halil İbrahim Kalkan'},
   };
@@ -73,9 +74,11 @@ ${menu(l,page)}
 </div></header>
 <main>${body}</main>
 <footer><div class="wrap foot">
-${logo}<span>© 2027 Halil İbrahim Kalkan</span>
+${logo}<span><b class="game-version">v${esc(version)}</b>© 2027 Halil İbrahim Kalkan</span>
+<div class="foot-links">
 <a href="/${l}/privacy/">${c.extras[0]}</a><a href="/${l}/terms/">${c.extras[1]}</a><a href="${repo}/issues">${c.extras[5]}</a>
 <a class="git" href="${repo}">${icon('code')} GitHub</a>
+</div>
 </div></footer>
 </body></html>`;
 }
