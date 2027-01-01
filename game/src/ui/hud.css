@@ -1,0 +1,249 @@
+/* The picture never moves. `hidden` only hides the bars: the wipe is wider than the window, so Tab could still scroll stadium and all aside, and there it stayed. `clip` cannot be scrolled by anything; `hidden` before it is for browsers that do not know it. Whatever may be longer than the window scrolls by itself: .pn here, the pages of lobby.css, the lists of bindings.css and marks.css */
+#app{position:fixed;inset:0;overflow:hidden;overflow:clip;background:#05070c;font-family:'Saira Variable',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+/* as large as the window at any moment: the renderer writes whole pixels of the last `resize` into the style of the canvas, and those would win */
+#app>canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#hud{position:absolute;inset:0;pointer-events:none;--h:#c5081c;--a:#08a3a0;--hi:#fff;--ai:#fff;--gold:#ffc531;--foot:3.6vh;font-synthesis:none;font-size:clamp(10px,1.72vh,22px)}
+#hud *{box-sizing:border-box}
+.an{font-family:'Anton','Saira Variable',Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+.off{opacity:0!important;visibility:hidden}
+/* Crop the padding around the wordmark. */
+.brand{position:relative;aspect-ratio:1464/512;background:url('/assets/brand/logo.png') 52.941% 76.19%/109.29% auto no-repeat}
+
+/* score bug */
+.sb{position:absolute;left:3.2vw;top:3.4vh;display:flex;align-items:stretch;height:3.3em;filter:drop-shadow(0 .35em .6em #0009);transition:transform .5s cubic-bezier(.2,.9,.2,1),opacity .3s}
+.sb.off{transform:translateY(-6em)}
+.sb>div{transform:skewX(-14deg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sb>div>*{transform:skewX(14deg)}
+.sb .tm{width:7.4em;gap:.5em;background:linear-gradient(180deg,#141a26,#0a0e16);border-bottom:.28em solid var(--c)}
+.sb .tm .an{font-size:1.75em;line-height:1}
+.sb svg{width:1.9em;height:2.2em}
+.sb .sc{width:3em;background:linear-gradient(180deg,#fff,#d8dde6);color:#0a0e16}
+.sb .sc .an{font-size:2.35em;line-height:1;display:block}
+.sb .sc.pop .an{animation:pop .7s cubic-bezier(.2,1.8,.4,1)}
+.sb .ck{width:4.6em;background:linear-gradient(180deg,#ffd257,#f5a300);color:#1a1000}
+.sb .ck .an{font-size:1.6em;font-variant-numeric:tabular-nums}
+.sb .ck.hot{background:linear-gradient(180deg,#ff4a2e,#c40d12);color:#fff;animation:throb .82s infinite}
+.sb .pd{width:auto;padding:0 .9em;background:#0a0e16e0;font-weight:700;font-size:.92em;letter-spacing:.08em}
+@keyframes pop{0%{transform:skewX(14deg) scale(2.6);color:#e3131f}}
+@keyframes throb{50%{filter:brightness(1.35)}}
+
+/* SON TOP: the time is up and the clock is red, its gold has gone to the last attack. The sign hangs under the clock in the slant of the board and speaks like it: the club on dark over its colour, home on the left, away on the right, and the ball rolls in from there. In a narrow window it slides to the left, clear of the radar */
+.la{--c:var(--h);--d:1;--l:-1em;--r:100%;position:absolute;left:0;top:calc(3.4vh + 3.5em);transform:translateX(clamp(3.2vw,96.8vw - 16em - 100%,3.2vw + 20.1em));white-space:nowrap;transition:opacity .18s}
+.la.away{--c:var(--a);--d:-1;--l:100%;--r:-1em}
+.la>div{display:flex;height:1.5em;font-size:max(1.25em,13px);line-height:1;forced-color-adjust:none}
+.la>div>*{position:relative;z-index:0;display:flex;align-items:center;gap:.32em;padding:0 .55em}
+.la.away>div,.la.away>div>div{flex-direction:row-reverse}
+.la>div>*::before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-14deg);box-shadow:0 .25em .7em #0008}
+.la span{padding-bottom:.18em;color:#fff}.la span::before{background:linear-gradient(180deg,#141a26,#0a0e16);border-bottom:.2em solid var(--c)}
+.la>div>div{color:#1a1000}.la>div>div::before{background:linear-gradient(180deg,#ffd257,#f5a300)}
+.la b{letter-spacing:.03em}.la svg{flex:none;width:1.08em;height:1.08em}.la .who{font-size:.82em}
+.la.in>div{animation:la-in .34s cubic-bezier(.2,.9,.2,1)}.la.in svg{animation:la-roll .6s cubic-bezier(.2,.8,.3,1),la-turn 2.8s linear infinite}.la.off svg{animation-play-state:paused}
+@keyframes la-in{0%{clip-path:inset(-1em var(--r) -1em var(--l))}100%{clip-path:inset(-1em)}}
+@keyframes la-roll{0%{translate:calc(var(--d)*-2.6em) 0}}
+@keyframes la-turn{to{rotate:calc(var(--d)*1turn)}}
+@media (prefers-reduced-motion:reduce){.la>div,.la svg{animation:none!important}}
+
+/* active player */
+.pc{position:absolute;left:3.2vw;bottom:var(--foot);display:flex;align-items:flex-end;gap:.7em;text-shadow:0 .1em .3em #000b;transition:opacity .25s}
+.pc .n{font-size:4.1em;line-height:.86;-webkit-text-stroke:.03em #0008;color:var(--gold)}
+.pc .nm{font-size:1.9em;line-height:1.1}
+.bar{width:15em;height:.95em;margin-top:.25em;transform:skewX(-20deg);background:#05080fc0;border:.14em solid #ffffffd0;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);will-change:transform;background:linear-gradient(90deg,#ffe25a,#ff9a1c 58%,#ff2a17 88%,#fff)}
+.bar u{position:absolute;top:0;bottom:0;background:#3dff7a;opacity:0}.bar.sw u{opacity:.42}.bar.hit u{opacity:1}.bar.hit{border-color:#7dffa6;box-shadow:0 0 1em #3dff7a}.bar.hit i{background:linear-gradient(90deg,#ffe25a,#b9ff6a 60%,#fff)}
+/* FIRTINA meter */
+.mt{position:relative;width:15em;height:1.15em;margin-top:.35em;transform:skewX(-20deg);background:#05080fc0;border:.12em solid #ffffff70;overflow:hidden}
+.mt i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#7a0a10,#e0201c 45%,#ff8a1c);will-change:transform}
+.mt b{position:absolute;inset:0;display:grid;place-items:center;font-size:.78em;line-height:1;letter-spacing:.16em;transform:skewX(20deg);opacity:.85;text-shadow:0 .08em .2em #000}
+.mt.r{margin-left:auto}.mt.r i{transform-origin:right}
+.mt.on{border-color:#ffd257;box-shadow:0 0 1.2em #ff5a1c;animation:throb .5s infinite}.mt.on i{background:linear-gradient(90deg,#ff3a10,#ffb020 50%,#fff2b0)}.mt.on b{color:#1a0700;opacity:1;text-shadow:none}
+.bar.max{animation:shake .08s infinite;border-color:#ff5a2a;box-shadow:0 0 1.4em #ff4a1c}
+@keyframes shake{25%{translate:.15em -.1em}75%{translate:-.15em .1em}}
+.oc{position:absolute;right:3.2vw;bottom:var(--foot);text-align:right;text-shadow:0 .1em .3em #000b;transition:opacity .25s}
+.oc .ow{display:flex;gap:.6em;align-items:flex-end;justify-content:flex-end;transition:opacity .25s}
+.oc .nm{font-size:1.55em;line-height:1.1}.oc .n{font-size:2.9em;line-height:.86;color:#fff}
+
+.radar{position:absolute;right:3.2vw;top:3.4vh;width:15em;height:9.6em;box-shadow:0 .3em 1em #0007;transition:opacity .3s;will-change:transform,opacity}
+.tag{position:absolute;left:0;top:0;will-change:transform;text-align:center;text-shadow:0 .08em .22em #000,0 0 .1em #000;transition:opacity .2s}
+.tag b{display:block;font-size:1.45em;transform:translate(-50%,-100%);line-height:1}
+.tag b::after{content:'';display:block;margin:.22em auto 0;width:0;border:.42em solid transparent;border-top-color:var(--gold);border-bottom:0;filter:drop-shadow(0 .1em .1em #000a)}
+
+/* event banner */
+.bn{position:absolute;left:0;right:0;top:9.5vh;height:6em;display:grid;place-items:center;pointer-events:none}
+.bn .in{position:relative;transform:skewX(-14deg);padding:.35em 3.4em .5em;background:linear-gradient(90deg,transparent,var(--c) 12%,var(--c) 88%,transparent);animation:bin .28s cubic-bezier(.1,.9,.2,1) both}
+.bn .in.out{animation:bout .22s ease-in both}
+.bn .t{font-size:3.4em;line-height:1.08;transform:skewX(4deg);text-shadow:.05em .06em 0 #0007;white-space:nowrap}
+.bn .s{font-weight:700;font-size:1.25em;letter-spacing:.14em;text-align:center;transform:skewX(4deg);opacity:.95}
+.bn .cd{display:inline-block;width:.62em;height:.86em;border-radius:.08em;margin-right:.35em;transform:rotate(9deg) translateY(.06em);box-shadow:.04em .06em 0 #0006}
+@keyframes bin{0%{transform:skewX(-14deg) translateX(-60vw) scaleY(.5);opacity:0}}
+@keyframes bout{to{transform:skewX(-14deg) translateX(60vw) scaleY(.4);opacity:0}}
+
+.hb{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 72% 76% at 50% 50%,#0000 66%,#b0061266 100%);transition:opacity .5s}.hb.on{animation:hb .82s infinite}@keyframes hb{0%,100%{opacity:.25}12%{opacity:1}30%{opacity:.45}42%{opacity:.8}}
+/* close-up: two slanted panels leave a band for the eyes */
+.ci{position:absolute;inset:0;overflow:hidden}
+.ci i{position:absolute;left:-1%;right:-1%;height:33vh}.ci .g{height:34.6vh;background:var(--gold)}.ci .d{background:linear-gradient(100deg,#05070c 20%,var(--c) 150%)}
+.ci .t{top:-1vh;clip-path:polygon(0 0,100% 0,100% 52%,0 100%);animation:ciT .17s cubic-bezier(.1,.9,.2,1) both}.ci .b{bottom:-1vh;clip-path:polygon(0 48%,100% 0,100% 100%,0 100%);animation:ciB .17s cubic-bezier(.1,.9,.2,1) both}
+.ci .nm{position:absolute;left:4vw;top:5.4vh;font-size:7.6vh;line-height:1;transform:rotate(-5.2deg) skewX(-10deg);animation:ciN .22s .04s cubic-bezier(.1,.9,.2,1) both}.ci .nm b{font-weight:400;color:var(--gold);margin-right:.3em}
+.ci .bg{position:absolute;right:3.4vw;bottom:5vh;font-size:14vh;line-height:1;white-space:nowrap;transform:rotate(-5.2deg) skewX(-10deg);text-shadow:.03em .04em 0 var(--c),.06em .08em 0 #0b0e15;animation:ciW .24s .05s cubic-bezier(.1,.9,.2,1) both}
+.ci.out i.t{animation:none;transition:transform .16s ease-in;transform:translateY(-110%)}.ci.out i.b{animation:none;transition:transform .16s ease-in;transform:translateY(110%)}.ci.out .nm,.ci.out .bg{animation:none;opacity:0}
+@keyframes ciT{0%{transform:translateY(-100%)}}@keyframes ciB{0%{transform:translateY(100%)}}@keyframes ciN{0%{transform:rotate(-5.2deg) skewX(-10deg) translateX(-60vw)}}@keyframes ciW{0%{transform:rotate(-5.2deg) skewX(-10deg) translateX(80vw)}}
+
+/* GOOOL */
+.gl{position:absolute;inset:0;overflow:hidden}
+.gl .st{position:absolute;left:-20%;width:140%;top:24%;height:19vh;background:var(--c);transform:rotate(-7deg) translateX(-130%);animation:sweep .55s cubic-bezier(.1,.85,.2,1) forwards}
+.gl .st.two{top:44%;height:9vh;background:var(--c2);animation-delay:.07s}
+.gl .w{position:absolute;left:0;right:0;top:40%;display:flex;justify-content:center;transform:translateY(-50%) rotate(-7deg);font-size:28vh;line-height:.95;white-space:pre}      /* pre: the gap between two words is a letter of its own */
+.gl .w span{display:inline-block;color:#fff;-webkit-text-stroke:.018em #0b0e15;text-shadow:.02em .02em 0 var(--c),.045em .045em 0 #0b0e15;animation:slam .5s cubic-bezier(.15,1.6,.35,1) both,wob 1.1s ease-in-out infinite}
+.gl .by{position:absolute;left:0;right:0;top:67%;text-align:center;transform:rotate(-7deg)}
+.gl .by>div{display:inline-block;transform:skewX(-14deg);background:#0b0e15;border-left:.35em solid var(--gold);border-right:.35em solid var(--gold);padding:.1em .7em .14em;font-size:5.4vh;animation:bin .35s .5s cubic-bezier(.1,.9,.2,1) both}
+.gl .by small{font-family:'Saira Variable';font-weight:700;font-size:.5em;letter-spacing:.06em;color:var(--gold);margin-left:.6em}
+/* the keeper has scored: the one thing in that line that is not like every other goal */
+.gl .by small b{font-weight:800;color:#0b0e15;background:var(--gold);padding:0 .4em;white-space:nowrap}
+.gl{transition:transform .45s cubic-bezier(.5,0,.1,1);transform-origin:0 100%}.gl .st{transition:opacity .3s}.gl.low{transform:translate(-3vw,3vh) scale(.42)}.gl.low .st{opacity:0}.gl.low .by>div{font-size:9.4vh}
+.gl.out{transition:opacity .35s,transform .35s;opacity:0;transform:scale(1.25)}.gl.low.out{transform:translate(-3vw,12vh) scale(.42)}
+/* Over the scorer: a band across the foot of the picture with his name below, or across its top with his name beside it; app.ts says which. --y = its middle, --s = how large the letters are, for --n of them, --d = the side it comes from and goes to. Neither there nor on its way in or out does it get to his face: tools/heroword.ts measures that with these numbers */
+.gl.down{--y:76%;--d:1;--s:min(17vh,200vh/var(--n),180vw/var(--n))}
+.gl.up{--y:13%;--d:-1;--s:min(10.5vh,150vh/var(--n),100vw/var(--n))}
+.gl:is(.up,.down) .st{top:calc(var(--y) - var(--s)*.55);height:calc(var(--s)*.65);animation-duration:.32s}
+.gl:is(.up,.down) .st.two{top:calc(var(--y) + var(--s)*.13);height:calc(var(--s)*.3);animation-delay:.05s}
+.gl:is(.up,.down) .w{top:var(--y);font-size:var(--s)}
+.gl:is(.up,.down) .w span{animation-name:kick,wob;animation-duration:.34s,1.1s;animation-timing-function:cubic-bezier(.2,.8,.3,1),ease-in-out}
+.gl:is(.up,.down) .by>div{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .35em;max-width:94vw;font-size:max(14px,min(4.2vh,5.4vw));animation-duration:.3s;animation-delay:.22s}
+.gl:is(.up,.down) .by small{margin:0;font-size:max(.55em,10px)}
+.gl.down .by{top:calc(var(--y) + var(--s)*.43 + 1.5vh)}
+.gl.up .w{right:50%;justify-content:flex-end;padding-right:.15em;transform-origin:100% 50%}
+.gl.up .by{left:50%;top:var(--y);padding-left:1.5vh;text-align:left;transform:translateY(-50%) rotate(-7deg);transform-origin:0 50%}.gl.up .by>div{max-width:46vw}
+.gl.out:is(.up,.down){transition:opacity .3s,transform .3s cubic-bezier(.5,0,.9,.5);transform:translateY(calc(var(--d)*38vh))}
+/* narrow or low windows: there the score board reaches further into the picture */
+@media (max-aspect-ratio:1/1),(max-height:480px){.gl.up{--y:16%}}
+@keyframes kick{0%{transform:translateY(calc(var(--d)*1.9em)) scale(1.5) rotate(calc(var(--d)*12deg));opacity:0}60%{transform:translateY(calc(var(--d)*-.07em)) scale(1.05) rotate(0deg);opacity:1}}
+@keyframes sweep{to{transform:rotate(-7deg) translateX(0)}}
+@keyframes slam{0%{transform:scale(4.5) rotate(14deg);opacity:0;filter:blur(.04em)}60%{opacity:1;filter:none}}
+@keyframes wob{0%,100%{translate:0 0}50%{translate:0 -.035em}}
+
+/* replay */
+.rp{position:absolute;inset:0;transition:opacity .2s}
+.rp .r{position:absolute;right:3.2vw;top:3.4vh;transform:skewX(-14deg);background:#d10f1c;padding:.05em .7em .1em;font-size:2.5em}
+.rp .r::before{content:'';display:inline-block;width:.42em;height:.42em;border-radius:50%;background:#fff;margin-right:.35em;animation:blink 1s steps(2) infinite}
+.rp::before,.rp::after{content:'';position:absolute;left:0;right:0;height:6.4vh;background:#000}.rp::before{top:0}.rp::after{bottom:0}
+.rp .r{z-index:1;top:8.4vh;white-space:nowrap}
+/* a moment of the match at its end: what it was and whose, in the lower bar. It keeps clear of the way on, which stands in the same bar at the right */
+.rp .hd{position:absolute;z-index:1;left:3.2vw;bottom:0;height:6.4vh;line-height:6.4vh;font-size:1.5em;letter-spacing:.04em;max-width:calc(93.6vw - 8em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the way on, always in the same place: over the celebration and in the lower black bar of the replay */
+.sk{position:absolute;right:3.2vw;bottom:0;height:6.4vh;display:flex;align-items:center;font-weight:600;letter-spacing:.06em;text-shadow:0 .1em .3em #000;transition:opacity .2s}
+@keyframes blink{50%{opacity:.15}}
+.wp{position:absolute;inset:-5%;overflow:hidden}
+.wp i{position:absolute;top:-20%;bottom:-20%;width:62%;left:-80%;transform:skewX(-20deg)}
+.wp.go i{animation:wipe .78s cubic-bezier(.6,.05,.35,1) forwards}
+.wp i:nth-child(1){background:var(--gold)}.wp i:nth-child(2){background:var(--c);animation-delay:.05s!important;width:118%;left:-140%}.wp i:nth-child(3){background:#0b0e15;animation-delay:.1s!important;width:30%;left:-60%}
+.wp em{position:absolute;left:50%;top:50%;font-size:min(17vh,13.4vw);font-style:normal;transform:translate(-50%,-50%) skewX(-14deg) scale(.6);opacity:0;white-space:nowrap}
+.wp.go em{animation:wt .78s linear forwards}
+@keyframes wipe{to{transform:translateX(420%) skewX(-20deg)}}
+@keyframes wt{30%{opacity:0;transform:translate(-90%,-50%) skewX(-14deg)}45%,58%{opacity:1;transform:translate(-50%,-50%) skewX(-14deg)}75%,100%{opacity:0;transform:translate(0,-50%) skewX(-14deg)}}
+
+/* loading. The title screen has a sheet of its own, lobby.css */
+.ht kbd,.sk kbd{font-family:'Saira Variable';font-weight:800;font-size:.95em;background:#f4f6fa;color:#0b0e15;border-radius:.28em;padding:.08em .5em;margin-right:.22em;box-shadow:0 .16em 0 #8a93a3}
+.ld{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 110%,#12305c,#05070c 62%);display:grid;place-items:center;transition:opacity .7s}
+.ld .b{width:min(38em,72vw)}
+.ld .b h2{margin:0 0 1.8em;font-size:1em}
+.ld .p{height:.7em;transform:skewX(-20deg);background:#ffffff1c;overflow:hidden}
+.ld .p i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#c5081c,#ffc531);transition:transform .35s}
+.ld .m{margin-top:.8em;font-weight:600;opacity:.8}
+
+.ht{position:absolute;left:50%;bottom:2.8vh;transform:translateX(-50%);display:flex;gap:1.3em;font-weight:700;background:#070b13a8;padding:.45em 1.1em;transition:opacity .4s;white-space:nowrap}
+.ht .an,.ht em{color:var(--gold);font-style:normal}
+/* one more key when there is somebody to leave a pass to: above the strip, which stays where it is */
+.ht .now{position:absolute;left:50%;bottom:calc(100% + .35em);transform:translateX(-50%);padding:.45em 1.1em;background:#070b13d8;border-bottom:.2em solid var(--gold)}.ht .now .who{margin-right:.5em}
+
+/* panels */
+.pn{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff50 transparent;background:#04060bb0;backdrop-filter:blur(7px);pointer-events:auto;transition:opacity .3s}
+.pn .bx{min-width:min(44em,94vw);background:linear-gradient(180deg,#121826f0,#070a12f2);border-top:.4em solid var(--gold);padding:1.6em min(2.4em,5vw) 1.9em;box-shadow:0 2em 5em #000b}
+.pn h3{margin:0;font-size:4em;font-weight:400;line-height:1.05;text-align:center}
+/* both clubs get the same room, so the score is always in the middle, and it never breaks. The vw only count in a window narrower than it is high: together they leave room for 10 - 10 */
+.pn .big{display:flex;align-items:center;justify-content:center;gap:min(1.1em,3.5vw);margin:.7em 0 1em}
+.pn .big svg{width:5em;height:5.8em}.pn .big .an{font-size:min(6.4em,13vw);line-height:1;white-space:nowrap}.pn .big div{flex:none;width:min(8em,21vw);font-size:min(1em,3.4vw);text-align:center;font-weight:700;overflow-wrap:anywhere}
+.pn table{width:100%;border-collapse:collapse;font-weight:600;font-size:1.12em}.pn td{padding:.32em .2em;border-top:1px solid #ffffff1a}.pn td:nth-child(1){text-align:left;width:20%}.pn td:nth-child(2){text-align:center;opacity:.72;font-weight:500}.pn td:nth-child(3){text-align:right;width:20%}
+/* cards beside the fouls: the colours of the banner with the number on them, no taller than the line they stand in and never on a line of their own */
+.pn td:has(.cd){white-space:nowrap}.pn .cd{display:inline-block;min-width:1.05em;padding:0 .2em;border-radius:.16em;font-weight:800;line-height:1.24;text-align:center;forced-color-adjust:none}.pn .cd.yellow{background:#ffd21f;color:#14100a}.pn .cd.red{background:#e3131f;color:#fff}.pn td:first-child .cd{margin-left:.45em}.pn td:last-child .cd{margin-right:.45em}
+.pn .bt{display:flex;gap:1em;justify-content:center;margin-top:1.5em;flex-wrap:wrap}
+.pn button{font:inherit;font-size:1.25em;font-weight:800;color:#111;background:var(--gold);border:0;padding:.5em 1.3em;transform:skewX(-12deg);cursor:pointer}
+.pn button.g{background:#ffffff1f;color:#fff}.pn button:hover,.pn button:focus{outline:.16em solid #fff}
+.pn .sc2{display:flex;justify-content:space-between;gap:2em;font-weight:600;margin:0 0 1em;opacity:.92}
+.pn .sc2 div:last-child{text-align:right}
+@media (prefers-reduced-motion:reduce){.gl .w span,.bar.max{animation-iteration-count:1}}
+.ret{position:absolute;left:0;top:0;width:0;height:0}
+.ret::before{content:'';position:absolute;width:2.2em;height:2.2em;margin:-1.1em;border:.2em solid var(--gold);border-radius:50%;box-shadow:0 0 .7em #000a,inset 0 0 .5em #0008}
+.ret::after{content:'';position:absolute;width:.4em;height:.4em;margin:-.2em;border-radius:50%;background:#fff}
+/* at the penalty mark: the gauge runs around the reticle, the green part is where to let go; once he runs up it closes on the ball's way. The keeper gets an arrow instead */
+.ret i{position:absolute;width:4.4em;height:4.4em;margin:-2.2em;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--q,0)*1turn),#0000 0),conic-gradient(#0a0e16b0 calc(var(--s0)*1turn),#3dff7a 0 calc(var(--s1)*1turn),#0a0e16b0 0);-webkit-mask:radial-gradient(closest-side,#0000 73%,#000 76%);mask:radial-gradient(closest-side,#0000 73%,#000 76%)}.ret.ch i{opacity:1}
+.ret.pk::before{transition:transform .12s}.ret.hit::before{border-color:#3dff7a;box-shadow:0 0 1.1em #3dff7a}.ret.max::before{border-color:#ff4a2e;box-shadow:0 0 1.1em #ff4a1c}.ret.run::before{transform:scale(.72);border-color:#fff}
+.ret.gk::before{width:3em;height:3em;margin:-1.5em;border:0;border-radius:0;box-shadow:none;background:var(--gold);clip-path:polygon(0 0,45% 0,100% 50%,45% 100%,0 100%,55% 50%);transform:scaleX(var(--f,1))}.ret.gk::after{display:none}
+#hud[data-m='set'] :is(.radar,.tag,.oc,.ea,.cue),#hud[data-m='cut'] :is(.radar,.tag,.oc,.pc,.ht,.ea,.cue){opacity:0!important}
+#hud:is([data-m='set'],[data-m='cut']) :is(.tag,.ea,.cue){transition:none}
+#hud:is([data-m='set'],[data-m='cut']) .bn{top:auto;bottom:13%}
+/* floating call-outs and the timing ring on crosses */
+.po{position:absolute;left:0;top:0}.po b{position:absolute;white-space:nowrap;font-size:2.7em;line-height:1;text-shadow:.05em .06em 0 #0b0e15,0 0 .5em #000a;-webkit-text-stroke:.02em #0b0e15}
+.cue{position:absolute;left:0;top:0;width:0;height:0;color:#fff}.cue i,.cue u{position:absolute;width:2.6em;height:2.6em;margin:-1.3em;border-radius:50%;border:.2em solid currentColor}.cue u{border-width:.3em;opacity:.55}.cue.now{color:#5dff8e}.cue.now u{opacity:1}
+/* team-mates outside the frame */
+.ea{position:absolute;left:0;top:0;width:0;height:0;opacity:.78}.ea i{position:absolute;left:0;top:0;width:0;height:0}.ea i::after{content:'';position:absolute;left:1.05em;top:-.5em;border:.5em solid transparent;border-left:.75em solid #fff;border-right:0}
+.ea b{position:absolute;left:-1em;top:-1em;width:2em;height:2em;line-height:1.86em;text-align:center;border-radius:50%;background:var(--h);color:var(--hi);border:.12em solid #fff;font-size:.95em}.ea.to{opacity:1}.ea.to b{background:var(--gold);color:#111}.ea.to i::after{border-left-color:var(--gold)}
+/* the man we play: same gold as his ring and the arrow over his head */
+.ea{transition:opacity .15s}.ea.me{opacity:1}.ea.me b{left:-1.15em;top:-1.15em;width:2.3em;height:2.3em;line-height:2.1em;background:#0a0e16e8;color:var(--gold);border-color:var(--gold);box-shadow:0 .1em .5em #000a}.ea.me i::after{left:1.25em;top:-.55em;border-width:.55em 0 .55em .85em;border-left-color:var(--gold)}
+/* a panel with the ball or our man under it */
+.dim:not(.off){opacity:.14!important;transition:opacity .12s}
+/* match score, grade and the road to the cup inside the full-time panel */
+.pn .pt{display:flex;align-items:center;gap:1.2em;margin:1.1em 0 0;padding:.7em 1.1em;background:#ffffff12;font-weight:600}.pn .pt .gr{font-size:3.5em;line-height:1;color:var(--gold);transform:skewX(-9deg)}.pn .pt .sum{font-size:2.1em;line-height:1.05}.pn .pt small{display:block;opacity:.8;font-size:.92em}.pn .pt .rec{margin-left:auto;text-align:right}.pn .pt .rec b{color:var(--gold)}
+.pn .rd{display:flex;justify-content:center;gap:.5em;margin-top:.9em}.pn .rd span{padding:.22em .9em;background:#ffffff14;font-weight:700;transform:skewX(-12deg);font-size:.92em}.pn .rd .won{background:#1d8a4e}.pn .rd .now{background:var(--gold);color:#111}
+.to{position:absolute;right:3.2vw;top:calc(3.4vh + 10.4em);background:#070b13d8;border-left:.25em solid var(--gold);padding:.45em 1em;font-weight:700;font-size:1.2em;transition:opacity .25s}.to b{font-weight:400;color:var(--gold);margin-right:.35em}.to i{font-style:normal;letter-spacing:.12em;margin-left:.4em}
+/* what the referee gave, the countdown on restarts, lamps of the shoot-out */
+.nt{position:absolute;left:50%;top:3.4vh;transform:translateX(-50%);transition:opacity .18s}.nt>div{transform:skewX(-14deg);display:flex;align-items:center;background:#0a0e16e8;border-bottom:.24em solid var(--c);white-space:nowrap;box-shadow:0 .3em .9em #0008}.nt b,.nt span{transform:skewX(14deg)}.nt b{font-weight:400;font-size:1.7em;line-height:1;padding:.34em .7em .36em;background:none}.nt span{font-weight:700;font-size:1.05em;padding:0 1.2em 0 .2em;opacity:.92}
+/* while the teams come out: who meets whom, one half of the strip each, in the upper seventh of the picture where nobody's head is */
+#hud>.vs{position:absolute;left:0;right:0;top:3.4vh;display:grid;grid-template-columns:1fr 1fr;gap:0 .4em;filter:drop-shadow(0 .35em .6em #0009);transition:opacity .3s}#hud>.vs .tm{justify-self:end;display:flex;align-items:center;gap:.7em;height:3.3em;padding:0 1.5em;transform:skewX(-14deg);background:linear-gradient(180deg,#141a26,#0a0e16);border-bottom:.28em solid var(--c);white-space:nowrap}#hud>.vs .tm:nth-child(2){justify-self:start}#hud>.vs .tm>*{transform:skewX(14deg)}#hud>.vs b{font-weight:400;font-size:1.9em;line-height:1}#hud>.vs svg{width:1.9em;height:2.2em}#hud>.vs .who{font-size:1.2em}#hud>.vs small{grid-column:1/3;justify-self:center;padding:.15em 1.2em;transform:skewX(-14deg);background:var(--gold);color:#1a1000;font-weight:800;font-size:1.05em;letter-spacing:.1em}
+.cn{position:absolute;left:50%;top:calc(3.4vh + 3.6em);transform:translateX(-50%);text-align:center;text-shadow:0 .06em .2em #000}.cn small{display:block;font-weight:800;letter-spacing:.2em;font-size:.9em}.cn b{display:block;font-weight:400;font-size:4.6em;line-height:1;color:var(--gold)}
+.sh{position:absolute;left:3.2vw;top:calc(3.4vh + 4em)}.sh>div{display:flex;align-items:center;gap:.42em;padding:.3em .9em .3em .6em;background:#0a0e16e0;border-left:.35em solid var(--c);margin-bottom:.25em}.sh b{font-weight:400;font-size:1.5em;line-height:1;width:1.1em;text-align:right;color:var(--gold)}.sh span{width:2.5em;line-height:1;opacity:.75}.sh .up{background:#1a1406f0}.sh .up span{opacity:1}.sh i{width:1.05em;height:1.05em;border-radius:50%;border:.16em solid #ffffff70}.sh i.ok{background:#2fd66a;border-color:#fff}.sh i.no{background:#e3131f;border-color:#fff}.sh i.now{border-color:var(--gold);animation:throb .6s infinite;background:#ffc53140}
+/* two people at one computer: the first is gold and round, the second blue and pointed, in every mark that is his. data-p = versus or coop, without it nothing of this is there */
+.two{--p:#45c8ff}.pc.two{display:none}
+.who{display:none;font-style:normal;font-weight:400;line-height:1;padding:.12em .5em .16em;background:var(--p,var(--gold));color:#0a0e16;text-shadow:none;border-radius:1em;vertical-align:.06em}.two .who,.who.two{border-radius:0;padding:.12em .7em .16em;clip-path:polygon(0 50%,.42em 0,calc(100% - .42em) 0,100% 50%,calc(100% - .42em) 100%,.42em 100%)}
+#hud[data-p] .who{display:inline-block}
+#hud[data-p] .tag b{font-size:1.6em;white-space:nowrap}.tag .who{margin-right:.35em}.pc .nm .who{margin-right:.4em;font-size:.86em}
+#hud .tag.two b::after{width:.62em;height:.62em;border:0;background:var(--p);transform:rotate(45deg)}.pc.two .n{color:var(--p)}
+#hud .ea.two.to b{background:var(--p);color:#111}#hud .ea.two.to i::after,#hud .ea.me.two i::after{border-left-color:var(--p)}.ea.away b{background:var(--a);color:var(--ai)}
+#hud .ea.me.two b{color:var(--p);border-color:var(--p);border-radius:.35em}#hud[data-p] .ea.me{font-size:1.2em}
+#hud[data-p=versus] .oc{display:none}#hud[data-p=versus] .pc.two{display:flex;left:auto;right:3.2vw;flex-direction:row-reverse;text-align:right}#hud[data-p=versus] .pc.two .nm{display:flex;flex-direction:row-reverse;align-items:center}#hud[data-p=versus] .pc.two .nm .who{margin:0 0 0 .4em}
+#hud[data-p=coop] .pc.two{display:flex;bottom:calc(var(--foot) + 6.6em)}#hud[data-p=coop] .pc.two .mt{display:none}
+#hud[data-p][data-m='set'] .tag:not(.off){opacity:1!important}      /* from behind a set piece as well: who takes it, who is in goal */
+.ht .row{display:flex;gap:1.1em;align-items:center}#hud[data-p] .ht{flex-direction:column;gap:.35em}.ht :is(.row,.now) .who{font-size:1.1em;color:#0a0e16}
+/* the line under a panel's title: who plays with what, whose pad is gone */
+.pn .st{display:flex;justify-content:center;gap:1.6em;margin:1em 0 0;font-weight:600;font-size:1.12em}.pn .st .two,.pn .st span{display:inline-flex;align-items:center;gap:.5em}.pn .st .who{display:inline-block;font-size:1.15em}.pn .st .no{color:#ffb4a8}.pn .say{max-width:36em;margin:1em auto 0;text-align:center;font-weight:600;font-size:1.15em;line-height:1.45}
+.pn .big .an small{display:block;font-family:'Saira Variable';font-weight:700;font-size:max(.2em,11px);text-align:center;color:var(--gold)}
+/* a low window, where the letters are as small as they get: the sheet of a break or of the end moves together, so that its buttons are in sight. What is still too long scrolls */
+@media (max-height:580px){
+  .pn .bx:has(.big){padding-block:.8em 1em;line-height:1.3}.pn h3:has(+.big){font-size:2.6em}
+  .pn .big{margin:.4em 0 .5em}.pn .big svg{width:3.2em;height:3.7em}.pn .big .an{font-size:min(4.6em,13vw)}
+  .pn .sc2{margin-bottom:.5em}.pn td{padding-block:.14em}.pn .big~.bt{margin-top:.8em}
+  .pn .pt{margin-top:.6em;padding-block:.35em}.pn .rd{margin-top:.5em}.pn .big~.st{margin-top:.6em}
+}
+/* and wide enough: the scorers stand on either side of the score instead of below it */
+@media (max-height:580px) and (min-width:640px){
+  .pn .bx:has(.big){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:1em;align-items:center;min-width:min(66em,94vw)}
+  .pn .bx:has(.big)>*{grid-column:1/-1}.pn .bx>.big{grid-area:2/2}
+  .pn .sc2{display:contents}.pn .sc2 div{grid-area:2/1}.pn .sc2 div:last-child{grid-area:2/3}
+}
+/* A window without the width of 16:9. The key strip has the foot of the picture to itself and the gauges stand on it, --foot = how high; two people have two lines of keys. The ribbon of the referee sits between score and radar, what and why below each other; the banner comes under the board and the sign that hangs on it, and is never wider than the room between the radar and its mirror image, behind a restart between the gauges */
+@media (max-aspect-ratio:17/10),(max-width:980px){
+  #hud{--foot:calc(1.2vh + 3em)}#hud[data-p]{--foot:calc(1.2vh + 4.9em)}#hud[data-p=coop] .pc.two{bottom:calc(var(--foot) + 5.5em)}
+  .ht{left:3.2vw;right:3.2vw;bottom:1.2vh;width:fit-content;margin-inline:auto;transform:none;flex-wrap:wrap;justify-content:center;gap:.1em 1.1em}
+  .nt{left:auto;right:calc(3.2vw + 15.9em);max-width:calc(93.6vw - 52.5em);transform:none}.nt>div{flex-direction:column;white-space:normal;text-align:center;text-wrap:balance}
+  .nt b{font-size:1.6em;padding:.2em .6em .06em}.nt b:last-child{padding-bottom:.3em}.nt span{line-height:1.15;padding:0 .9em .15em}
+  .cn{top:calc(3.4vh + 5.6em)}
+  .bn{top:calc(3.4vh + 5.6em);align-items:start}.bn .in{max-width:calc(93.6vw - 32em);padding-inline:2.4em}.bn .s{line-height:1.3;text-wrap:balance}
+  #hud:is([data-m='set'],[data-m='cut']) .bn{align-items:end}#hud[data-m='set'] .bn .in{max-width:calc(93.6vw - 41em)}
+}
+/* and a small one, 640 x 480 above all: while the ribbon is up the half beside the clock makes room for it */
+@media (max-aspect-ratio:13/10),(max-width:800px){
+  .sb .pd{transition:opacity .18s}.sb:has(~.nt:not(.off)) .pd{opacity:0}
+  .nt{max-width:calc(93.6vw - 42.7em)}.nt b{font-size:1.5em}.nt span{font-size:1em}
+  .bn .t{font-size:2.8em}.bn .s{font-size:1.15em;letter-spacing:.06em}
+  .bar,.mt{width:12.5em}.mt b{font-size:max(.78em,9px)}#hud[data-m='set'] .bn .in{max-width:calc(93.6vw - 36em)}
+}
+/* as high as it is wide, or higher: here the width says how large the letters are. The panels have their own measure */
+@media (max-aspect-ratio:6/5){#hud>:is(.sb,.la,.radar,.pc,.oc,.ht,.nt,.cn,.sh,.bn){font-size:clamp(10px,1.43vw,22px)}}

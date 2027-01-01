@@ -1,0 +1,176 @@
+/* The title screen (lobby.ts): the graphics of a match broadcast over the living stadium. One slant for everything, night blue for what can be set, the colours of the clubs for the clubs, yellow only for the way into the match.
+   All measures are em of .tt, which follows the window. --lb-x is the left and right axis everything stands on, --in the one beside the crests: as far in as the slant of the bar needs at its corners. Whatever takes the focus stays inside the picture, only drawings (::before, .lb-bar) run out of it.
+   Anton reaches .33em below the line, with the tails of Ş and Ç: whoever puts something under it leaves that much room */
+@property --lb-x{syntax:'<length>';inherits:true;initial-value:0px}
+.tt{position:absolute;inset:0;overflow:clip;pointer-events:auto;font-size:clamp(13px,min(1.95vh,1.28vw),44px);font-weight:600;line-height:1.25;color:#fff;transition:opacity .2s;
+  --lb-x:max(5vw,calc(50vw - 52em));--navy:#0a1122;--slab:#0a1122e8;--dim:#c3cde0;--ease:cubic-bezier(.2,.85,.25,1);--over:5.4em;--under:.75em;--bar:8em;--step:3em;--crest:12em;--in:calc(var(--crest)*.8333 + 2.6em)}
+.tt[hidden],.tt [hidden]{display:none!important}
+:where(.tt) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:where(.tt) :where(h1,h2,p,ol){margin:0;padding:0;font-weight:inherit}
+.tt :focus{outline:none}
+.tt .an{font-family:'Anton','Saira Variable',Impact,sans-serif;font-weight:400}
+.tt .ic{display:block;width:1.55em;height:1.55em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tt :is(.lb-crest,.lb-mini,.lb-dot) svg{display:block;width:100%;height:100%}
+.tt kbd{display:inline-grid;place-items:center;min-width:1.85em;height:1.6em;padding:0 .45em;border-radius:.3em;background:#f4f6fa;color:var(--navy);box-shadow:0 .13em 0 #8a93a3;font-family:'Saira Variable',system-ui,sans-serif;font-size:.86em;font-weight:800;letter-spacing:0;line-height:1;white-space:nowrap}
+.tt kbd.round{min-width:0;width:1.75em;height:1.75em;padding:0;border-radius:50%}
+/* darkness only where words stand: a breath at the top, the ground under the graphics */
+.tt::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#060b18b8,#060b1800 11em),linear-gradient(0deg,#060b18f2 0,#060b18d0 9em,#060b186b 22em,#060b1800 35em);transition:opacity .3s}
+.tt:not([data-at=home])::before{opacity:.55}
+
+/* the slanted slab behind words, the same one everywhere. The words themselves stay upright */
+.tt :is(.lb-cell,.lb-vs,.lb-lang,.bd-go,.lb-set,.lb-opt,.lb-ok,.lb-road,.seat,.lb-cpu,.go){position:relative;isolation:isolate}
+.tt :is(.lb-cell,.lb-vs,.lb-lang,.bd-go,.lb-set,.lb-opt,.lb-ok,.lb-road,.seat,.lb-cpu,.go)::before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-14deg);background:var(--slab);transition:background .15s}
+.tt :is(.lb-cell:not(.on),.lb-vs:enabled,.lb-lang,.bd-go,.lb-set):hover::before{background:#1d2b4e}
+/* where Enter counts. The mouse needs no ring, it has its own pointer */
+.tt[data-nav=keys] :is(.lb-cell,.lb-vs,.lb-lang,.bd-go,.lb-set,.lb-opt):focus::before,.tt[data-nav=keys] .lb-club:focus .lb-bar{outline:.24em solid var(--gold);outline-offset:.2em}
+.tt[data-nav=keys] :is(.lb-ok,.go):focus::before{outline:.24em solid #fff;outline-offset:.2em}
+
+.lb-main{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff50 transparent}
+.lb-page{position:relative;display:flex;flex-direction:column;min-height:100%;padding:1.9em var(--lb-x);overflow-x:clip}
+.tt :is(.lb-tabs,.lb-util,.lb-stage,.lb-strip,.lb-foot){transition:opacity .25s}.tt:not([data-at=home]) :is(.lb-tabs,.lb-util,.lb-stage,.lb-strip,.lb-foot){opacity:0}
+
+/* ---- the top: name, kind of match, and what has nothing to do with the match */
+.lb-top{display:flex;align-items:flex-start;gap:1em 3.6em}
+/* the logo takes what the tabs and the buttons leave free, up to its full size, and asks for no more than the first width */
+.lb-logo{flex:1 1 11.5em;max-width:18em}
+.lb-tabs{display:flex;gap:1.1em;padding-top:.35em}
+.lb-tab{position:relative;padding:.18em .55em .42em;font-size:1.85em;line-height:1.15;white-space:nowrap;text-shadow:0 .08em .3em #000a;transition:color .15s}
+.lb-tab::after{content:'';position:absolute;left:.4em;right:.4em;bottom:0;height:.16em;background:var(--gold);transform:skewX(-34deg) scaleX(0);transition:transform .25s var(--ease)}
+.lb-tab:hover{color:#ffe3a1}.lb-tab.on{color:var(--gold)}.lb-tab.on::after{transform:skewX(-34deg)}
+.tt[data-nav=keys] .lb-tab:focus{outline:.13em solid var(--gold);outline-offset:.06em}
+.lb-util{display:flex;align-items:stretch;gap:.9em;margin-left:auto;padding-top:.5em}
+.tt :is(.lb-lang,.bd-go,.lb-set){display:flex;align-items:center;gap:.25em;height:2.6em;padding:0 .8em;font-weight:700;white-space:nowrap}.tt :is(.bd-go,.lb-set){gap:.55em;padding:0 1.05em;letter-spacing:.05em}
+/* only the key of the device that is in use. SELECT opens the key editor, the settings are reached with the cross */
+.tt[data-hand=pad] :is(.bd-go kbd:not(.edge),.lb-set kbd),.tt[data-hand=kb] .bd-go .edge{display:none}
+.lb-lang span{padding:.1em .45em;opacity:.65}.lb-lang .on{opacity:1;color:var(--navy);background:#fff}
+
+/* ---- the two clubs, home a step above the rival */
+.lb-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 1.7em;margin-top:auto;padding-top:1em}
+.lb-side{min-width:0}.lb-side.rival{margin-top:var(--step);text-align:right}
+.lb-over{display:flex;align-items:flex-end;height:var(--over);padding:0 0 var(--under) var(--in)}.rival>.lb-over{justify-content:flex-end;padding:0 var(--in) var(--under) 0}
+.lb-club{position:relative;display:flex;align-items:center;height:var(--bar);padding-left:var(--in)}.rival>.lb-club{flex-direction:row-reverse;padding:0 var(--in) 0 0}
+.tt:not([data-tab=cup]) .lb-club{cursor:pointer}
+/* the bar: the crest on the second colour, a stripe of the third, the name on the first. The shade at the bottom carries the small line */
+.lb-bar{position:absolute;top:0;bottom:0;left:calc(-1*var(--lb-x) - 4em);right:0;transform:skewX(-14deg);box-shadow:0 1em 2.6em #0007;--k:calc(var(--lb-x) + 4.7em + var(--crest)*.8333);
+  background:linear-gradient(180deg,#ffffff26,#0000 38%,#00000059),linear-gradient(var(--way,90deg),var(--c2) var(--k),var(--c3) 0 calc(var(--k) + .55em),var(--c) 0 calc(100% - 1.5em),var(--c3) 0 calc(100% - .75em),var(--c2) 0)}
+.rival .lb-bar{--way:270deg;left:0;right:calc(-1*var(--lb-x) - 4em)}
+.tt:not([data-tab=cup]) .lb-club:hover .lb-bar{filter:brightness(1.12)}
+.lb-crest{position:absolute;left:0;bottom:-1em;width:calc(var(--crest)*.8333);height:var(--crest);filter:drop-shadow(0 .5em .6em #0009)}.rival .lb-crest{left:auto;right:0}
+.lb-id{position:relative;min-width:0;color:var(--ink)}
+.lb-name{display:block;margin-bottom:.23em;font-size:min(4.3em,4.5vw);line-height:1.12;white-space:nowrap;letter-spacing:.005em;transform-origin:100% 0}.rival .lb-name{transform-origin:0 0} /* it grows out of the corner away from the stripe (stage.ts): on the way it never needs more room than in its place */
+.lb-style{display:block;font-size:1.08em;font-weight:700;letter-spacing:.02em}
+/* the other clubs, small and at once in reach. However many there are they stand in one row: where it gets narrow all of them shrink alike, and the height follows the width */
+.lb-rail{display:flex;align-items:flex-end;gap:.35em;min-width:0}
+.lb-mini{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3em;box-sizing:border-box;width:3.1em;min-width:0;padding:.2em .3em .35em;opacity:.82;transition:opacity .15s,transform .2s var(--ease)}
+.lb-mini>span{width:100%;filter:drop-shadow(0 .15em .25em #000a)}.tt .lb-mini svg{height:auto}.lb-mini kbd{height:1.35em;min-width:1.6em;font-size:.8em}.lb-mini kbd:empty,.tt[data-hand=pad] .lb-mini kbd{display:none}
+.lb-mini:hover{opacity:1;transform:translateY(-.2em)}.lb-mini.on{opacity:1}
+.lb-mini::after{content:'';position:absolute;left:.3em;right:.3em;bottom:0;height:.2em;background:#fff;transform:scaleX(0);transition:transform .2s var(--ease)}.lb-mini.on::after{transform:none}
+.lb-way{align-self:center;padding:.6em .3em;opacity:.75;filter:drop-shadow(0 .1em .2em #000a);transition:opacity .15s,color .15s}.lb-way:hover{opacity:1}.tt[data-nav=keys] .lb-side:focus-within .lb-way{opacity:1;color:var(--gold)}
+/* the cup has chosen both: how often we may still lose, and what waits for us */
+.lb-info{text-shadow:0 .06em .35em #000c}
+.lb-info small{display:block;margin-bottom:.35em;font-size:.95em;font-weight:700;letter-spacing:.06em}.lb-lives{display:flex;gap:.3em}.lb-lives .lb-ic{font-size:1.15em;opacity:.55}.lb-lives .on{opacity:1;color:var(--gold)}.lb-lives .on .ic{fill:currentColor}
+.lb-round{display:block;margin-bottom:.17em;font-size:2.5em;line-height:1.1;color:var(--gold)}.lb-cond{display:flex;align-items:center;justify-content:flex-end;gap:.45em}.lb-cond .ic{width:1.35em;height:1.35em}.lb-rule::before{content:'·';margin-right:.45em}
+/* between them. A click changes the sides */
+.tt .lb-vs{position:absolute;z-index:1;left:50%;top:calc(1em + var(--over) + (var(--bar) + var(--step))/2);width:5em;height:4.4em;margin:-2.2em 0 0 -2.5em;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.lb-vs::before{box-shadow:0 .5em 1.6em #0009}.lb-vs>span:first-child{font-size:2em}.lb-vs .ic{width:1.35em;height:1.35em;margin-top:.15em;color:var(--dim);transition:rotate .3s var(--ease)}.lb-vs:disabled{cursor:default}.lb-vs:disabled .lb-ic{display:none}.lb-vs:hover .ic{color:#fff;rotate:180deg}
+/* who plays */
+.lb-who{display:flex;flex-wrap:wrap;gap:.35em .5em;margin-left:var(--in);padding-top:.35em}.rival>.lb-who{margin:0 var(--in) 0 0;justify-content:flex-end}
+.lb-who>*{display:flex;align-items:center;gap:.6em;min-height:2.6em;padding:.2em 1.1em;text-align:left}
+.lb-who .ic{width:1.45em;height:1.45em}.tt .seat .who{display:inline-block;font-size:1.08em}.lb-dev{font-weight:700}
+.lb-ready{display:flex;align-items:center;gap:.3em;color:#7dffa6}.lb-ready .ic{width:1.05em;height:1.05em}
+.seat.no{color:#ffd0c6}.tt .seat.no::before{background:#3a1420f0}.seat.no .lb-ic{animation:lb-call 1.1s ease-in-out infinite}
+
+/* ---- the line below: the road to the cup, or how the match is played */
+.lb-strip{display:flex;flex-wrap:wrap;gap:.6em .75em;margin-top:1.35em}
+.lb-cell{display:flex;align-items:center;gap:.75em;min-width:0;min-height:4em;padding:.4em 1.35em;text-align:left}
+.lb-cell.on{color:var(--navy)}.tt .lb-cell.on::before{background:#fff}
+.lb-cell .lb-ic{flex:none;opacity:.9}.lb-two{min-width:0}.lb-two>*{display:block}.lb-two small{font-size:.84em;font-weight:600;color:var(--dim)}.lb-two b{font-size:1.06em;font-weight:700;white-space:nowrap}
+.lb-pair b{font-size:1.35em;white-space:nowrap}
+.lb-road{display:flex;flex-wrap:wrap;align-items:center;min-height:4em;padding:.35em 1.4em;list-style:none}
+.lb-road li{position:relative;display:flex;align-items:center;gap:.6em}.lb-road li+li{margin-left:2.7em}
+.lb-road li+li::before{content:'';position:absolute;right:calc(100% + .6em);width:1.5em;height:.16em;background:#ffffff59}.lb-road .won+li::before{background:var(--gold)}
+.lb-dot{display:block;flex:none;width:2.15em;height:2.58em}.lb-road .now .lb-dot{width:2.6em;height:3.12em}
+.lb-road .now small{color:var(--gold)}.lb-road .next{color:#ffffffc4}.lb-road :is(.next,.won) .lb-dot{opacity:.62}
+.lb-road .lb-ic{display:none}.lb-road .won .lb-ic{display:block;position:absolute;left:.3em;top:50%;translate:0 -50%;color:#7dffa6;filter:drop-shadow(0 0 .2em #000)}
+
+/* ---- the way into the match */
+.lb-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:1em 2.4em;margin-top:1.25em}
+.lb-say{min-width:0;padding-bottom:.15em}.lb-note{font-size:1.12em;text-wrap:balance}.lb-note.no{color:#ffd0c6}
+.lb-help{display:flex;flex-wrap:wrap;gap:.45em 1.5em;margin-top:.7em;color:var(--dim)}.lb-help span{display:flex;align-items:center;gap:.28em;white-space:nowrap}.lb-help kbd:last-of-type{margin-right:.25em}
+.tt .go{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:1.1em;min-height:4.9em;padding-left:2.6em;color:#1a1000;white-space:nowrap} /* always with .tt: the curtain of the match is a .go as well (hud.css, .wp) */
+.tt .go .an{font-size:2.7em;line-height:1.1}.tt .go kbd{font-size:1em;background:#1a1000;color:#ffd447;box-shadow:none}
+.tt .go::before{right:calc(-1*var(--lb-x) - 2em);background:linear-gradient(100deg,#ffd84f,#ffb21f 55%,#ff8f1a);box-shadow:0 .7em 2.6em #ff9a1c4d}
+.tt .go::after{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-14deg);background:linear-gradient(100deg,#fff0 38%,#ffffff8c 50%,#fff0 62%) -160% 0/60% 100% no-repeat;pointer-events:none}
+.tt .go:hover::before{filter:brightness(1.08)}.tt .go:hover::after,.tt[data-nav=keys] .go:focus::after{animation:lb-shine .7s ease-out}
+.tt .go[aria-disabled=true]{color:var(--dim)}.tt .go[aria-disabled=true] .an{font-size:2em}.tt .go[aria-disabled=true]::before{background:#1f2c50;box-shadow:none}.tt .go[aria-disabled=true]::after{display:none}
+
+/* ---- a page over the right half: the match on the left goes on and shows what is chosen */
+.lb-sheet{position:absolute;top:0;right:0;bottom:0;isolation:isolate;width:min(48em,100%);display:flex;flex-direction:column;padding:2.1em var(--lb-x) 1.9em 6em;visibility:hidden;opacity:0;transform:translateX(4em);transition:opacity .2s,transform .32s var(--ease),visibility 0s .32s}
+.lb-sheet::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d1730f5,#0a1122f7);clip-path:polygon(4.6em 0,100% 0,100% 100%,0 100%)}
+.tt[data-at=match] [data-page=match],.tt[data-at=tactics] [data-page=tactics]{visibility:visible;opacity:1;transform:none;transition:opacity .2s,transform .32s var(--ease)}
+.lb-sheet h2{font-size:2.9em;line-height:1.1}.lb-sub{margin-top:.6em;color:var(--dim)}
+.lb-body{flex:0 1 auto;min-height:0;margin:1.1em -1em 0;padding:.5em 1em;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff50 transparent}
+.lb-line{display:grid;grid-template-columns:9.4em minmax(0,1fr);gap:.4em 1em;align-items:center}.lb-line+.lb-line{margin-top:.75em}
+.lb-title{display:flex;align-items:center;gap:.7em;font-size:1.06em;font-weight:700}.lb-title .ic{color:var(--dim)}
+.lb-opts{display:flex;gap:.45em}
+.lb-opt{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;min-width:0;min-height:2.9em;padding:.3em .8em;font-weight:700;line-height:1.15;text-align:center;transition:color .15s}
+.lb-opts.tall .lb-opt{flex:1 1 0;min-height:4.4em}.tt .lb-opt::before{background:#ffffff17}.tt .lb-opt:hover::before{background:#ffffff2e}
+.lb-opt.on{color:var(--navy)}.tt .lb-opt.on::before,.tt .lb-opt.on:hover::before{background:#fff}
+[data-page=tactics] .lb-line{grid-template-columns:minmax(0,1fr) 20em}[data-page=tactics] .lb-what{white-space:nowrap}[data-page=tactics] .lb-opt{font-size:1.12em}
+.lb-sheet footer{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:auto;padding-top:1em}.lb-sheet .lb-help{margin:0}
+.lb-ok{flex:none;min-width:7.4em;margin-left:auto;padding:.42em 1.1em .5em;font-size:1.5em;line-height:1.15;color:#1a1000}.tt .lb-ok::before{background:linear-gradient(100deg,#ffd84f,#ffb21f)}.lb-ok:hover::before{filter:brightness(1.08)}
+/* what is behind it, by name */
+.lb-scene{position:absolute;left:var(--lb-x);bottom:2em;display:flex;flex-direction:column;opacity:0;visibility:hidden;text-shadow:0 .06em .4em #000b;transition:opacity .25s,visibility 0s .25s}
+.lb-scene b{font-size:3em;line-height:1.15}.lb-scene b+b{margin-top:.3em;font-size:1.9em;color:var(--gold)}.tt[data-at=match] .lb-scene{opacity:1;visibility:visible;transition:opacity .25s .1s}
+
+/* ---- the tactics board */
+.lb-pitch{position:relative;container-type:inline-size;width:min(100%,max(24em,calc((100vh - 25em)*1.51)));aspect-ratio:109/72;margin:1.3em auto 0;background:repeating-linear-gradient(90deg,#1d6b3b 0 8.33%,#227644 0 16.66%)}
+.lb-lines,.lb-lines svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.lb-man{position:absolute;display:grid;place-items:center;width:6.1cqw;height:6.1cqw;translate:-50% -50%;border-radius:50%;border:.42cqw solid;box-shadow:0 0 0 .3cqw #fff,0 .5cqw 1.1cqw .3cqw #0007;font-size:max(9px,2.15cqw);font-style:normal;font-weight:800;line-height:1;transition:left .45s var(--ease),top .45s var(--ease),background .25s}
+
+/* ---- it comes in like the graphics of a broadcast, every time the screen is opened */
+.lb-logo{animation:lb-logo .5s var(--ease) backwards}.lb-tabs,.lb-util{animation:lb-fade .5s .12s backwards}
+.lb-side.home{animation:lb-home .55s .1s var(--ease) backwards}.lb-side.rival{animation:lb-rival .55s .16s var(--ease) backwards}.lb-vs{animation:lb-vs .35s .5s var(--ease) backwards}
+.lb-strip{animation:lb-up .45s .32s var(--ease) backwards}.lb-say{animation:lb-fade .45s .42s backwards}.tt .go{animation:lb-rival .5s .38s var(--ease) backwards}
+@keyframes lb-fade{0%{opacity:0}}
+@keyframes lb-up{0%{opacity:0;translate:0 1.6em}}
+@keyframes lb-logo{0%{opacity:0;translate:-.8em 0}}
+@keyframes lb-home{0%{opacity:0;translate:-34% 0}}
+@keyframes lb-rival{0%{opacity:0;translate:34% 0}}
+@keyframes lb-vs{0%{opacity:0;scale:1.7}}
+@keyframes lb-call{50%{opacity:.35}}
+@keyframes lb-shine{to{background-position:260% 0}}
+
+/* ---- other windows. Wide and low: a logo no higher than the tabs, everything a size smaller */
+@media (max-width:1100px){.tt{--crest:11em}.lb-top{gap:1em 2em}.lb-tabs{gap:.4em}.lb-rule{display:none}.lb-rail{gap:.12em}.lb-mini{padding-left:.12em;padding-right:.12em}.lb-way{padding-left:.1em;padding-right:.1em}}
+@media (max-width:1000px){.tt{--crest:8.4em}.lb-style{font-size:1em}.lb-top{flex-wrap:wrap;gap:.6em 2em}.lb-tabs{order:3;width:100%;margin-left:-.9em}.lb-scene{display:none}}
+@media (max-height:599px) and (min-width:761px){
+  .tt{--over:4.3em;--under:.45em;--bar:6em;--step:1.6em;--crest:8.3em;--in:calc(var(--crest)*.8333 + 2.3em)}
+  .lb-page{padding-top:1.1em;padding-bottom:1.1em}.lb-stage{padding-top:.4em}.tt .lb-vs{top:calc(.4em + var(--over) + (var(--bar) + var(--step))/2);width:4.2em;height:3.6em;margin:-1.8em 0 0 -2.1em}
+  .lb-top{flex-wrap:nowrap;gap:1.6em}.lb-logo{flex-basis:7.4em;max-width:9em;margin:-.3em 0}.lb-tabs{order:0;width:auto;margin:0;gap:.2em}.lb-tabs,.lb-util{padding-top:0}.lb-tab{font-size:1.45em}
+  .lb-mini{width:2.35em;padding-left:.12em;padding-right:.12em}.lb-name{font-size:min(3.1em,4.5vw)}.lb-round{font-size:2em}.lb-info small{margin-bottom:.2em}
+  .lb-strip,.lb-foot{margin-top:.8em}.lb-cell,.lb-road{min-height:3.3em;padding-top:.2em;padding-bottom:.2em}.lb-road .now .lb-dot{width:2.15em;height:2.58em}.tt .go{min-height:4em}.tt .go .an{font-size:2.2em}.lb-help{margin-top:.4em}
+  .lb-sheet{padding-top:1.1em;padding-bottom:1em}.lb-sheet h2{font-size:2em}.lb-body{margin-top:.5em}.lb-line+.lb-line{margin-top:.45em}.lb-opt{min-height:2.5em}.lb-opts.tall .lb-opt{flex-direction:row;gap:.5em;min-height:2.5em}.lb-sheet footer{padding-top:.5em}
+}
+@media (max-width:1000px) and (max-height:599px) and (min-width:761px){.lb-top{gap:.9em}.lb-tab{font-size:1.2em}}
+/* the buttons at the top right give way to the kinds of match: first the key goes, then the word. The gear alone says it as well */
+@media (max-aspect-ratio:9/5) and (min-height:600px){.lb-top{column-gap:2em}}
+@media (max-aspect-ratio:17/10){.lb-util{gap:.5em}.lb-set kbd{display:none}.tt :is(.bd-go,.lb-set){padding:0 .8em}}
+@media (max-aspect-ratio:13/8),(max-width:1000px) and (max-height:599px){.lb-word{display:none}}
+/* narrow: one club above the other, the button across the whole width, the page from below */
+@media (max-width:760px){
+  .tt{--over:3.9em;--under:.4em;--bar:5.8em;--step:0em;--crest:7.6em;--in:calc(var(--crest)*.8333 + 2.3em)}
+  .lb-page{padding-top:1em;padding-bottom:1em}.lb-logo{flex-basis:7.4em;max-width:13em}.lb-top{gap:.5em 1em}.lb-util{padding-top:.2em}.lb-tabs{gap:.1em}.lb-tab{font-size:1.4em}
+  .lb-stage{grid-template-columns:minmax(0,1fr);gap:.6em}.lb-over{height:auto;min-height:var(--over)} /* the crests of the rival have their digits under them, and right above them stands who plays for the home side */
+  .lb-mini{width:2.3em}.lb-way{display:none}.home>.lb-over{padding-right:4em} /* a tap on the bar goes on to the next club as well, and the button that changes the sides needs its room */ .lb-name{font-size:min(2.9em,10vw)}.lb-style{font-size:.98em}.lb-round{font-size:1.7em}.lb-info small{margin-bottom:.15em}
+  .tt .lb-vs{left:auto;right:.4em;top:calc(1em + var(--over) - var(--under) - 2.5em);width:3.4em;height:2.5em;margin:0}.lb-vs>span:first-child,.lb-vs:disabled::before,.lb-ready>span+span,.tt .bd-go kbd,.lb-word{display:none}.lb-util{gap:.5em}.tt :is(.bd-go,.lb-set){padding:0 .7em}.lb-vs .ic{margin:0}
+  .lb-strip{display:grid;grid-template-columns:1fr 1fr;gap:.45em .6em;margin-top:.8em}.lb-road{grid-column:1/-1;justify-content:space-between;padding:.3em .9em}.lb-road li+li{margin-left:0}.lb-road li+li::before,.lb-road li:not(.now) .lb-two{display:none}.lb-cell{min-height:3.3em;padding:.25em 1em;gap:.6em}[data-k=match]{grid-column:1/-1}.lb-two b{white-space:normal}.lb-pair b{font-size:1.15em}
+  .lb-foot{flex-direction:column;align-items:stretch;gap:.7em;margin-top:.8em}.lb-foot .lb-help,.lb-sheet .lb-help{display:none}.tt .go{min-height:4em;justify-content:center;padding:0}.tt .go::before{left:calc(-1*var(--lb-x) - 2em)}.tt .go .an{font-size:2em}.tt .go[aria-disabled=true] .an{font-size:1.6em}
+  .lb-sheet{top:auto;width:100%;max-height:78%;padding:1.5em var(--lb-x) 1.1em;transform:translateY(3em)}.lb-sheet::before{clip-path:polygon(0 1.4em,100% 0,100% 100%,0 100%)}.lb-sheet h2{font-size:2em}.lb-body{margin-top:.5em}.lb-line,[data-page=tactics] .lb-line{grid-template-columns:minmax(0,1fr)}.lb-line+.lb-line{margin-top:.6em}.lb-opt{min-height:2.5em;padding:.25em .5em}.lb-opts.tall .lb-opt{min-height:3.7em}.lb-pitch{width:100%}
+}
+/* a friend and the training: under the other buttons, which keep the room for it whatever the size of the logo. In a low or narrow window they stand beside them without their words, and in a low one the keys of the others make room */
+.lb-more{display:contents}.tt .nt-door .ic{color:var(--gold)}
+@media (min-width:761px) and (min-height:600px){.lb-util{position:relative;min-height:7.7em}.tt .lb-util .lb-more{position:absolute;right:0;top:3.4em;display:flex;gap:inherit}.tt .lb-util .lb-more .lb-set{position:relative;right:auto;top:auto}}
+@media (max-width:760px),(max-height:599px){.nt-door :is(.nt-word,kbd){display:none}}
+@media (max-width:1180px) and (max-height:599px){.tt :is(.bd-go,.lb-set) kbd{display:none}}
+@media (prefers-reduced-motion:reduce){.tt,.tt *,.tt ::before,.tt ::after{animation:none!important;transition:none!important}}

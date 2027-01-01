@@ -1,1 +1,0 @@
-export{t as World}from"./world-BED6_xHK.js";

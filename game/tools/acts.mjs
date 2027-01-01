@@ -1,0 +1,6 @@
+// node tools/acts.mjs outDir "query" [n] [seconds] [camera 0..2] - the bot plays, a full size picture every few seconds
+import { chromium } from 'playwright-core'; import { readFileSync } from 'node:fs';
+const [dir, q, n = '10', every = '2.2', zoom = '1'] = process.argv.slice(2), b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] }), p = await b.newPage({ viewport: { width: 1600, height: 900 } }), err = []; p.on('pageerror', (e) => err.push(e.stack || e.message)); p.on('console', (m) => { if (m.type() === 'error') err.push(m.text().slice(0, 900)); });
+await p.goto('http://localhost:5180/?shot&q=high&' + q + '&intro=0'); await p.waitForFunction('window.__ready === true', null, { timeout: 45000 }); await p.keyboard.press('Enter'); await p.waitForFunction("['kickoff','play'].includes(__game.S.phase)"); await p.waitForTimeout(1200); await p.evaluate(readFileSync('tools/bot.js', 'utf8')); await p.evaluate((z) => { __game.D.zoom = +z; }, zoom);
+for (let i = 0; i < +n; i++) { await p.waitForTimeout(+every * 1000); await p.screenshot({ path: `${dir}/a${String(i).padStart(2, '0')}.png` }); }
+await b.close(); console.log(err.length ? [...new Set(err)].join('\n') : 'ok');

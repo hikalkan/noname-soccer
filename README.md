@@ -1,97 +1,59 @@
 # Noname Soccer
 
-**Play football. Don't manage it.**
+**Free 11-a-side arcade football for the browser.** Eight clubs start on equal terms. Every outfield player has the same abilities and the two keepers are evenly matched.
 
-Free arcade-style 11 v 11 soccer — full pitch, cute players, honest rules.
-No attributes, no stamina bars, no tactics sliders. Just the match. No account needed.
+[Play](https://nonamesoccer.com/play/) · [Website](https://nonamesoccer.com/) · [English trailer](website/media/trailer-en.mp4) · [Türkçe fragman](website/media/trailer-tr.mp4) · [Türkçe oyun kılavuzu](game/README.md)
 
-<p align="center">
-  <img src="img/hero.jpg" alt="Noname Soccer — night match, full pitch" width="900">
-</p>
+![Noname Soccer overhead kick](website/media/share.jpg)
 
-<p align="center">
-  <a href="https://nonamesoccer.com/play/"><strong>Play in browser</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://nonamesoccer.com/">Landing page</a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/hikalkan/noname-soccer/releases/latest"><strong>Download</strong></a>
-</p>
+Play a quick match against the computer, take Şimşek through four cup rounds, train, or play a friend. Two players can share a screen on the same side or face off. Online friendlies connect two browsers. Menus and commentary can each be set to English or Turkish.
 
-## Trailer
+## Run the game
 
-[![Noname Soccer trailer](https://img.youtube.com/vi/QYXzcTqLVG0/hqdefault.jpg)](https://www.youtube.com/watch?v=QYXzcTqLVG0)
+Use Node.js 24 and npm. A desktop browser with WebGL 2 and hardware acceleration is recommended. All runtime assets are included.
 
-## Screenshots
+```sh
+npm ci --prefix game
+npm run dev --prefix game
+```
 
-| Match view | Free kick | Goal cut-ins |
-|:---:|:---:|:---:|
-| ![Match view](img/match.jpg) | ![Free kick](img/free_kick.jpg) | ![Goal cut-ins](img/goal.jpg) |
+Open [localhost:5180](http://localhost:5180/). Press Enter to start. Use the arrow keys to move, E to sprint, S to pass, W for a through ball, D to shoot and A to cross. On defense, tap D for a challenge, hold it to press, slide with A and switch players with Q. Press F2 in the menu for controls, T for training or F for a friendly. A standard gamepad also works.
 
-| Retro celebrations | Penalty shootout | Snow |
-|:---:|:---:|:---:|
-| ![Retro celebrations](img/train.jpg) | ![Penalty shootout](img/shootout.jpg) | ![Snow](img/snow.jpg) |
+## Project layout
 
-## Play
+| Path | Purpose |
+| --- | --- |
+| [game/](game/) | TypeScript, Three.js, match simulation, game art, audio and developer tools |
+| [play/](play/) | Generated static game, committed for direct hosting |
+| [website/](website/) | Site generator, seven locales, media and trailer captions |
+| [rooms/](rooms/) | Separately deployed signaling service for short room codes |
+| [tools/](tools/) | Build, release checks and local preview |
+| `_site/` | Ignored Pages output containing the website and `/play/` |
 
-| | |
-|---|---|
-| **Browser** | [nonamesoccer.com/play/](https://nonamesoccer.com/play/) — desktop with keyboard or gamepad |
-| **Windows** | [NonameSoccer-windows-x64.zip](https://github.com/hikalkan/noname-soccer/releases/latest/download/NonameSoccer-windows-x64.zip) — unzip, run `NonameSoccer.exe` |
-| **macOS** | [NonameSoccer-macos.zip](https://github.com/hikalkan/noname-soccer/releases/latest/download/NonameSoccer-macos.zip) — Universal (Apple Silicon + Intel) |
+## Build and test
 
-Portable builds only — no installer. Settings stay in your user profile:
+After installing game dependencies, run these commands from the repository root.
 
-- Windows: `%APPDATA%\Godot\app_userdata\Noname Soccer\`
-- macOS: `~/Library/Application Support/Godot/app_userdata/Noname Soccer/`
+```sh
+npm run build
+npm test
+npm run preview
+```
 
-**First open notes**
+The build replaces `play/` with the current game and assembles `_site/`. Make game changes in `game/`, then commit the updated `play/` alongside them. For website changes alone, `npm run site` reuses the existing export. Preview the site at [127.0.0.1:5190](http://127.0.0.1:5190/) with the local room service. Serve the files over HTTP. A direct file open cannot load all modules or game assets.
 
-- Windows SmartScreen may warn once → *More info* → *Run anyway*.
-- macOS: Control-click the app → *Open* → *Open*. If Gatekeeper says it is damaged:
-  ```bash
-  xattr -dr com.apple.quarantine "Noname Soccer.app"
-  ```
+The release checks cover local links, language pages, included assets, game languages, room protocol, saved moments and synchronized play. The [room service](rooms/README.md) has its own install and test. Use two browser windows to test a friendly locally.
 
-## Philosophy
+## Hosting
 
-The only edge is playing better. Nothing in a menu puts anyone ahead before kickoff.
+GitHub Pages serves the contents of `_site/` at the site root. Use GitHub Actions as the Pages source. The workflow builds and tests pull requests. It publishes only from `main`. The Pages job does not provision the room service. See [release steps](RELEASING.md) for the launch sequence.
 
-- **Equal players** — no pace, shooting, or height stats; shirt numbers 1–11 are identity only
-- **No condition systems** — no stamina, form, morale, or injuries that change the match
-- **No progression, no pay-to-win** — no XP, levels, or upgrades, and nothing to buy that helps you win
-- **No tactics management** — a few balanced formations, locked for the match
-- **No hidden modifiers** — no momentum scripting or home advantage; rain only makes the ball run a touch further and bounce a touch lower, for both sides
-- **Small control set** — move, pass, through, lob, shoot, skill, switch
+For a game-only deployment, copy `play/` to a static HTTP host. Configure a room service for short codes or exchange connection cards manually. Set `VITE_ROOMS_URL` at build time for a custom signaling URL. On a fork, replace the website domain, analytics property, project links and branded material with your own.
 
-Difficulty only changes how well the CPU decides — never the physics, never your teammates.
+## Contributing
 
-## Controls
+Include the relevant test results with a change. For gameplay or rendering issues, a saved moment, the controls used, the browser and a screenshot can help reproduce the problem. Never share private room codes or connection cards publicly.
 
-| Action | Keyboard | Gamepad |
-|---|---|---|
-| Move | Arrows | Left stick |
-| Shoot / press | D | B |
-| Pass | S | A |
-| Through pass | W | Y |
-| Lob / slide | A | X |
-| Skill / shield (with the ball) | Q | RB |
-| Switch player (without the ball) | Q | LB |
-| Camera | L | Back / View |
-| Pause | Esc / P | Start |
+## License
 
-Couch 2P: P1 keyboard (or pad), P2 gamepad. Full list is in the in-game **How to Play** screen.
-
-## What's in this repo
-
-Published site only (not the game source):
-
-- Landing page (TR / EN) at the root
-- Godot web build under [`play/`](play/)
-- Gallery images under [`img/`](img/)
-
-Desktop zips ship as [GitHub Releases](https://github.com/hikalkan/noname-soccer/releases/latest).
-
-## License / notes
-
-Independent arcade football. Original team names only — no real clubs or players.
-Fonts on the landing page: Russo One & Barlow (OFL).
+Original code is under the [MIT license](LICENSE), copyright © 2027 Halil İbrahim Kalkan. See [ASSETS.md](ASSETS.md) for the separate rights and credits for game media, fonts, sponsor marks and third-party software.

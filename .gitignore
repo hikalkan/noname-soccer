@@ -1,0 +1,13 @@
+node_modules/
+_site/
+artifacts/
+game/dist/
+.wrangler/
+.dev.vars*
+.env*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+__pycache__/

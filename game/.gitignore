@@ -1,0 +1,4 @@
+node_modules
+dist
+art/cache
+__pycache__/

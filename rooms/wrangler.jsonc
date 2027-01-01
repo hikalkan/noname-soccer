@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "noname-soccer-rooms",
+  "main": "index.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "rooms.nonamesoccer.com", "custom_domain": true }],
+  "vars": { "ORIGINS": "https://nonamesoccer.com,https://www.nonamesoccer.com" },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "ratelimits": [
+    { "name": "ALL", "namespace_id": "9101", "simple": { "limit": 600, "period": 60 } },
+    { "name": "START", "namespace_id": "9102", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "observability": { "enabled": false }
+}

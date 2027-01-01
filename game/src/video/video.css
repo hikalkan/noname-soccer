@@ -1,0 +1,11 @@
+/* goal video: a strip under the score bug. A small red dot while the last seconds are kept, a headline for a moment when something has changed */
+.gv{position:absolute;left:3.2vw;top:calc(3.4vh + 4em);display:flex;align-items:center;gap:.6em;max-width:calc(100vw - 6.4vw);padding:.42em 1.3em .46em .85em;background:#0a0e16e8;border-left:.26em solid #e3131f;transform:skewX(-14deg);box-shadow:0 .3em .9em #0008;white-space:nowrap;transition:opacity .2s}
+.gv>*{transform:skewX(14deg)}
+.gv i{flex:none;display:none;width:.62em;height:.62em;border-radius:50%;background:#e3131f}.gv.rec i{display:block}
+.gv b{font-weight:400;font-size:1.25em;line-height:1.1}
+.gv span{overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:1em}.gv span:empty{display:none}
+.gv.small{gap:.45em;padding:0 0 0 .3em;background:none;border:0;box-shadow:none;opacity:.8;text-shadow:0 .08em .25em #000}.gv.small b{font-family:'Saira Variable',system-ui,sans-serif;font-weight:700;font-size:.82em;letter-spacing:.1em}
+/* the lamps of a shoot-out have this place, and the title screen and the wipe have the whole picture */
+.sh:not(.off)~.gv{top:calc(3.4vh + 9.4em)}
+:is(.tt,.ld):not(.off)~.gv,.wp.go~.gv{opacity:0}
+.pn .gv-line{margin:1em auto 0;text-align:center;font-weight:600;color:#c3ccdc}

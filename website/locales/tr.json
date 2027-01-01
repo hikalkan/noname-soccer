@@ -1,0 +1,104 @@
+{
+  "native": "Türkçe",
+  "genre": "11’e 11 arcade futbol",
+  "lead": "Sekiz kulüp, eşit güç. Topu doksana göndermek sana kalmış. Tarayıcında ücretsiz oyna.",
+  "line1": "Bir maç",
+  "line2": "daha.",
+  "play": "Hemen oyna",
+  "trailer": "Fragmanı izle",
+  "nav": [
+    "Oyun modları",
+    "Kontroller",
+    "Kaynak kodu"
+  ],
+  "device": "Bilgisayarda klavye veya oyun koluyla oyna. Üyelik gerekmez.",
+  "title": "Maçını seç",
+  "intro": "Renklerini seç. Tüm saha oyuncuları aynı becerilere sahip. İki kaleci de eşit güçte.",
+  "quick": [
+    "Hızlı maç",
+    "Bilgisayara karşı oyna. Rakibini ve zorluğu seç. İster gündüz ister gece, güneşte, yağmurda ya da karda sahaya çık."
+  ],
+  "cup": [
+    "Kupa",
+    "Şimşek’i dört tur boyunca zafere taşı. Üç devam hakkın var. Finalde Falken’i yen, kupayı kaldır."
+  ],
+  "local": [
+    "İki kişi",
+    "Aynı ekranda karşı karşıya gelin veya bilgisayara karşı aynı takımda oynayın. Bir klavye ve bir oyun kolu ya da iki oyun kolu yeterli."
+  ],
+  "online": [
+    "Çevrimiçi maç",
+    "Menüde F’ye bas. Bir oda aç, kodu arkadaşına gönder. İki ayrı bilgisayardan karşılıklı oynayın."
+  ],
+  "train": [
+    "Antrenman",
+    "Menüde T’ye bas. Frikik, korner, penaltı, savunma ve karşı karşıya pozisyonları çalış. Serbest oyunda süre sınırı yok."
+  ],
+  "sound": "İki spiker. Tek gol.",
+  "listen": "Aynı golü Türkçe ve İngilizce dinle. Oyunda menü ve spiker dillerini ayrı ayrı seçebilirsin.",
+  "guide": "İlk dokunuş",
+  "buttons": [
+    "Hareket",
+    "Depar",
+    "Pas",
+    "Ara pası",
+    "Şut",
+    "Orta",
+    "Çalım",
+    "Oyuncu değiştir",
+    "Pres",
+    "Kayarak müdahale",
+    "Duraklat"
+  ],
+  "padTable": [
+    "Klavye",
+    "Oyun kolu",
+    "Yön tuşları",
+    "Sol çubuk",
+    "Basılı tut"
+  ],
+  "remap": "Tuşları değiştirmek ve denemek için menüde F2’ye bas.",
+  "source": "Açık kaynak",
+  "sourceLead": "Kodu incele, bilgisayarında maç yap veya bir hatayı gider. Kaynak kodu MIT lisanslıdır. Görseller, sesler ve logoların kullanım koşulları ayrıdır.",
+  "ui": [
+    "Dil",
+    "Kapat",
+    "Arka planı duraklat",
+    "Arka planı oynat",
+    "Tam ekran",
+    "Ana sayfa",
+    "Dinle",
+    "Durdur",
+    "Menü"
+  ],
+  "photo": [
+    "Projektörlerin altında röveşata",
+    "Yağmurda köşeye uzanan kaleci",
+    "Karlı sahada uzaktan şut",
+    "Kupa sevinci"
+  ],
+  "extras": [
+    "Gizlilik",
+    "Kullanım koşulları",
+    "Site istatistikleri",
+    "Kapalı",
+    "Açık",
+    "İletişim",
+    "Sahada",
+    "Oyun görüntüleri",
+    "Önceki",
+    "Sonraki",
+    "Tekrar"
+  ],
+  "privacy": [
+    "Site ve oyun tercihlerini, kupa ilerlemeni ve kaydettiğin pozisyonları tarayıcında tutar. Tarayıcı ayarlarından bu verileri silebilirsin.",
+    "Site ve oyun GitHub Pages üzerinden sunulur. Google Analytics yalnızca aşağıdan açarsan site ziyaretlerini ölçer. İstediğin zaman buradan kapatabilirsin.",
+    "Çevrimiçi maçta rakibinle paylaşılan bağlantı bilgileri IP adresini gösterebilir. Cloudflare üzerindeki oda servisi bağlantı mesajlarını beklerken en fazla on dakika, katılımdan sonra en fazla doksan saniye saklar. Maç iki tarayıcı arasında oynanır. İnternet modu Google ve Cloudflare STUN sunucularını kullanabilir.",
+    "Gizlilikle ilgili soruların için proje sayfasından Halil İbrahim Kalkan’a ulaşabilirsin. Herkese açık yazışmalarda kişisel bilgilerini paylaşma."
+  ],
+  "terms": [
+    "Noname Soccer’ı ücretsiz oynayabilir ve maç görüntülerini paylaşabilirsin. Yalnızca güvendiğin kişileri davet et ve oda kodunu gizli tut.",
+    "Kaynak kodu depodaki MIT lisansıyla sunulur. İsim, logo, sponsor markaları, kayıtlar, yazı tipleri ve diğer içeriklerin kullanım koşulları ayrıdır. Bunları kullanmadan önce depodaki açıklamaları incele.",
+    "Bu bağımsız oyun mevcut haliyle sunulur. Çevrimiçi oyun deneyimi ağ koşullarına bağlıdır. Soruların ve görüşlerin için proje sayfasını kullanabilirsin."
+  ]
+}

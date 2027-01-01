@@ -1,0 +1,60 @@
+/* Training (training.ts): its button on the title screen, the page with the exercises and the goals on the pitch. The same slant, night blue and yellow as the title screen and the settings; all measures are em of the part they are in. */
+
+/* ---- the button on the title screen, a .lb-set like the one of the settings. It hangs under the others, where the two lines of the name leave room for it: the top line stays as wide as it was. In a low or narrow window the name has one line or small ones, there it stands beside them without its word */
+.tt .tn-door .ic{color:#ffc531}
+@media (min-width:761px) and (min-height:600px){.lb-util{position:relative}.tt .lb-util .tn-door{position:absolute;right:0;top:3.4em}}
+@media (max-width:760px),(max-height:599px){.tn-door :is(.tn-word,kbd){display:none}}
+
+/* ---- the page */
+#hud.tn-on>:not(.tn):not(.ld){opacity:0!important}
+.tn{position:absolute;inset:0;z-index:2;overflow:clip;display:flex;pointer-events:auto;font-size:clamp(13px,min(1.95vh,1.28vw),44px);font-weight:600;line-height:1.25;color:#fff;background:linear-gradient(180deg,#060b18d9,#060b18f2);transition:opacity .2s;--gold:#ffc531;--navy:#0a1122;--dim:#c3cde0;--ease:cubic-bezier(.2,.85,.25,1)}
+.tn.off{visibility:hidden;pointer-events:none;transition:opacity .18s,visibility 0s .18s}
+.tn [hidden]{display:none!important}
+:where(.tn) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:where(.tn) :where(h2,p){margin:0;font-weight:inherit}
+.tn :focus{outline:none}
+.tn .an,.tn-goals .an{font-family:'Anton','Saira Variable',Impact,sans-serif;font-weight:400}
+:is(.tn,.tn-goals) kbd{display:inline-block;padding:.1em .5em;border-radius:.3em;background:#f4f6fa;color:#0a1122;box-shadow:0 .13em 0 #8a93a3;font-family:'Saira Variable',system-ui,sans-serif;font-size:.86em;font-weight:800;line-height:1.35;white-space:nowrap}
+.tn-page{display:flex;flex-direction:column;width:min(100%,78em);max-height:100%;margin:auto;padding:1.6em 3em;transition:translate .32s var(--ease)}.tn.off .tn-page{translate:0 1.6em}
+.tn-page h2{font-size:3.9em;line-height:1.12;transform:skewX(-9deg);transform-origin:0 100%;text-shadow:.02em .024em 0 #c5081c,.042em .048em 0 #0b0e15}.tn-sub{margin-top:.35em;font-size:1.12em;color:var(--dim)}
+.tn-grid{flex:0 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em 1.5em;margin:1em -1.6em 0;padding:.6em 1.6em;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff50 transparent;transition:opacity .2s}.tn-grid[inert]{opacity:.28}
+
+/* the slanted slab behind everything that can be pressed. The words themselves stay upright */
+.tn :is(.tn-card,.tn-flat,.tn-back,.tn-yes){position:relative;isolation:isolate}
+.tn :is(.tn-card,.tn-flat,.tn-back,.tn-yes)::before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-14deg);background:#ffffff1c;transition:background .15s}
+.tn .tn-card::before{transform:skewX(-4deg);background:#13203ff2;border-bottom:.24em solid #ffffff2b}.tn .tn-card:hover::before{background:#1f3160}.tn .tn-card.on::before{border-color:var(--gold)}.tn .tn-flat:hover::before{background:#ffffff36}
+.tn[data-nav=keys] :is(.tn-card,.tn-flat):focus::before{outline:.22em solid var(--gold);outline-offset:.1em}.tn[data-nav=keys] .tn-card:focus::before{background:#24345e}.tn[data-nav=keys] :is(.tn-back,.tn-yes):focus::before{outline:.18em solid #fff;outline-offset:.14em}
+.tn-card{display:flex;flex-direction:column;gap:.7em;padding:1.1em 1.5em 1.2em;text-align:left}
+.tn-plan svg{display:block;height:6.2em;fill:none;stroke:#ffffff5c;stroke-width:1.1}.tn-plan circle{fill:#fff;stroke:none}.tn-plan .foe{fill:#ff5a4d}.tn-plan .way{stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-dasharray:3 2.6}.tn-plan .run{stroke:#ff5a4d;stroke-width:1.5}
+.tn-text{flex:1 0 auto}.tn-text>*{display:block}.tn-text b{font-size:1.75em;line-height:1.3}.tn-about{margin-top:.1em;color:var(--dim);text-wrap:pretty}
+.tn-done{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.3em 1em}.tn-done small{font-size:.95em;font-weight:700;font-variant-numeric:tabular-nums}.tn-done em{font-style:normal;font-weight:700;color:var(--gold)}.tn-card.full small{color:#7dffa6}
+.tn-bar{flex:0 0 100%;height:.38em;background:#ffffff26;transform:skewX(-14deg)}.tn-bar i{display:block;height:100%;width:calc(var(--v,0)*100%);background:var(--gold)}.tn-card.full .tn-bar i{background:#7dffa6}
+.tn-page>footer{display:flex;align-items:center;gap:.8em 1.5em;margin-top:1em}.tn-help{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:.5em 1.4em;color:var(--dim)}.tn-help kbd{margin-right:.4em}
+.tn :is(.tn-flat,.tn-yes){flex:none;min-height:2.7em;padding:.3em 1.3em;font-weight:700;white-space:nowrap}.tn .tn-back{flex:none;min-width:6.2em;padding:.38em 1em .46em;font-size:1.5em;line-height:1.15;color:#1a1000}.tn .tn-back::before{background:linear-gradient(100deg,#ffd84f,#ffb21f)}.tn .tn-back:hover::before{filter:brightness(1.08)}.tn .tn-yes::before{background:#c40d12}.tn .tn-yes:hover::before{background:#e01a20}
+.tn-ask{display:flex;align-items:center;justify-content:space-between;gap:.8em 2em;margin-top:1em}.tn-ask b{font-size:1.2em;font-weight:700}.tn-ask p{margin-top:.2em;color:var(--dim);text-wrap:pretty}.tn-two{flex:none;display:flex;gap:.9em}
+
+/* ---- the goals, in the place of the scoreboard. The bars of FIRTINA have no meaning here, and the line of keys is in the goals */
+#hud.tn-play .mt{display:none}
+.tn-goals{position:absolute;left:3.2vw;top:3.4vh;width:min(25em,44vw);padding:.7em 1em .75em;border-left:.28em solid #ffc531;background:#070b13d1;font-weight:600;line-height:1.35;color:#fff;box-shadow:0 .3em 1em #0007;transition:opacity .18s}.tn-goals.tn-dim{opacity:.2}
+.tn-goals header{display:flex;align-items:baseline;justify-content:space-between;gap:1em}.tn-goals header .an{font-size:1.55em;line-height:1.3}.tn-goals small{font-size:.92em;color:#c3cde0;white-space:nowrap}
+.tn-goals ul{margin:.25em 0 .5em;padding:0;list-style:none}.tn-goals li{display:flex;align-items:center;gap:.5em;padding:.06em 0;color:#c3cde0}.tn-goals li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.tn-tick{flex:none;display:grid;place-items:center;width:1.05em;height:1.05em;border:.12em solid currentColor;border-radius:.2em}.tn-tick .ic{width:.95em;height:.95em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tn-goals .now{color:#ffc531}.tn-goals .done{color:#7dffa6}.tn-goals .hit{animation:tn-hit .9s ease-out}
+.tn-goals p{margin:0;padding:.5em 0;border-top:1px solid #ffffff2b;text-wrap:pretty}.tn-goals p kbd{margin:0 .1em}
+.tn-goals footer{display:flex;flex-wrap:wrap;gap:.35em 1.1em;font-size:.9em;color:#c3cde0}.tn-goals footer kbd{margin-right:.4em}
+/* a marked moment instead of an exercise: whose shirt is whose, and that it is no copy of the match */
+.tn-shirt{flex:none;width:1em;height:1em;border-radius:50%;box-shadow:0 0 0 .1em #fff}.tn-goals .tn-soft{padding:0 0 .45em;border:0;font-size:.9em;color:#c3cde0}
+@keyframes tn-hit{0%{background:#7dffa680}}
+
+/* ---- other windows. Where the ribbon at the top would run into the goals it moves under the little map */
+@media (max-aspect-ratio:3/2){#hud.tn-play .nt{left:auto;right:3.2vw;top:calc(3.4vh + 13.6em);transform:none}}
+@media (max-width:1000px){.tn-page{padding:1.2em 2em}.tn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tn-plan svg{height:4.6em}}
+@media (max-height:599px){.tn-page{padding-top:.8em;padding-bottom:.8em}.tn-page h2{font-size:2.3em}.tn-sub{font-size:1em;margin-top:.1em}.tn-grid{margin-top:.3em;gap:.6em 1.2em}.tn-card{gap:.3em;padding:.55em 1.2em .7em}.tn-plan{display:none}.tn-text b{font-size:1.4em}.tn-page>footer,.tn-ask{margin-top:.4em}}
+@media (max-width:760px){.tn-page{padding:1em 1.4em}.tn-page h2{font-size:2.6em}.tn-help{display:none}.tn-page>footer{justify-content:space-between}.tn-ask{flex-direction:column;align-items:stretch}.tn-two>*{flex:1 1 0}.tn-goals{width:min(25em,70vw)}}
+@media (max-width:520px){.tn-grid{grid-template-columns:minmax(0,1fr)}.tn-plan{display:none}}
+/* two beside each other in a low window: what has been reached stands beside the name, so that all six are there without scrolling */
+@media (min-width:521px) and (max-width:1000px) and (max-height:540px){
+.tn-page{padding-block:.7em}.tn-page h2{font-size:2em}.tn-grid{margin-top:.2em;padding-block:.45em;gap:.5em 1.2em}.tn-page>footer,.tn-ask{margin-top:.3em}.tn .tn-back{font-size:1.3em}
+.tn-card{display:grid;grid-template:auto 1fr auto/1fr auto auto;align-items:baseline;gap:.15em .9em;padding-block:.35em .5em}.tn-text,.tn-done{display:contents}
+.tn-done em{grid-area:1/2}.tn-done small{grid-area:1/3}.tn-about,.tn-bar{grid-column:1/-1}.tn-about{line-height:1.2}}
+@media (prefers-reduced-motion:reduce){.tn,.tn *,.tn ::before,.tn-goals,.tn-goals *{animation:none!important;transition:none!important}.tn.off .tn-page{translate:none}}

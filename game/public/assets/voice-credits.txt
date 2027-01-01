@@ -1,0 +1,14 @@
+The commentators of Noname Soccer
+
+voice.bin / voice.json         Turkish, 1,024 clips (933 original + 91 additional)
+voice-en.bin / voice-en.json   English, 1,042 clips (947 original + 95 additional)
+
+The 1,880 original takes come from the author's earlier football game. They were
+levelled and compressed with art/pack_commentary.py. Those recordings were made
+with ElevenLabs eleven_v3 on a paid Creator plan using two synthetic voices from
+Voice Design, "Noname Soccer announcer tr A" and "Noname Soccer announcer en A".
+The new edition has 186 additional takes packed by art/extend_commentary.py.
+
+The game uses static recordings. It does not call a speech service at runtime.
+Recordings are separate from the source code license. See ASSETS.md in the
+repository for attribution and reuse information.

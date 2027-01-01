@@ -1,0 +1,143 @@
+/* The pause of a match (pause.ts). The picture that stands still stays as it is, floodlights and all: the graphics lie on it like those of a broadcast, the title at the top left, how it stands in the lower third, and on the slanted sheet at the right what can be done.
+   Everything is inside of .pn.ps, no other panel has anything of it. Measures are em of .ps, which follows the window as the settings do; those of the score are em of .ps-card, which follows the room it has.
+   --x is the axis at both sides, --w how wide the sheet is without it, --cut how far its edge leans */
+#hud.ps-on>:is(.sb,.la,.radar,.pc,.oc,.tag,.ea,.cue,.po,.hb,.nt,.cn,.sh,.to,.ht,.bn,.ci,.gl,.rp,.vs,.sk,.tn-goals,.gv.small){opacity:0!important}
+/* what F7 has to say comes up where there is nothing but pitch */
+#hud.ps-on>.gv{left:5vw;top:30vh;max-width:52vw}
+
+.pn.ps{--x:max(5vw,calc(50vw - 52em));--w:29em;--cut:4.6em;--navy:#0a1122;--dim:#b9c6de;--tone:var(--gold);--ease:cubic-bezier(.2,.85,.25,1);
+  grid-template-columns:minmax(0,1fr);place-items:stretch;overflow:hidden auto;font-size:clamp(13px,min(1.95vh,1.28vw),44px);font-weight:600;line-height:1.25;color:#fff;
+  background:linear-gradient(90deg,#060b18bf,#060b1859 34%,#060b1800 60%),linear-gradient(0deg,#060b18d9,#060b1838 46%,#060b181f);backdrop-filter:none;transition:opacity .16s}
+.pn.ps .bx{display:grid;grid-template:auto 1fr auto/minmax(0,1fr) auto;min-width:0;padding:0;background:none;border:0;box-shadow:none}
+.ps p,.ps ul{margin:0;padding:0;list-style:none}
+.ps .ic{display:block;width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- the title: two bars that lean like everything else, and a line that runs out into the picture */
+.ps-head{grid-area:1/1;padding:1.9em 1em 0 var(--x);text-shadow:0 .06em .45em #000c}
+.pn.ps h3{display:flex;align-items:center;gap:.3em;font-size:3.1em;line-height:1.15;text-align:left;transform:skewX(-9deg);transform-origin:0 100%;text-shadow:.02em .024em 0 #c5081c,.042em .048em 0 #0b0e15}
+.ps-sign{flex:none;width:.56em;height:.8em;background:linear-gradient(90deg,var(--gold) 36%,#0000 0 64%,var(--gold) 0)}
+.ps-lost .ps-sign{width:auto;height:auto;background:none;color:#ff6a55}.ps-sign .ic{width:1.05em;height:1.05em;stroke-width:1.9}
+.ps-line{display:block;width:min(100%,24em);height:.2em;margin-top:.5em;transform:skewX(-34deg);background:linear-gradient(90deg,var(--gold) 5.2em,#0000 0 5.7em,#ffffffa6 0,#fff0)}
+.pn.ps .say{max-width:34em;margin:.75em 0 0;font-size:1.15em;line-height:1.4;text-align:left;text-wrap:pretty}.pn.ps .good{display:flex;align-items:center;gap:.4em;color:#7dffa6}.good .ps-ic{color:inherit}.good .ic{width:1.2em;height:1.2em}
+.pn.ps .st{flex-wrap:wrap;justify-content:flex-start;gap:.4em 1.6em;margin:.7em 0 0;font-size:1.05em}
+
+/* ---- how it stands. Wide: a bar for each club in its shirt, its crest on the second colour, and the score between them */
+.ps-board{grid-area:3/1;container-type:inline-size;min-width:0;padding:1em 1.4em 2.1em var(--x)}
+.ps-card{width:52em;font-size:min(1em,1.9cqw)}
+.pn.ps .ps-what{width:max-content;margin:0 auto;padding:.3em 1.5em .36em;clip-path:polygon(.45em 0,100% 0,calc(100% - .45em) 100%,0 100%);background:#0a1122e6;color:var(--gold);font-size:.92em;font-weight:800;letter-spacing:.1em}
+.ps-score{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 12em minmax(0,1fr);align-items:center;forced-color-adjust:none}
+.ps-team{--k:5.9em;position:relative;isolation:isolate;display:flex;align-items:center;height:4.5em;color:var(--ink)}
+.ps-team::before,.ps-id::before,.ps-mid::before,.ps-time>*::before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-14deg)}
+.ps-team::before{inset:0 -.8em 0 .55em;background:linear-gradient(180deg,#ffffff2e,#0000 42%,#0000004d),linear-gradient(var(--to,90deg),var(--c2) var(--k),var(--c3) 0 calc(var(--k) + .45em),var(--c) 0);box-shadow:0 .5em 1.4em #0008}
+.ps-team.away{--to:270deg;flex-direction:row-reverse}.ps-team.away::before{inset:0 .55em 0 -.8em}
+.ps-crest{flex:none;display:grid;place-items:center;width:calc(var(--k) + .55em)}.ps-crest svg{display:block;width:5em;height:6em;filter:drop-shadow(0 .2em .3em #0009)}
+.ps-id{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.15em;padding:0 .9em;text-align:center}.ps-id::before{display:none}
+.ps-id b{font-size:2.1em;font-weight:400;line-height:1.15;white-space:nowrap}.ps-id .who{font-size:.95em;box-shadow:0 0 0 .1em #0a1122}.ps-who{font-style:normal;font-size:.9em;font-weight:700;line-height:1.1}
+.ps-mid{position:relative;z-index:1;isolation:isolate;display:flex;align-items:center;height:6em}.ps-mid::before{background:linear-gradient(180deg,#172648,#0a1122 70%);box-shadow:0 .5em 1.6em #000a}
+.ps-mid b{position:relative;flex:1 1 0;font-size:4.7em;font-weight:400;line-height:1;text-align:center}.ps-to{flex:none;width:.22em;height:2.3em;transform:skewX(-14deg);background:var(--gold)}
+/* the clock as on the score board: the half on dark, the time on gold, what has been added on red */
+.ps-time{grid-area:2/1/auto/-1;position:relative;z-index:2;justify-self:center;display:flex;align-items:stretch;margin-top:-.7em;line-height:1;white-space:nowrap}
+.ps-time>*{position:relative;isolation:isolate;display:flex;align-items:center;padding:.4em .95em .44em}.ps-time span{font-weight:700;letter-spacing:.04em}.ps-time span::before{background:#22345f}
+.ps-time b{padding-block:.24em .3em;font-size:1.4em;font-weight:400;font-variant-numeric:tabular-nums;color:#1a1000}.ps-time b::before{background:linear-gradient(180deg,#ffd257,#f5a300)}.ps-time em{font-style:normal;font-weight:800}.ps-time em::before{background:#c40d12}
+/* what both have done: the numbers outside, the bar between them */
+.ps-body{margin:-1em 2.8em 0;padding:1.75em 3.6em 1em;clip-path:polygon(2.4em 0,100% 0,calc(100% - 2.4em) 100%,0 100%);background:linear-gradient(180deg,#0a1122f2,#0a1122d9)}
+.pn.ps .ps-stats{font-size:1em;font-weight:600}.pn.ps .ps-stats :is(td,th){padding:.22em 0;border:0;vertical-align:middle}
+.ps-stats th{font-size:.98em;font-weight:600;line-height:1.2;text-align:center;color:var(--dim)}
+.pn.ps .ps-stats td{width:3em;padding-right:.6em;font-size:1.6em;line-height:1;text-align:right;white-space:nowrap}.pn.ps .ps-stats td:last-child{padding:.22em 0 .22em .6em;text-align:left}.ps-stats .less{color:#93a2c4}
+.ps-bar{display:flex;gap:.16em;height:.42em;margin-top:.22em;transform:skewX(-34deg);background:#ffffff24;forced-color-adjust:none}.ps-bar i{flex:0 1 0;min-width:.5em}
+.pn.ps .ps-note{text-align:center;color:var(--dim);text-wrap:pretty}
+/* training: the exercise from above, and how far its goals are */
+.ps-what:has(+.ps-solo){margin-inline:2.8em auto!important}
+.ps-solo{margin-top:0;padding:1.3em 3.2em 1.3em 3.8em}.ps-lead{display:flex;align-items:center;gap:1.8em}.ps-lead b{display:block;font-size:2.2em;font-weight:400;line-height:1.3}.ps-lead p{font-size:1.05em;color:var(--dim);text-wrap:pretty}
+.ps-plan svg{display:block;height:6.6em;fill:none;stroke:#ffffff70;stroke-width:1.1}.ps-plan circle{fill:#fff;stroke:none}.ps-plan .foe{fill:#ff5a4d}.ps-plan .way{stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-dasharray:3 2.6}.ps-plan .run{stroke:#ff5a4d;stroke-width:1.5}
+.pn.ps .ps-goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em 2.8em;margin-top:1em}.ps-goals li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.1em .8em}.ps-goals b{font-size:1.2em;font-weight:400;line-height:1.1}.ps-goals .ps-bar{grid-column:1/-1}.ps-goals .done{--tone:#7dffa6;color:#7dffa6}
+
+/* less room: each crest stands on the name of its club */
+@container (max-width:43.9em){
+  .ps-card{width:27em;font-size:min(1.2em,3.6cqw)}
+  .ps-score{grid-template-columns:minmax(0,1fr) 9.4em minmax(0,1fr);align-items:end}.ps-team,.ps-team.away{flex-direction:column;height:auto}.ps-team::before{display:none}
+  .ps-crest{width:auto}.ps-crest svg{width:4.2em;height:5.04em}
+  .ps-id{position:relative;isolation:isolate;flex:none;align-self:stretch;justify-content:center;min-height:2.2em;margin-top:-.45em;padding:.22em .4em}.ps-id::before{display:block;inset:0 .3em;background:linear-gradient(180deg,#ffffff2e,#0000 42%,#00000040),linear-gradient(0deg,var(--c3) .26em,var(--c) 0);box-shadow:0 .4em 1em #0007}.ps-id b{font-size:1.35em}
+  .ps-mid{height:5.2em}.ps-mid b{font-size:3.7em}.ps-to{height:1.9em}.ps-time{margin-top:.2em}
+  .ps-body{margin:-1em 0 0;padding:1.55em 1.9em .8em;clip-path:polygon(1em 0,100% 0,calc(100% - 1em) 100%,0 100%)}.pn.ps .ps-stats td{width:2.7em;font-size:1.45em}
+  .ps-what:has(+.ps-solo){margin-inline:1em auto!important}.ps-solo{margin-top:0;padding:.9em 1.7em .9em 1.9em}.ps-lead{gap:1.1em}.ps-lead b{font-size:1.6em}.ps-lead p{font-size:1em}.ps-plan svg{height:4.6em}.pn.ps .ps-goals{gap:.45em 1.5em;margin-top:.7em}
+}
+/* hardly any: one below the other, the goals behind the names */
+@container (max-width:23.9em){
+  .ps-card{width:15em;font-size:min(1.15em,6.6cqw)}.pn.ps .ps-what{margin-left:.3em;padding:.2em 1em .26em;letter-spacing:.05em}
+  .ps-score{grid-template-columns:minmax(0,1fr) 3em;gap:.25em 0;align-items:center;margin-top:.25em}
+  .ps-team,.ps-team.away{--k:2.7em;--to:90deg;grid-area:1/1;flex-direction:row;height:2.5em}.ps-team.away{grid-area:2/1}.ps-team::before,.ps-team.away::before{display:block;inset:0 -.3em 0 .3em}
+  .ps-crest{width:calc(var(--k) + .3em)}.ps-crest svg{width:2.2em;height:2.64em}
+  .ps-id{position:static;isolation:auto;flex:1 1 auto;flex-direction:row;align-self:center;justify-content:flex-start;gap:.35em;min-height:0;margin:0;padding:0 .3em 0 .55em}.ps-id::before{display:none}.ps-id b{font-size:1.25em}
+  .ps-mid{display:contents}.ps-mid::before,.ps-to{display:none}.ps-mid b{grid-area:1/2;z-index:1;isolation:isolate;display:grid;place-items:center;height:1.32em;font-size:1.9em}.ps-mid b:last-child{grid-row:2}.ps-mid b::before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-14deg);background:linear-gradient(180deg,#172648,#0a1122)}
+  .ps-time{grid-area:3/1/auto/-1;justify-self:start;flex-wrap:wrap;gap:.15em 0;margin:0 0 0 .3em;font-size:.95em}.ps-time>*{padding-inline:.6em}
+  .ps-body{margin:.3em 0 0;padding:.4em 1em .45em;clip-path:polygon(.7em 0,100% 0,calc(100% - .7em) 100%,0 100%)}.pn.ps .ps-stats :is(td,th),.pn.ps .ps-stats td:last-child{padding-block:.1em}.pn.ps .ps-stats td{width:2.3em;padding-right:.45em;font-size:1.15em}.pn.ps .ps-stats td:last-child{padding-left:.45em}.ps-stats th{font-size:.92em}.ps-bar{height:.32em;margin-top:.12em}
+  .ps-plan{display:none}.ps-lead b{font-size:1.4em}.ps-lead p{line-height:1.2}.pn.ps .ps-goals{grid-template-columns:minmax(0,1fr);gap:.25em}
+}
+
+/* ---- the sheet, with a hair of gold along its edge */
+.ps-side{grid-area:1/2/-1/3;position:relative;isolation:isolate;display:flex;flex-direction:column;width:calc(var(--x) + var(--w));padding:1.6em var(--x) 1.5em calc(var(--cut) + 1.5em)}
+.ps-side::before,.ps-side::after{content:'';position:absolute;inset:0;z-index:-1}
+.ps-side::before{background:linear-gradient(180deg,#0d1730f5,#0a1122fa);clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%)}
+.ps-side::after{background:linear-gradient(180deg,#ffd84f,#ffb21f);clip-path:polygon(var(--cut) 0,calc(var(--cut) + .2em) 0,.2em 100%,0 100%)}
+.pn.ps .bt{flex:1 0 auto;display:flex;flex-flow:column nowrap;justify-content:flex-start;gap:0;max-width:none;margin:0}
+.ps-main{margin-block:auto}.ps-sets{margin-top:.7em}.ps-outs{margin-top:.6em;padding-top:.6em;border-top:1px solid #ffffff33}.ps-tools{margin-top:.8em;padding-top:.5em;border-top:1px solid #ffffff33}.ps :is(.ps-sets,.ps-tools):empty{display:none}
+.pn.ps .gv-line{margin:.6em 0 0;padding:0 1.1em;font-size:.95em;font-weight:500;line-height:1.35;text-align:left;text-wrap:pretty;color:#b9c6de}
+
+/* What can be pressed is a line of the sheet: its icon, what it is, and at the right how it is set. The one the keys are on is a slab of gold, or of red where it ends the match */
+.pn.ps button{position:relative;isolation:isolate;display:flex;align-items:center;gap:.85em;width:100%;min-width:0;min-height:3.2em;margin:0;padding:.3em 1.2em;font:inherit;font-weight:700;text-align:left;color:#fff;background:none;border:0;transform:none;cursor:pointer;touch-action:manipulation;transition:color .1s}
+.pn.ps button:is(:hover,:focus){outline:none}
+.ps button::before{content:'';position:absolute;inset:.1em 0;z-index:-1;clip-path:polygon(.7em 0,100% 0,calc(100% - .7em) 100%,0 100%)}
+.ps button+button::after{content:'';position:absolute;left:1.2em;right:1.2em;top:0;height:1px;background:#ffffff1a}
+.ps button:hover::before{background:#ffffff24}
+.ps-ic{flex:none;color:#8ea6d8}.ps-text{flex:1 1 auto;min-width:0;font-size:1.08em;letter-spacing:.02em}
+/* the two halves of a line stand at its ends. The sign between them is there for whoever copies it or has it read out */
+.ps-text.two{text-align-last:justify}.ps-text>*{display:inline-block;letter-spacing:0;text-align-last:auto}.ps-text .ps-name{letter-spacing:.02em}.ps-text i{font-style:normal;color:#0000}.ps-text b{font-weight:700;color:#ffdf8e}
+.ps-text em{font-style:normal;color:#ffdf8e}.ps-text kbd{padding:.12em .5em;border:1px solid #ffffff59;border-radius:.25em;font:inherit;font-size:.8em;line-height:1.2;color:var(--dim)}
+.pn.ps .ps-go{gap:.5em;min-height:1.95em;padding:.06em .7em .12em;font-family:'Anton','Saira Variable',Impact,sans-serif;font-size:2.1em;font-weight:400;color:var(--gold)}.pn.ps .ps-go.long{min-height:2.6em;font-size:1.55em}
+.ps-go .ps-ic{color:inherit}.ps-go .ps-ic .ic{width:.95em;height:.95em}.ps-go .ps-text{font-size:1em}.ps .ps-go::before{inset:0;background:#ffffff1a}
+.ps-out .ps-ic{color:#ff8d7c}.pn.ps .ps-tool{min-height:2.8em;font-size:.96em}.ps-tool .ps-ic{color:#7d90b8}
+.pn.ps button:focus,.pn.ps .bx:not(:has(button:focus)) .ps-go{color:#1a1000}.ps button:focus::before,.ps .bx:not(:has(button:focus)) .ps-go::before{background:linear-gradient(100deg,#ffd84f,#ffb21f)}
+.ps button:focus :is(.ps-ic,b,em,kbd){color:inherit}.ps button:focus kbd{border-color:#1a100080}
+.pn.ps .ps-out:focus{color:#fff}.ps .ps-out:focus::before{background:linear-gradient(100deg,#df1a22,#ac0c12)}
+@media (hover:none) and (pointer:coarse){.ps-text kbd{display:none}}
+@media (forced-colors:active){.pn.ps button:focus{outline:.18em solid Highlight;outline-offset:-.1em}}
+
+/* ---- it comes in once, quickly, and never from outside of the window */
+.ps-in .ps-head{animation:ps-in .24s var(--ease)}.ps-in .ps-board{--dx:0;--dy:.9em;animation:ps-in .26s var(--ease)}.ps-in .ps-side{animation:ps-fade .16s ease-out}.ps-in .bt{--dx:.9em;animation:ps-in .26s var(--ease)}.ps-in .ps-bar{animation:ps-open .42s .06s var(--ease) both}
+@keyframes ps-in{0%{opacity:0;translate:var(--dx,-.9em) var(--dy,0)}}
+@keyframes ps-fade{0%{opacity:0}}
+@keyframes ps-open{0%{clip-path:inset(0 50%)}100%{clip-path:inset(0)}}
+
+/* ---- other windows. Low, but wider than high: everything moves together */
+@media (max-height:599px) and (min-aspect-ratio:11/10){
+  .pn.ps{--w:27em;--cut:2.6em}.ps-head{padding-top:1em}.pn.ps h3{font-size:2.4em}.pn.ps .say{margin-top:.5em;line-height:1.3}.pn.ps .st{margin-top:.45em}.ps-board{padding-block:.5em 1.1em}
+  .ps-side{padding-block:.8em}.pn.ps button{min-height:2.8em}.pn.ps .ps-go{min-height:1.8em;font-size:1.9em}.pn.ps .ps-tool{min-height:2.55em}.ps-sets{margin-top:.4em}.ps-outs{margin-top:.35em;padding-top:.35em}.ps-tools{margin-top:.4em;padding-top:.3em}.pn.ps .gv-line{margin-top:.35em}
+}
+/* a phone on its side: two beside each other under the first one, high enough for a thumb. What is chosen stands below what it is about */
+@media (max-height:499px) and (min-aspect-ratio:11/10){
+  .pn.ps{--w:31em}.ps-head{padding-top:.75em}.pn.ps h3{font-size:2.1em}.ps-line{margin-top:.3em}.ps-board{padding-block:.3em .8em}#hud.ps-on>.gv{top:14vh}
+  .pn.ps .bt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:.4em .7em}.ps-main,.ps-sets,.ps-outs,.ps-tools{display:contents}
+  .pn.ps button,.pn.ps .ps-tool{min-height:3.1em;padding:.2em .9em;gap:.65em;font-size:1em;line-height:1.15}.ps button::before{inset:0;background:#ffffff14}.ps button+button::after{display:none}
+  .pn.ps .ps-go,.pn.ps .ps-go.long{grid-column:1/-1;min-height:1.95em;padding:.06em .7em .12em;font-size:1.7em}.pn.ps .ps-go.long{min-height:2.2em;font-size:1.5em}
+  .ps-text{font-size:1em}.ps-text.two{text-align-last:auto}.ps-text>*{display:inline}.ps-text .ps-name:has(+b){display:block;font-size:.88em;color:var(--dim)}.ps button:focus .ps-name{color:inherit}.pn.ps .gv-line{padding:0 .3em}
+}
+@media (max-height:499px) and (min-aspect-ratio:11/10) and (max-width:700px){
+  .pn.ps{--w:calc(60vw - var(--x));--cut:1.5em}.ps-side{padding-left:calc(var(--cut) + .8em)}.ps-head{padding-right:0}.ps-board{padding-right:.6em}.pn.ps h3{font-size:1.75em}.pn.ps .say{font-size:1em}
+  .pn.ps button,.pn.ps .ps-tool{padding:.2em .6em;gap:.5em}.ps button:not(.ps-go) .ps-ic .ic{width:1.3em;height:1.3em}.ps-text{font-size:.94em}.pn.ps .gv-line{font-size:.92em;line-height:1.25}
+  .ps-lost .ps-board,.ps .bx:has(.good) .ps-body:not(.ps-solo){display:none}      /* the sentence that helps needs the room */
+}
+/* as high as it is wide, or higher: title, score and sheet below each other. What ends the match, and what is beside it, share a line each */
+@media (max-aspect-ratio:11/10){
+  .pn.ps{--x:max(5vw,calc(50vw - 22em));font-size:clamp(13px,min(1.65vh,3.6vw),22px);background:linear-gradient(0deg,#060b18d9 30%,#060b1838 62%,#060b18b0)}#hud.ps-on>.gv{top:11vh;max-width:90vw}
+  .pn.ps .bx{grid-template:auto 1fr auto auto/minmax(0,1fr)}.ps-head{padding:1.2em var(--x) 0}.pn.ps h3{font-size:2.7em}.ps-board{padding:.8em var(--x) .7em}.ps-card{margin-inline:auto}
+  .ps-side{grid-area:4/1;width:auto;padding:2em var(--x) 1.1em}.ps-side::before{clip-path:polygon(0 1.1em,100% 0,100% 100%,0 100%)}.ps-side::after{background:linear-gradient(90deg,#ffd84f,#ffb21f);clip-path:polygon(0 1.1em,100% 0,100% .2em,0 1.3em)}
+  .ps-main{margin:0}.ps-sets{margin-top:.4em}.ps-outs,.ps-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .7em;margin-top:.4em;padding-top:.4em}.ps :is(.ps-outs,.ps-tools)>:only-child{grid-column:1/-1}.ps :is(.ps-outs,.ps-tools) button::after{display:none}
+  .pn.ps button{min-height:3em}.pn.ps .ps-go{min-height:1.85em;font-size:2em}.pn.ps :is(.ps-out,.ps-tool){min-height:3em;padding-inline:.8em;gap:.6em;line-height:1.15}.ps-tool .ps-text.two{text-align-last:auto}.ps-tool .ps-text>*{display:inline}
+}
+@media (max-aspect-ratio:11/10){@container (min-width:24em) and (max-width:43.9em){.ps-card{font-size:min(1.05em,3.6cqw)}}}
+@media (max-aspect-ratio:11/10) and (max-height:720px){
+  .ps-head{padding-top:.8em}.pn.ps h3{font-size:2.2em}.ps-board{padding-block:.4em .3em}.ps-side{padding-block:1.7em .7em}.ps-sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .7em}.pn.ps .ps-set{padding-inline:.8em;gap:.6em}.ps-sets button::after{display:none}
+  .ps-sets .ps-text.two{text-align-last:auto}.ps-sets .ps-text>*{display:inline}.ps-sets .ps-text .ps-name:has(+b){display:block;font-size:.88em;line-height:1.15;color:var(--dim)}.ps button:focus .ps-name{color:inherit}
+}
+@media (prefers-reduced-motion:reduce){.pn.ps,.ps *,.ps ::before,.ps ::after{animation:none!important;transition:none!important}}

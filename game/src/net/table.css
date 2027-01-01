@@ -1,0 +1,14 @@
+/* The card of a match over the net (table.ts). Box, buttons and words are those of rooms.css; here is only what stands on it: the two sides and what has been agreed on */
+.tb .rm-box{width:min(48em,calc(100% - 1.6em))}.tb .tb-row{margin-top:.5em}.tb .tb-row>.rm-side{flex:0 1 auto}.tb .tb-row>:only-child{flex:1 1 0}
+.tb-sides{display:grid;grid-template-columns:1fr 1fr;gap:.9em}
+.tb-side{--p:#ffc531;display:flex;align-items:center;gap:1em;min-width:0;padding:.8em 1em;background:#ffffff12;box-shadow:inset 0 .2em 0 var(--p)}.tb-side.two{--p:#45c8ff}
+.tb-crest{flex:none;width:3.6em}.tb-crest svg{display:block;width:100%;height:auto}.tb-side>div{min-width:0}
+.tb-side small{display:flex;align-items:center;gap:.5em;font-size:.94em;font-weight:700;letter-spacing:.04em;color:var(--dim)}.tb-side small i{padding:.05em .42em .2em;font-style:normal;font-size:1.05em;line-height:1.2;color:#0a0e16;background:var(--p);transform:skewX(-9deg)}
+.tb-side b{display:block;margin:.12em 0 .2em;font-size:1.7em;line-height:1.25;white-space:nowrap}.tb-side span,.tb-side em{display:block}.tb-side span{color:var(--dim)}
+.tb-side em{margin-top:.3em;font-style:normal;font-weight:700;color:#ffd9a0}.tb-side.ok em{color:#7dffa6}
+.tb-facts{display:flex;flex-wrap:wrap;gap:.5em 1.8em;margin:0}.tb-facts dt{font-size:.88em;color:var(--dim)}.tb-facts dd{margin:0;font-weight:700}
+/* during a match nothing is on it but words */
+.tb .rm-body[hidden]+.rm-say{margin-top:.9em}
+@media (max-width:760px){.tb-sides{grid-template-columns:1fr;gap:.5em}.tb-side{padding:.55em .8em}.tb-crest{width:2.6em}.tb-side b{font-size:1.4em}.tb footer{display:none}}
+@media (max-width:480px){.tb .tb-row{flex-wrap:wrap}.tb .tb-row>*{flex:1 1 40%}}
+@media (max-height:599px){.tb-side{padding:.45em .9em}.tb-crest{width:2.8em}.tb-side b{font-size:1.35em}}

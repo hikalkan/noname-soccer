@@ -1,0 +1,104 @@
+{
+  "native": "Español",
+  "genre": "Fútbol arcade 11 contra 11",
+  "lead": "Ocho clubes en igualdad de condiciones. Clavarla en la escuadra depende de ti. Juega gratis en tu navegador.",
+  "line1": "Otro",
+  "line2": "partido.",
+  "play": "Jugar ahora",
+  "trailer": "Ver tráiler",
+  "nav": [
+    "Modos de juego",
+    "Controles",
+    "Código fuente"
+  ],
+  "device": "Juega en tu ordenador con teclado o mando. No necesitas una cuenta.",
+  "title": "Elige tu partido",
+  "intro": "Elige tus colores. Todos los jugadores de campo tienen las mismas habilidades y ambos porteros están al mismo nivel.",
+  "quick": [
+    "Partido rápido",
+    "Enfréntate a la máquina. Elige rival y dificultad. Juega de día o bajo los focos, con sol, lluvia o nieve."
+  ],
+  "cup": [
+    "Copa",
+    "Lleva a Şimşek a través de cuatro rondas. Tienes tres oportunidades para continuar. Vence a Falken en la final y levanta la copa."
+  ],
+  "local": [
+    "Dos jugadores",
+    "Compartid pantalla. Podéis enfrentaros o jugar juntos contra la máquina. Usad un teclado y un mando o dos mandos."
+  ],
+  "online": [
+    "Amistoso en línea",
+    "Pulsa F en el menú. Crea una sala y comparte el código con un amigo. Jugad desde dos ordenadores distintos."
+  ],
+  "train": [
+    "Entrenamiento",
+    "Pulsa T para ensayar faltas, córneres, penaltis, defensa y mano a mano. En el juego libre no hay reloj."
+  ],
+  "sound": "Dos voces. Un gol.",
+  "listen": "Escucha el mismo gol en turco e inglés. Puedes elegir el idioma de los menús y el de los comentarios por separado.",
+  "guide": "Primer toque",
+  "buttons": [
+    "Moverse",
+    "Esprintar",
+    "Pase",
+    "Pase al hueco",
+    "Tiro",
+    "Centro",
+    "Regate",
+    "Cambiar jugador",
+    "Presión",
+    "Entrada deslizante",
+    "Pausa"
+  ],
+  "padTable": [
+    "Teclado",
+    "Mando",
+    "Flechas",
+    "Palanca izquierda",
+    "Mantener"
+  ],
+  "remap": "Pulsa F2 en el menú para personalizar y probar los controles.",
+  "source": "Código abierto",
+  "sourceLead": "Lee el código, juega en local o contribuye con una corrección. El código tiene licencia MIT. Los gráficos, el audio y los logotipos tienen condiciones propias.",
+  "ui": [
+    "Idioma",
+    "Cerrar",
+    "Pausar fondo",
+    "Reproducir fondo",
+    "Pantalla completa",
+    "Inicio",
+    "Escuchar",
+    "Detener",
+    "Menú"
+  ],
+  "photo": [
+    "Chilena bajo los focos",
+    "El portero se estira bajo la lluvia",
+    "Disparo lejano en la nieve",
+    "Celebración de la copa"
+  ],
+  "extras": [
+    "Privacidad",
+    "Condiciones",
+    "Estadísticas del sitio",
+    "No",
+    "Sí",
+    "Contacto",
+    "En el campo",
+    "Galería del juego",
+    "Anterior",
+    "Siguiente",
+    "Repetir"
+  ],
+  "privacy": [
+    "El navegador guarda tus preferencias, el progreso en la copa y las jugadas que guardes. Puedes borrarlos en la configuración del navegador.",
+    "GitHub Pages aloja el sitio y el juego. Google Analytics solo mide las visitas al sitio si lo activas abajo. Puedes desactivarlo aquí cuando quieras.",
+    "Al jugar en línea, tu rival recibe datos de conexión que pueden revelar tu dirección IP. El servicio de salas en Cloudflare guarda los mensajes de conexión un máximo de diez minutos durante la espera y noventa segundos tras el acceso del rival. El partido transcurre entre navegadores. El modo por internet puede usar servidores STUN de Google y Cloudflare.",
+    "Para cuestiones de privacidad, contacta con Halil İbrahim Kalkan en la página del proyecto. No publiques datos privados."
+  ],
+  "terms": [
+    "Puedes jugar gratis a Noname Soccer y compartir vídeos de tus partidos. Invita solo a personas de confianza y mantén en privado los códigos de sala.",
+    "El código fuente se distribuye con la licencia MIT del repositorio. El nombre, el logotipo, las marcas patrocinadoras, las grabaciones, las fuentes y otros medios tienen condiciones propias. Consulta los avisos del repositorio antes de reutilizarlos.",
+    "Este juego independiente se ofrece tal como está. El juego en línea depende de la red. Para preguntas y comentarios, usa la página del proyecto."
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "native": "Français",
+  "genre": "Football arcade à 11 contre 11",
+  "lead": "Huit clubs à armes égales. À toi de trouver la lucarne. Joue gratuitement dans ton navigateur.",
+  "line1": "Encore un",
+  "line2": "match.",
+  "play": "Jouer",
+  "trailer": "Bande-annonce",
+  "nav": [
+    "Modes de jeu",
+    "Commandes",
+    "Code source"
+  ],
+  "device": "Joue sur ordinateur au clavier ou à la manette. Aucun compte requis.",
+  "title": "Choisis ton match",
+  "intro": "Choisis tes couleurs. Les joueurs de champ ont tous les mêmes capacités et les deux gardiens sont de même niveau.",
+  "quick": [
+    "Match rapide",
+    "Affronte l’ordinateur. Choisis ton adversaire et la difficulté. Joue de jour ou de nuit, sous le soleil, la pluie ou la neige."
+  ],
+  "cup": [
+    "Coupe",
+    "Passe quatre tours avec Şimşek. Tu as trois chances de continuer. Bats Falken en finale pour soulever la coupe."
+  ],
+  "local": [
+    "Deux joueurs",
+    "Sur le même écran, affrontez-vous ou jouez ensemble contre l’ordinateur. Utilisez un clavier et une manette ou deux manettes."
+  ],
+  "online": [
+    "Match en ligne",
+    "Appuie sur F dans le menu. Crée un salon et partage le code avec un ami. Affrontez-vous sur deux ordinateurs."
+  ],
+  "train": [
+    "Entraînement",
+    "Appuie sur T pour travailler les coups francs, corners, penaltys, la défense et les duels. Le jeu libre se joue sans chrono."
+  ],
+  "sound": "Deux voix. Un but.",
+  "listen": "Écoute le même but en turc et en anglais. La langue des menus et celle des commentaires se règlent séparément.",
+  "guide": "Premier contrôle",
+  "buttons": [
+    "Se déplacer",
+    "Sprinter",
+    "Passe",
+    "Passe en profondeur",
+    "Tir",
+    "Centre",
+    "Dribble",
+    "Changer de joueur",
+    "Presser",
+    "Tacle glissé",
+    "Pause"
+  ],
+  "padTable": [
+    "Clavier",
+    "Manette",
+    "Flèches",
+    "Stick gauche",
+    "Maintenir"
+  ],
+  "remap": "Appuie sur F2 dans le menu pour modifier et tester les commandes.",
+  "source": "Code ouvert",
+  "sourceLead": "Consulte le code, lance un match en local ou propose une correction. Le code est sous licence MIT. Les images, sons et logos ont leurs propres conditions.",
+  "ui": [
+    "Langue",
+    "Fermer",
+    "Mettre le fond en pause",
+    "Lire le fond",
+    "Plein écran",
+    "Accueil",
+    "Écouter",
+    "Arrêter",
+    "Menu"
+  ],
+  "photo": [
+    "Retourné acrobatique sous les projecteurs",
+    "Plongeon du gardien sous la pluie",
+    "Frappe lointaine dans la neige",
+    "Victoire en coupe"
+  ],
+  "extras": [
+    "Confidentialité",
+    "Conditions",
+    "Mesure d’audience",
+    "Non",
+    "Oui",
+    "Contact",
+    "Sur le terrain",
+    "Images du jeu",
+    "Précédent",
+    "Suivant",
+    "Rejouer"
+  ],
+  "privacy": [
+    "Le navigateur conserve tes préférences, ta progression en coupe et les actions enregistrées. Tu peux les effacer dans ses paramètres.",
+    "GitHub Pages héberge le site et le jeu. Google Analytics mesure les visites du site uniquement si tu l’actives ci-dessous. Tu peux le désactiver ici à tout moment.",
+    "En ligne, les données de connexion échangées avec ton adversaire peuvent révéler ton adresse IP. Le service de salons sur Cloudflare conserve les messages de connexion dix minutes au plus pendant l’attente et 90 secondes maximum après l’arrivée du second joueur. Le match se déroule entre les navigateurs. Le mode Internet peut utiliser les serveurs STUN de Google et Cloudflare.",
+    "Pour toute question de confidentialité, contacte Halil İbrahim Kalkan sur la page du projet. N’y publie aucune donnée privée."
+  ],
+  "terms": [
+    "Tu peux jouer gratuitement à Noname Soccer et partager des vidéos de tes matchs. N’invite que des personnes de confiance et garde les codes de salon privés.",
+    "Le code source est sous la licence MIT du dépôt. Le nom, le logo, les marques des sponsors, les enregistrements, les polices et autres médias ont des conditions distinctes. Consulte les mentions du dépôt avant toute réutilisation.",
+    "Ce jeu indépendant est proposé en l’état. Les matchs en ligne dépendent de la qualité du réseau. Utilise la page du projet pour tes questions ou suggestions."
+  ]
+}

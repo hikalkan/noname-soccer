@@ -1,0 +1,104 @@
+{
+  "native": "English",
+  "genre": "11 v 11 arcade football",
+  "lead": "Eight clubs. Equal ability. A curling shot into the top corner is all yours. Play free in your browser.",
+  "line1": "One more",
+  "line2": "match.",
+  "play": "Play now",
+  "trailer": "Watch trailer",
+  "nav": [
+    "Game modes",
+    "Controls",
+    "Source code"
+  ],
+  "device": "Play on a computer with a keyboard or gamepad. No account needed.",
+  "title": "Pick your match",
+  "intro": "Choose your colours. Every outfield player has the same abilities, and both keepers are evenly matched.",
+  "quick": [
+    "Quick match",
+    "Take on the computer. Pick a rival, set the difficulty and kick off under floodlights, in sunshine, rain or snow."
+  ],
+  "cup": [
+    "Cup",
+    "Take Şimşek through four rounds with three continues. Beat Falken in the final and lift the cup."
+  ],
+  "local": [
+    "Two players",
+    "Share a screen. Go head to head or take on the computer together. Use a keyboard and a gamepad, or two gamepads."
+  ],
+  "online": [
+    "Online friendly",
+    "Press F in the menu. Open a room and share the code with a friend. Play head to head on separate computers."
+  ],
+  "train": [
+    "Training",
+    "Press T to practise free kicks, corners, penalties, defending and one-on-ones. Free play has no clock."
+  ],
+  "sound": "Two calls. One goal.",
+  "listen": "Hear the same finish in Turkish and English. Set the menus and commentary independently in the game.",
+  "guide": "First touch",
+  "buttons": [
+    "Move",
+    "Sprint",
+    "Pass",
+    "Through ball",
+    "Shoot",
+    "Cross",
+    "Dribble",
+    "Switch player",
+    "Press",
+    "Slide tackle",
+    "Pause"
+  ],
+  "padTable": [
+    "Keyboard",
+    "Gamepad",
+    "Arrows",
+    "Left stick",
+    "Hold"
+  ],
+  "remap": "Open F2 from the menu to remap your controls and test the buttons.",
+  "source": "Open source",
+  "sourceLead": "Read the code, run a match locally or contribute a fix. The code is MIT licensed. Game art, audio and logos have separate terms.",
+  "ui": [
+    "Language",
+    "Close",
+    "Pause background",
+    "Play background",
+    "Full screen",
+    "Home",
+    "Listen",
+    "Stop",
+    "Menu"
+  ],
+  "photo": [
+    "Overhead kick under the floodlights",
+    "The keeper reaches for a shot in the rain",
+    "A long shot in the snow",
+    "Celebrating the cup win"
+  ],
+  "extras": [
+    "Privacy",
+    "Terms",
+    "Site analytics",
+    "Off",
+    "On",
+    "Contact",
+    "On the pitch",
+    "Gameplay gallery",
+    "Previous",
+    "Next",
+    "Replay"
+  ],
+  "privacy": [
+    "This site and game use your browser to store preferences, cup progress and any moments you save. You can remove them in your browser settings.",
+    "GitHub Pages serves the site and game. Optional Google Analytics measures visits to the website only if you enable it below. You can switch it off here at any time.",
+    "Online play shares connection details with your opponent, which can reveal your IP address. The room service on Cloudflare holds setup messages for up to ten minutes while waiting and up to ninety seconds after joining. The match runs between browsers. Internet mode may use Google and Cloudflare STUN servers.",
+    "For privacy questions contact Halil İbrahim Kalkan through the project page. Never post private information in a public issue."
+  ],
+  "terms": [
+    "You may play Noname Soccer for free and share footage of your matches. Only invite people you trust and keep room codes private.",
+    "The source code is provided under the MIT license in the repository. The name, logo, sponsor marks, recordings, fonts and other media have separate terms. See the asset notices before reusing them.",
+    "This independent game is provided as available. Online play depends on network conditions. For questions or feedback, use the project page."
+  ]
+}

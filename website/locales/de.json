@@ -1,0 +1,104 @@
+{
+  "native": "Deutsch",
+  "genre": "Arcade-Fußball 11 gegen 11",
+  "lead": "Acht Vereine, gleiche Chancen. Ob der Ball im Winkel landet, liegt an dir. Spiel kostenlos im Browser.",
+  "line1": "Noch ein",
+  "line2": "Spiel.",
+  "play": "Jetzt spielen",
+  "trailer": "Trailer ansehen",
+  "nav": [
+    "Spielmodi",
+    "Steuerung",
+    "Quellcode"
+  ],
+  "device": "Am Computer mit Tastatur oder Controller spielen. Kein Konto nötig.",
+  "title": "Wähle dein Spiel",
+  "intro": "Wähle deine Farben. Alle Feldspieler haben dieselben Fähigkeiten. Beide Torhüter sind gleich stark.",
+  "quick": [
+    "Schnelles Spiel",
+    "Tritt gegen den Computer an. Wähle Gegner und Schwierigkeit. Spiel bei Tag oder unter Flutlicht, bei Sonne, Regen oder Schnee."
+  ],
+  "cup": [
+    "Pokal",
+    "Führe Şimşek durch vier Runden mit drei Extraversuchen. Schlage Falken im Finale und hol den Pokal."
+  ],
+  "local": [
+    "Zwei Spieler",
+    "Spielt am selben Bildschirm gegeneinander oder gemeinsam gegen den Computer. Nutzt Tastatur und Controller oder zwei Controller."
+  ],
+  "online": [
+    "Online-Duell",
+    "Drücke im Menü F. Eröffne einen Raum und teile den Code mit einem Freund. Spielt auf getrennten Computern gegeneinander."
+  ],
+  "train": [
+    "Training",
+    "Drücke T für Freistöße, Ecken, Elfmeter, Abwehr und Eins-gegen-eins. Im freien Spiel läuft keine Uhr."
+  ],
+  "sound": "Zwei Stimmen. Ein Tor.",
+  "listen": "Hör dir dasselbe Tor auf Türkisch und Englisch an. Menü und Kommentar lassen sich getrennt einstellen.",
+  "guide": "Am Ball",
+  "buttons": [
+    "Bewegen",
+    "Sprint",
+    "Pass",
+    "Steilpass",
+    "Schuss",
+    "Flanke",
+    "Dribbling",
+    "Spieler wechseln",
+    "Pressing",
+    "Grätsche",
+    "Pause"
+  ],
+  "padTable": [
+    "Tastatur",
+    "Controller",
+    "Pfeiltasten",
+    "Linker Stick",
+    "Halten"
+  ],
+  "remap": "Mit F2 kannst du im Menü die Tasten anpassen und testen.",
+  "source": "Open Source",
+  "sourceLead": "Lies den Code, starte ein lokales Spiel oder hilf bei der Fehlerbehebung. Der Code steht unter der MIT-Lizenz. Für Grafik, Ton und Logos gelten eigene Bedingungen.",
+  "ui": [
+    "Sprache",
+    "Schließen",
+    "Hintergrund anhalten",
+    "Hintergrund abspielen",
+    "Vollbild",
+    "Startseite",
+    "Anhören",
+    "Stopp",
+    "Menü"
+  ],
+  "photo": [
+    "Fallrückzieher unter Flutlicht",
+    "Torwartparade im Regen",
+    "Fernschuss im Schnee",
+    "Jubel beim Pokalsieg"
+  ],
+  "extras": [
+    "Datenschutz",
+    "Nutzungsbedingungen",
+    "Webstatistik",
+    "Aus",
+    "An",
+    "Kontakt",
+    "Auf dem Platz",
+    "Spielszenen",
+    "Zurück",
+    "Weiter",
+    "Wiederholen"
+  ],
+  "privacy": [
+    "Dein Browser speichert Einstellungen, Pokalfortschritt und gespeicherte Spielszenen. Du kannst diese Daten in den Browsereinstellungen löschen.",
+    "GitHub Pages stellt Website und Spiel bereit. Google Analytics misst nur die Besuche der Website, wenn du es unten aktivierst. Du kannst es hier jederzeit deaktivieren.",
+    "Beim Online-Spiel kann dein Gegner über die Verbindungsdaten deine IP-Adresse sehen. Der Raumdienst bei Cloudflare speichert Nachrichten zum Verbindungsaufbau während der Wartezeit maximal zehn Minuten und nach dem Beitritt maximal 90 Sekunden. Das Spiel läuft direkt zwischen den Browsern. Im Internetmodus können STUN-Server von Google und Cloudflare zum Einsatz kommen.",
+    "Bei Datenschutzfragen erreichst du Halil İbrahim Kalkan über die Projektseite. Teile dort keine privaten Informationen öffentlich."
+  ],
+  "terms": [
+    "Du darfst Noname Soccer kostenlos spielen und Videos deiner Spiele teilen. Lade nur Personen ein, denen du vertraust. Halte Raumcodes geheim.",
+    "Der Quellcode steht unter der MIT-Lizenz im Repository. Für Namen, Logo, Marken der Sponsoren, Aufnahmen, Schriften und weitere Medien gelten gesonderte Bedingungen. Lies vor einer Nutzung die Hinweise im Repository.",
+    "Dieses unabhängige Spiel wird in seiner aktuellen Form angeboten. Online-Spiele hängen von der Netzwerkverbindung ab. Nutze die Projektseite für Fragen und Feedback."
+  ]
+}

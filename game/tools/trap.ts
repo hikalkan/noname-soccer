@@ -1,0 +1,10 @@
+// node tools/trap.ts [difficulty] [matches] [rival] - where the ball is, seen from the man, when he brings a high or low ball under control (metres; fwd = in front of him, side = off his middle)
+import { Sim } from '../src/game/sim.ts'; import { STYLES } from '../src/game/styles.ts'; import { BTNS, newInput } from '../src/game/types.ts'; import { readFileSync } from 'node:fs';
+const BOT = readFileSync(new URL('./bot.js', import.meta.url), 'utf8'); (globalThis as any).window = globalThis; const D = +(process.argv[2] ?? 0.76), N = +(process.argv[3] ?? 6), L: Record<string, { f: number[]; s: number[] }> = {};
+for (let m = 0; m < N; m++) {
+  const s: any = new Sim({ half: 110, difficulty: D, seed: 500 + m, human: true, style: STYLES[+(process.argv[4] ?? 1)] }, [0.8, 0.82 + (D - 0.62) * 0.2]), I = newInput(); s.setPhase('kickoff'); let t = 0; const G: any = ((globalThis as any).__game = { S: s, ctl: {} }); (0, eval)(BOT);
+  const g = s.gain.bind(s); s.gain = (p: any, f: boolean) => { const b = s.ball, v = Math.hypot(b.vx, b.vz); if (p.idx && !f && v > 5) { const c = Math.cos(p.face), q = Math.sin(p.face), dx = b.x - p.x, dz = b.z - p.z, k = b.y > 1.02 ? 'göğüs' : b.y > 0.58 ? 'diz' : 'ayak', o = (L[k] ??= { f: [], s: [] }); o.f.push(dx * q + dz * c); o.s.push(Math.abs(dx * c - dz * q)); } g(p, f); };
+  while (s.phase !== 'full' && t < 700) { G.ctl.bot(I); s.step(1 / 60, I); for (const k of BTNS) { I[k].pressed = false; I[k].released = false; } t += 1 / 60; if (s.phase === 'goal' && s.phaseT > 0.6) s.afterGoal(s.ball.x > 0 === s.dir[0] > 0 ? 1 : 0); if (s.phase === 'half') s.nextHalf(); s.events.length = 0; }
+}
+const q = (a: number[], u: number) => a.sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * u))].toFixed(2);
+for (const [k, o] of Object.entries(L)) console.log(k.padEnd(6), 'maçta', (o.f.length / N).toFixed(1), ' önde 10/50/90%:', q(o.f, 0.1), q(o.f, 0.5), q(o.f, 0.9), ' yanda 50/90%:', q(o.s, 0.5), q(o.s, 0.9), ' arkadan gelen:', Math.round((100 * o.f.filter((x) => x < -0.1).length) / o.f.length) + '%');

@@ -1,0 +1,104 @@
+{
+  "native": "Italiano",
+  "genre": "Calcio arcade 11 contro 11",
+  "lead": "Otto squadre alla pari. Metterla all’incrocio dipende da te. Gioca gratis nel browser.",
+  "line1": "Ancora una",
+  "line2": "partita.",
+  "play": "Gioca ora",
+  "trailer": "Guarda il trailer",
+  "nav": [
+    "Modalità",
+    "Comandi",
+    "Codice sorgente"
+  ],
+  "device": "Gioca su computer con tastiera o controller. Non serve un account.",
+  "title": "Scegli la partita",
+  "intro": "Scegli i tuoi colori. Tutti i giocatori di movimento hanno le stesse capacità e i due portieri sono allo stesso livello.",
+  "quick": [
+    "Partita veloce",
+    "Sfida il computer. Scegli avversario e difficoltà. Gioca di giorno o sotto i riflettori, con il sole, la pioggia o la neve."
+  ],
+  "cup": [
+    "Coppa",
+    "Supera quattro turni con lo Şimşek. Hai tre possibilità per continuare. Batti il Falken in finale e alza la coppa."
+  ],
+  "local": [
+    "Due giocatori",
+    "Sfidatevi sullo stesso schermo o giocate insieme contro il computer. Usate tastiera e controller o due controller."
+  ],
+  "online": [
+    "Amichevole online",
+    "Premi F nel menu. Crea una stanza e invia il codice a un amico. Sfidatevi su due computer diversi."
+  ],
+  "train": [
+    "Allenamento",
+    "Premi T per provare punizioni, calci d’angolo, rigori, difesa e uno contro uno. Nella modalità libera non c’è cronometro."
+  ],
+  "sound": "Due voci. Un gol.",
+  "listen": "Ascolta lo stesso gol in turco e in inglese. Puoi impostare separatamente la lingua dei menu e della telecronaca.",
+  "guide": "Primo tocco",
+  "buttons": [
+    "Muoversi",
+    "Scatto",
+    "Passaggio",
+    "Filtrante",
+    "Tiro",
+    "Cross",
+    "Dribbling",
+    "Cambia giocatore",
+    "Pressing",
+    "Scivolata",
+    "Pausa"
+  ],
+  "padTable": [
+    "Tastiera",
+    "Controller",
+    "Frecce",
+    "Levetta sinistra",
+    "Tieni premuto"
+  ],
+  "remap": "Premi F2 nel menu per modificare e provare i comandi.",
+  "source": "Open source",
+  "sourceLead": "Leggi il codice, gioca in locale o proponi una correzione. Il codice è sotto licenza MIT. Immagini, audio e loghi hanno condizioni separate.",
+  "ui": [
+    "Lingua",
+    "Chiudi",
+    "Pausa sfondo",
+    "Riproduci sfondo",
+    "Schermo intero",
+    "Home",
+    "Ascolta",
+    "Ferma",
+    "Menu"
+  ],
+  "photo": [
+    "Rovesciata sotto i riflettori",
+    "Parata sotto la pioggia",
+    "Tiro da lontano sulla neve",
+    "Festa per la coppa"
+  ],
+  "extras": [
+    "Privacy",
+    "Condizioni",
+    "Statistiche del sito",
+    "No",
+    "Sì",
+    "Contatti",
+    "In campo",
+    "Immagini di gioco",
+    "Precedente",
+    "Successiva",
+    "Rivedi"
+  ],
+  "privacy": [
+    "Il browser memorizza le preferenze, i progressi in coppa e le azioni salvate. Puoi eliminarli dalle impostazioni del browser.",
+    "GitHub Pages ospita il sito e il gioco. Google Analytics misura le visite al sito solo se lo attivi qui sotto. Puoi disattivarlo qui in qualsiasi momento.",
+    "Nelle partite online l’avversario riceve informazioni di connessione che possono rivelare il tuo indirizzo IP. Il servizio stanze su Cloudflare conserva i messaggi di connessione per un massimo di dieci minuti di attesa e novanta secondi dopo l’accesso del secondo giocatore. La partita si svolge tra i browser. La modalità Internet può usare server STUN di Google e Cloudflare.",
+    "Per domande sulla privacy contatta Halil İbrahim Kalkan sulla pagina del progetto. Non pubblicare dati privati."
+  ],
+  "terms": [
+    "Puoi giocare gratis a Noname Soccer e condividere i video delle partite. Invita solo persone di fiducia e tieni privati i codici delle stanze.",
+    "Il codice sorgente è distribuito con la licenza MIT del repository. Nome, logo, marchi degli sponsor, registrazioni, caratteri e altri contenuti hanno condizioni proprie. Consulta le note nel repository prima di riutilizzarli.",
+    "Questo gioco indipendente viene fornito così com’è. Il gioco online dipende dalla rete. Usa la pagina del progetto per domande e suggerimenti."
+  ]
+}

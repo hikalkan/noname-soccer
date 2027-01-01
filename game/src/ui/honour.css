@@ -1,0 +1,19 @@
+/* The man of the match over the farewell (honour.ts): the slant, the black and the gold of the scoreboard, under it on the same side at the foot of the picture. His club and number, his name, and on gold what he has done. It opens from left to right and simply fades */
+.hn{--c:var(--h);--i:var(--hi);position:absolute;left:3.2vw;bottom:9vh;display:flex;height:4.4em;white-space:nowrap;filter:drop-shadow(0 .35em .6em #0009);forced-color-adjust:none;transition:opacity .25s,visibility .25s}
+.hn.away{--c:var(--a);--i:var(--ai)}
+.hn>div{display:flex;align-items:center;transform:skewX(-14deg)}.hn>div>*{transform:skewX(14deg)}
+.hn b{font-weight:400;line-height:1}
+.hn .nr{gap:.6em;padding:0 1.1em 0 1.4em;background:var(--c);color:var(--i)}.hn .nr svg{width:2.2em;height:2.6em;filter:drop-shadow(0 0 .14em #000a)}.hn .nr b{font-size:2.9em}
+/* the gold line keeps the two apart when a club plays in black, the shadow a white crest on a white shirt */
+.hn .nm{border-left:.16em solid var(--gold);flex-direction:column;justify-content:center;align-items:flex-start;gap:.25em;padding:0 1.8em 0 1.3em;background:linear-gradient(180deg,#141a26,#0a0e16)}.hn .nm b{font-size:2.1em}
+.hn small{font-weight:800;font-size:.86em;line-height:1;letter-spacing:.14em;color:var(--gold)}
+.hn .dd{padding:0 .5em;background:linear-gradient(180deg,#ffd257,#f5a300);color:#1a1000}.hn .dd b{padding:0 .6em;font-size:1.6em}.hn .dd b+b{border-left:.09em solid #1a100066}
+/* all of it can be read after less than half a second: the picture it belongs to does not wait for it. It fades within FADE of honour.ts */
+.hn:not(.off)>div{animation:hn-in .3s cubic-bezier(.2,.9,.2,1) backwards}.hn:not(.off)>.nm{animation-delay:.06s}.hn:not(.off)>.dd{animation-delay:.16s}
+@keyframes hn-in{0%{clip-path:inset(-1em 100% -1em -1em)}100%{clip-path:inset(-1em)}}
+@media (prefers-reduced-motion:reduce){.hn:not(.off)>div{animation:none}}
+/* as high as it is wide, or higher: the width says how large the letters are, as for the scoreboard. In a very narrow window the best of what he has done is enough */
+@media (max-aspect-ratio:6/5){.hn{font-size:clamp(10px,1.43vw,22px)}}
+@media (max-width:700px){.hn .dd b+b{display:none}}
+/* a phone held upright: what does not fit beside his name goes under it, not over the edge */
+@media (max-width:480px){.hn{flex-wrap:wrap;height:auto;max-width:93.6vw}.hn>div{height:4.4em}}

@@ -1,0 +1,9 @@
+// node tools/line.mjs out.jpg - all three cameras with the ball on the near and the far touchline: is it always in the picture?
+import { chromium } from 'playwright-core'; import { execFileSync } from 'node:child_process'; import { mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] }), p = await b.newPage({ viewport: { width: 1600, height: 900 } }), dir = mkdtempSync(join(tmpdir(), 'line')), files = []; let bad = 0;
+await p.goto((process.env.BASE ?? 'http://localhost:5180/') + '?shot&rakip=1&seed=3&yagmur=0&intro=0'); await p.waitForFunction('window.__ready === true', null, { timeout: 45000 }); await p.keyboard.press('Enter'); await p.waitForFunction("__game.S.phase === 'play'", null, { timeout: 15000 });
+for (const cam of [0, 1, 2]) for (const [x, z] of [[0, 31], [44, 30], [10, -31], [-46, -29]]) {
+  const r = await p.evaluate(([cam, x, z]) => new Promise((ok) => { const g = __game, s = g.S; g.D.zoom = cam; let n = 0; const o = s.ps.find((q) => q.team === 0 && q.idx === 9), t = setInterval(() => { s.phase = 'play'; s.set = null; s.gain(o); s.ctrl = o; o.x = x; o.z = z; o.vx = o.vz = 0; if (++n > 110) { clearInterval(t); const v = g.A.ball.clone().project(g.w.cam); ok([+v.x.toFixed(2), +v.y.toFixed(2)]); } }, 16); }), [cam, x, z]);
+  const fine = Math.abs(r[0]) < 0.93 && Math.abs(r[1]) < 0.9; if (!fine) bad++; console.log(fine ? 'tamam ' : 'HATA  ', ['yakın', 'orta', 'geniş'][cam], 'top', x, z, 'ekranda', r.join(' ')); const f = join(dir, files.length + '.jpg'); await p.screenshot({ path: f, type: 'jpeg', quality: 85 }); files.push(f);
+}
+await b.close(); execFileSync('python', ['tools/sheet.py', process.argv[2], '4', '480', ...files]); console.log(bad ? bad + ' HATA' : 'hepsi kadrajda');

@@ -1,0 +1,162 @@
+// the commentator: when he speaks and which sentence he takes. What there is to tell he hears from story.ts. Every real chance of either side gets its word at once, goals and the end before anything else. He never talks over himself and never breaks off: what he has begun he finishes, the bigger news comes right behind it. So he does not open his mouth while the ball is still on its way to a goal, and while an attack is on he only says what is over before its end can come. Small talk needs a silence, waits for nobody and is forgotten at once; nothing at all is told late. He says only what is true at that moment, and no sentence comes back while a fresh one is left.
+// Pure logic without sound or DOM: the engine plays what step() returns (tools/commentator.ts takes him through whole matches)
+import { echoes, holds, isTeamLine, resembles, retells, rewords, type Colour, type Fact, type Kind } from './lines.ts';
+export { eventCalls, staged } from './story.ts';
+/** the ball a moment is about: the shot it came from, and whether it is still about to change everything. That is asked while he waits, so slow motion makes no difference */
+export interface About { shot: object | null; open: () => boolean; /** no news any more, whatever kept him from saying it */ gone?: () => boolean }
+/** p = what matters more, wait = seconds after the event, keep = how long it stays worth saying, rest = seconds before a sentence may come back when no other is left (else REST), live = how an attack ended: after anything smaller it is next, however long that takes, out = the ball is gone: no news while he is still talking about the post it came from, patient = it stands behind whatever keeps him busy and does not grow old there, lull = and then it still has so many seconds to find its quiet moment, whatever he is saying it outlives, and nothing else of its story goes before it, gap = seconds of silence it needs before it, every = seconds before anything of this sort again, once = once a match, first = nothing smaller begins in the moment before it, yields = it takes no moment away from patient news that waits for one, before = it does not hold up the word for half-time or the end: it is over by then, or it is left out */
+interface Rule { p: number; wait: number; keep: number; rest?: number; live?: boolean; out?: boolean; patient?: boolean; lull?: number; gap?: number; every?: number; once?: boolean; first?: boolean; yields?: boolean; before?: boolean }
+const rules = <T extends string>(r: Record<T, Rule>) => r;
+export const RULES = rules({
+  goal: { p: 9, wait: 0.95, keep: 2.5, rest: 0, live: true }, end: { p: 9, wait: 1.7, keep: 4, patient: true, once: true }, cup: { p: 9, wait: 1.5, keep: 4, patient: true }, half: { p: 8, wait: 1.5, keep: 3, patient: true },
+  /** what he adds to a goal, to half-time and to the end */ more: { p: 8.5, wait: 0.35, keep: 1 }, red: { p: 7, wait: 0.5, keep: 2, rest: 0, patient: true, first: true }, penalty: { p: 7, wait: 0.5, keep: 2, rest: 0, patient: true, first: true },
+  // ---- how it ended
+  post: { p: 6, wait: 0.3, keep: 1.2, rest: 0, live: true }, spot: { p: 5, wait: 0.15, keep: 0.9, rest: 0, live: true, out: true }, save: { p: 4, wait: 0.25, keep: 1.2, rest: 0, live: true }, miss: { p: 3, wait: 0.2, keep: 0.9, rest: 0, live: true, out: true }, block: { p: 2.5, wait: 0.15, keep: 0.6, live: true },
+  /** the last word on an attack that led to no shot */ stop: { p: 2.2, wait: 0.15, keep: 0.7, every: 5 }, /** a cross a defender takes or heads away: at once or not at all */ cut: { p: 2.2, wait: 0.15, keep: 0.35, every: 5, yields: true }, /** the keeper has gone up for a cross or thrown himself at a ball, and he holds it */ claim: { p: 2.3, wait: 0.15, keep: 1.4, before: true },
+  // ---- while it is going on
+  shot: { p: 2, wait: 0, keep: 0.12 }, danger: { p: 2, wait: 0.05, keep: 0.3, every: 5 }, /** a chance off the keeper or the frame: he may still be telling how it came back */ second: { p: 2, wait: 0.05, keep: 1.2, every: 3 }, build: { p: 1, wait: 0.08, keep: 0.4, gap: 2.4, every: 4, rest: 60 }, /** they keep the ball in front of the goal and nothing new comes of it: a word before it gets too quiet */ siege: { p: 0.9, wait: 0.08, keep: 0.4, gap: 2.4, every: 10, rest: 60 }, flair: { p: 1, wait: 0.12, keep: 0.4, gap: 1.6, every: 12 }, talk: { p: 0.5, wait: 0.15, keep: 0.4, gap: 7, every: 16 },
+  // ---- the clock and the whistle
+  kickoff: { p: 1, wait: 0.4, keep: 2.5, patient: true }, stage: { p: 1.5, wait: 0.3, keep: 3, patient: true }, /** it can wait for the end of an attack, longer than most of them take */ last: { p: 2, wait: 0.9, keep: 6.1, patient: true, lull: 2 }, added: { p: 0.8, wait: 0.6, keep: 1.6, gap: 1.5 }, /** the same when the match hangs on it: that is not to be missed */ crunch: { p: 0.8, wait: 0.6, keep: 3, patient: true }, aside: { p: 0.5, wait: 0.3, keep: 0.5, gap: 5, every: 60 }, /** how it stands, when nothing has happened for a while */ pulse: { p: 0.5, wait: 0.3, keep: 0.5, gap: 5, every: 75 },
+  offside: { p: 2, wait: 0.7, keep: 2, patient: true }, foul: { p: 1.5, wait: 0.5, keep: 1.5 }, card: { p: 2, wait: 1.7, keep: 3, patient: true }, /** the same when the picture goes to the referee for it, counted from there, see staged(): his hand is at his pocket */ booked: { p: 2, wait: 0.25, keep: 1.6, patient: true, first: true }, restart: { p: 0.8, wait: 0.4, keep: 1.8 }, /** a corner when the match hangs on it: it comes right behind the save */ push: { p: 1.5, wait: 0.4, keep: 1.8, patient: true, every: 15 },
+});
+export type As = keyof typeof RULES;
+/** the word for a whistle that ends a half or the match: it has its moment, and it waits for him there */
+const blown = (r: Rule) => !!r.patient && r.p >= RULES.half.p;
+/** something to tell. Any of the lines will do, whatever is said has to be true */
+export interface News {
+  as: As; lines: readonly Kind[]; facts?: readonly Fact[]; /** of the sentences that are true these suit the moment best: one of them it is, as long as one is fresh */ best?: readonly string[]; /** and those with any of this in them do not suit it at all */ never?: readonly string[]; /** has he just said one of these, they have told it already. Behind a goal only these fall away then, whatever else its lines have is still news */ known?: readonly string[]; about?: About; /** no sentence longer than this, s. The match goes on while he waits: it is asked again when he begins */ readonly fit?: number; /** a red card waits behind it: of the sentences that are as fresh a short one, or else the shortest */ brief?: boolean; /** nobody has recorded a short one of those that suit it best: for them only the time counts that the match really leaves him (fit), and not that he has just called the shot (RUSH) */ ease?: boolean;
+  /** of the sentences that are as fresh one that is over in so many seconds goes first: what comes next may be there by then. It only chooses between them, he never keeps silent for it */ soon?: number;
+  /** the attack it belongs to. Once he has begun to tell it he needs no silence to go on */ story?: object | null; /** and without its beginning nobody wants to hear this */ sequel?: boolean; /** unless he has been silent for so many seconds: then it is news by itself */ lull?: number; /** or the other way round: once he has told any of it this is no news any more */ moot?: boolean; /** only a word by the way: whatever matters more than small talk comes right behind it, as if he had kept silent, see due() */ light?: boolean; /** the game names it when the picture gets there. If he has told something of this sort in so many seconds before, or is about to, it was that */ echo?: number;
+  /** the side a team line is about */ side?: 0 | 1; /** what he adds when he has said it, each of them only if there is a sentence for it */ then?: readonly News[];
+  /** what he has said since the final whistle or since he called the goal, if this belongs to it: he looks for other words */ after?: string; /** it stands behind a goal: there it is the word "gol" that should not come back, behind the final whistle it is the roots of the verdict */ scored?: boolean;
+  /** the saves of one keeper that come right behind each other share this: he does not tell two of them in the same way as long as another one is fresh */ run?: object;
+  /** no news if he has used one of its lines in so many seconds: a side he has not called by its colour for long, say */ since?: number;
+  /** nothing special: that they come forward, that they keep the ball, how it stands. There is always another one of these, so now and then he leaves one to the stands, see spares() */ plain?: boolean; /** the passes it is about, with no foot of the others in between. Once he has told a one-two of these, nothing plain is said about them for a while (ENOUGH) */ move?: object;
+}
+/** moments the game names itself, everything else it hears from eventCalls(). A penalty he knows from the whistle: the foul, the replay and the referee at the spot take up to seven seconds */
+export type Say = 'red' | 'penalty' | 'extra' | 'shootout' | 'won' | 'lost' | 'cup' | 'quarter' | 'semi' | 'final';
+export const MOMENTS: Record<Say, News> = {
+  red: { as: 'red', lines: ['red_card'] }, penalty: { as: 'penalty', lines: ['penalty'], echo: 12 }, extra: { as: 'half', lines: ['extra_time'] }, shootout: { as: 'half', lines: ['shootout'] }, quarter: { as: 'stage', lines: ['quarter_final'] }, semi: { as: 'stage', lines: ['semi_final'] }, final: { as: 'stage', lines: ['the_final'] },
+  won: { as: 'end', lines: ['full_time'], facts: ['decided'], then: [{ as: 'more', lines: ['you_win'] }] }, lost: { as: 'end', lines: ['full_time'], facts: ['decided'], then: [{ as: 'more', lines: ['you_lose'] }] }, cup: { as: 'cup', lines: ['champions'], then: [{ as: 'more', lines: ['team_champions'], side: 0 }] },
+};
+export interface Line { kind: string; i: number }
+/** what a language has recorded: seconds and words of every take, by line */
+export type Index = Record<string, { d: number; t: string }[]>;
+/** the recordings themselves: has it been loaded, is it ready to be played? */
+export interface Shelf { has: (l: Line) => boolean; ready: (l: Line) => boolean }
+interface Plan { line: Line; rule: Rule; news: News; at: number; till: number; /** nothing is told later than this */ old: number; /** its ball can change nothing any more */ sure?: boolean; /** the same attack in plainer words, taken on in the same moment: he falls back on it when none of these is short enough any more */ spare?: Plan }
+/** seconds before the same sentence may come back in a match, the breath between two, the last moment to say something, longer than any frame, an attack that goes on: so soon after his last word nothing that takes longer than this, or the next news comes late, the age at which even patient news is no news, and how much longer the end of an attack is held back for another ball on its way */
+export const REST = 40, BREATH = 0.25, LAST = 0.15, RUSH = 1.9, OLD = 8, HOLD = 0.8;
+/** seconds before he remarks on the same sort of thing again ("through ball!"), in whatever words, if it is one of those that need a silence */
+export const SAME = 25;
+/** seconds for which something he has said still counts as told (News.known), and the longest word that still counts as short when a red card waits behind it (News.brief) */
+const JUST = 6, BRIEF = 1.2;
+/** seconds for which a one-two has told all there is to the passes around it: that the same side comes forward, or passes well, is nothing new then (News.move) */
+const ENOUGH = 10;
+/** seconds by which a sentence that is told before the word for half-time or the end (Rule.before) may hold it up: nobody hears that it is late, and the shortest words there are for a catch do not fail by a frame or two */
+const SLIP = 0.2;
+/** "GOL!" leaves no room for "Kırmızılar golü buldu!", "Top ağlarda!" does: a call that would cost him what he has to add stands back as if he had used it so many sentences later. It still gets its turn, or he would call every plain goal alike */
+const LEAN = 50;
+/** whose turn it is, between fresh sentences: more than any count of sentences in his notebook, less than what suits the moment best (News.best). See pick() */
+const TURN = 1e9;
+/** The shortest words for a save (BRIEF) are all there is room for when the next man is right at the ball. So they stand behind every other fresh one, but for those that do not suit the moment best: used up on a save that leaves him time, they would be missing there, and he would have to tell the next one with the words of the last */
+const SPARED = 5e9;
+/** He talks about as much in every match, however long the sentences are that somebody has recorded since. PACE = seconds a sentence takes on average. What is beyond that he owes, what is below he has saved. A word by the way (News.light) comes on top of what there is to tell, so he owes all of it. OWED = the most he can owe, seconds: the longest goal with all he adds to it, or a part of that would be forgotten and never paid back. What still goes beyond it shorter words cannot make up for: that he pays with a whole sentence he leaves out, see spares(). SAVED = the most he can have saved. WEIGHT = for each of these seconds, a sentence that takes a second longer stands back as if he had used it so many sentences later. QUIET = seconds of silence a moment asks for (Rule.gap) that has room for a long sentence. See lean() */
+const PACE = 1.45, OWED = 4, SAVED = 2, WEIGHT = 500, QUIET = 5;
+
+export class Commentator {
+  /** the colours of our side and of theirs. Without both he calls nobody by a colour */ sides: readonly [Colour, Colour] | null = null;
+  private index: Index; private shelf: Shelf; private rnd: () => number; /** which take he used when, over all visits, and the same for the words of a line, whoever of its takes it was */ private used: Record<string, number> = {}; private worn: Record<string, number> = {}; private n = 0;
+  private now = 0; /** when he said what in this match, and when he last used a line */ private heard: Record<string, number> = {}; private spent: Record<string, number> = {}; private sort = new Map<Rule, number>(); private told = new WeakSet<object>(); /** what he has said about the last saves (News.run), and when */ private saved = { run: null as object | null, text: '', t: -99 }; /** seconds he has talked more than PACE allows for so many sentences, or less */ private owes = 0; /** and those beyond OWED, and when he has last left out a sentence for them */ private excess = 0; private spared = -99; /** the passes he has told a one-two of, and when that was over */ private swap = { move: null as object | null, t: -99 }; /** what he means to say and until when, the most important first */ private plan: Plan[] = [];
+  private cur: { rule: Rule; about?: About; end: number } | null = null; private quiet = -99; /** the line that what he is saying, or has said last, comes from, if it was only a word by the way (News.light), else '' */ private light = '';
+  /** memory = what an earlier visit left behind */
+  constructor(index: Index, memory?: string | null, rnd: () => number = Math.random, shelf: Shelf = { has: () => true, ready: () => true }) {
+    this.index = index; this.rnd = rnd; this.shelf = shelf; try { const m = JSON.parse(memory || '{}'); for (const k in m) { const [, kind, i] = /^(\w+?)(\d+)$/.exec(k) ?? [], c = index[kind]?.[+i]; if (c && Number.isFinite(m[k])) this.wear(kind, +i, m[k]); } } catch { /* somebody else's data */ }
+  }
+  private wear(kind: string, i: number, n: number) { const w = kind + this.index[kind][i].t; this.used[kind + i] = n; this.worn[w] = Math.max(this.worn[w] ?? 0, n); this.n = Math.max(this.n, n); }
+  get memory() { return JSON.stringify(this.used); }
+  get talking() { return !!this.cur; }
+  /** the sentences he has taken on: time to get the recordings ready */
+  get next() { return this.plan.flatMap((q) => (q.spare ? [q.line, q.spare.line] : [q.line])); }
+  get waiting() { return this.plan.length > 0; }
+  /** a new match: everything may be said again */
+  match() { this.heard = {}; this.spent = {}; this.sort.clear(); this.plan = []; this.quiet = -99; this.saved = { run: null, text: '', t: -99 }; this.owes = this.excess = 0; this.spared = -99; this.swap = { move: null, t: -99 }; }
+  private text({ kind, i }: Line) { return this.index[kind][i].t; }
+  /** one of his last sentences has told this as well */
+  private known(n: News) { return !!n.known?.some((t) => this.now - this.heard[t] < JUST); }
+  /** behind a word by the way anything that matters more needs only the breath and no silence */
+  private due(rule: Rule) { return !!this.light && rule.p > RULES.talk.p; }
+  /** the recorded lines this can take. A team line is the one for the shirts of its side, and none as long as he does not know both colours */
+  private kinds(n: News): string[] { return n.lines.flatMap((k) => (isTeamLine(k) ? (this.sides && n.side !== undefined ? [`${k}_${this.sides[n.side]}`] : []) : [k as string])); }
+  /** the sentence of these lines he has used last, over all visits. '' = none yet */
+  private latest(n: News) { let text = '', most = 0; for (const kind of this.kinds(n)) for (const c of this.index[kind] ?? []) { const worn = this.worn[kind + c.t] ?? 0; if (worn > most) { most = worn; text = c.t; } } return text; }
+  /** How much a second more of a sentence counts against it. What he owes after a long one he pays back in busy moments, with the shorter of their fresh sentences, and what they have saved goes into a longer one when it is quiet. How an attack ends, a goal and the big whistles are told as ever: there the moment chooses the words */
+  private lean(rule: Rule) { return rule.p >= RULES.save.p ? 0 : WEIGHT * 100 * ((rule.gap ?? 0) < QUIET ? Math.max(0, this.owes) : Math.min(0, this.owes)); }
+  /** Does he leave this one to the stands? He does when he owes a whole sentence more than shorter words can pay back (OWED), behind a long goal as a rule, and only with a plain one. And only in a busy moment, while it is too early for small talk as well: a long silence is not made longer, no two are left out in one silence, and an attack right behind a word by the way keeps its own. It counts as said, so the next of its sort comes no sooner than it would have */
+  private spares(n: News, rule: Rule) {
+    const silent = this.now - this.quiet; if (!n.plain || this.excess < PACE || (rule.gap ?? 0) >= QUIET || silent >= RULES.talk.gap! || this.spared > this.quiet || this.due(rule)) return false;
+    this.excess -= PACE; this.spared = this.now; this.sort.set(rule, this.now); return true;
+  }
+  /** a sentence for this that is true, short enough and loaded. A fresh one if there is any, or else the one he has not used for longest; in a rush the long ones come last, after the final whistle and behind a goal those that echo what he has just said, and behind both those that tell a save the way he has told the one before it. What he is still going to say about something else, beside this, is taken, even where a sentence needs no rest: two cards at one whistle get two sentences. He rather leaves it out than tell the goal once more, or, where silence costs nothing, take an old one while a fresh one is only kept back: he has just remarked on that sort of thing, or it does not suit an attack that is on already */
+  private pick(n: News, rule: Rule, beside: readonly Plan[], rush = false, rnd = this.rnd): Line | null {
+    let line: Line | null = null, low = Infinity, twice = false, stale = false, kept = false; const told = !!n.after && this.known(n), same = n.scored ? rewords : echoes, saves = n.run && (this.saved.run === n.run || (!rush && this.now - this.saved.t < REST)) ? this.saved.text : '' /* of the save just before it, or of another one not long ago */, most = n.fit ?? Infinity, kinds = this.kinds(n), lent = this.due(rule) && kinds.includes(this.light) /* a word by the way has taken one of its lines: then the others need not rest, or the attack behind it would go without a word */;
+    // The shirts take turns with how an attack came about, and the one he has told last stands back. Else the more ways there are to tell how, the less he would call anybody by the colour. And a side that is called by it twice running has used up both sentences there are for its shirts: if all it does then is come forward, he goes round and round with these two. But no old sentence comes back for it
+    const shirt = rule === RULES.build ? kinds.find((k) => k.startsWith('team_')) : undefined, last = (k: string) => this.spent[k] ?? -Infinity, how = Math.max(...kinds.filter((k) => k !== shirt).map(last)), waits = (k: string) => shirt !== undefined && (k === shirt ? last(k) > how : how > last(shirt)), lean = this.lean(rule);
+    // "Maçı Kırmızılar kazandı!" needs a whistle without the word "maç", and only two of the five are. One match after the other those two would waste one, for he does not take the same verdict twice running: right after that verdict the whistles it does not go with come first
+    const verdict = rule === RULES.end && n.then?.length ? this.latest(n.then[0]) : '';
+    for (const kind of kinds) for (const [i, c] of (this.index[kind] ?? []).entries()) {
+      const t = this.heard[c.t], old = t !== undefined; if ((told && n.known!.includes(c.t)) || beside.some((q) => this.text(q.line) === c.t) || c.d > most || !holds(c.t, n.facts ?? []) || this.now - t < (rule.rest ?? REST) || !this.shelf.has({ kind, i })) continue;
+      if (n.never?.some((s) => c.t.includes(s)) || (rule.gap && this.now - this.spent[kind] < SAME && !(lent && kind !== this.light))) { kept ||= !old && !!rule.gap; continue; }
+      const worn = this.worn[kind + c.t] ?? 0, again = !!n.after && retells(c.t, n.after), bare = !!n.then?.some((m) => !this.pick({ ...m, after: c.t, then: undefined }, RULES[m.as], beside, false, () => 0));
+      const a = ((old ? 4 : 0) + (saves && resembles(c.t, saves) ? 2 : 0) + (again ? 2 /* it would be left out altogether: any other goes before it */ : (rush && c.d > RUSH && !(n.ease && n.best?.includes(c.t))) || c.d > (n.soon ?? Infinity) || (n.after && same(c.t, n.after)) ? 1 : 0)) * 1e12 + (n.brief && c.d > BRIEF ? c.d * 1e10 : 0) + (n.best && !n.best.includes(c.t) ? 1e10 : 0) + (old ? t * 1e6 : (worn + (bare ? LEAN : 0)) * 100 + (waits(kind) || (verdict && !echoes(verdict, c.t)) ? TURN : 0) + (n.run && c.d <= BRIEF ? SPARED : 0)) + lean * c.d + (worn && this.used[kind + i] === worn ? 50 : 0) /* the other take of it */ + rnd() * 40; if (a < low) { low = a; line = { kind, i }; twice = again; stale = old; }
+    }
+    return twice || (stale && kept) ? null : line;
+  }
+  /** something he meant to say has fallen out of the plan, and its sentence is free again: whoever had to make do with an old one looks once more. How an attack ends shares its words with nothing that waits, so a goal never has to wait for another recording */
+  private renew() { for (const q of this.plan) if (!q.rule.live && this.heard[this.text(q.line)] !== undefined) q.line = this.pick(q.news, q.rule, this.plan.filter((x) => x !== q)) ?? q.line; }
+  /** something happened. true = he will say it, unless something bigger comes */
+  say(x: News | Say): boolean {
+    const n = typeof x === 'string' ? MOMENTS[x] : x, rule: Rule = RULES[n.as], cur = this.cur, at = this.now + rule.wait, free = cur ? cur.end + BREATH : 0, next = !!cur && !!rule.live && rule.p > cur.rule.p, last = this.sort.get(rule) ?? -Infinity, on = !!n.story && this.told.has(n.story), close = on || this.due(rule);
+    if (rule.out) for (const q of this.plan) if (!q.rule.patient) q.sure = true;      // the ball is gone: what he was holding back for it he says now. The clock waits for a quiet moment, not for this ball
+    if (((rule.once ? last > -Infinity : this.now - last < (n.echo ?? 0)) || ((rule.once || n.echo) && this.plan.some((q) => q.rule === rule))) || (n.sequel && !on && (!!cur || !(this.now - this.quiet > (n.lull ?? Infinity)))) || (n.moot && on) || this.plan.some((q) => q.news.light && rule.p <= q.rule.p) /* he is about to say a word by the way: nothing as small puts it off or takes its place */ || this.known(n) || (n.since !== undefined && this.kinds(n).some((k) => this.now - this.spent[k] < n.since!)) || this.now - last < (rule.every ?? 0) || (rule.gap && (cur ? !close || free > at : at < this.quiet + (close ? BREATH : rule.gap)))) return false;
+    if (n.plain && n.move && n.move === this.swap.move && this.now - this.swap.t < ENOUGH) return false;      // the one-two has told more of these passes than this would
+    if (this.plan.some((q) => q.rule.live && (rule.live ? q.rule.p > rule.p : !rule.patient))) return false;      // how the attack ends is told first, and then its beginning is old
+    if (!rule.live && !rule.patient && this.plan.some((q) => (rule.yields ? q.rule.patient : this.overdue(q)))) return false;      // the clock has waited long enough: only how an attack ends and what is patient itself still go before it
+    if (cur && !next && (free - (rule.out ? BREATH : 0) > at + rule.keep /* too late by the time he has finished; a ball that is out leaves him time for the breath */ || (rule.out && cur.rule === RULES.post && cur.about?.shot === n.about?.shot)) && !(rule.patient && free < at + OLD)) return false;
+    const beside = rule.live ? this.plan.filter((q) => q.rule.patient && rule !== RULES.goal) : rule.patient ? this.plan : this.plan.filter((q) => q.rule.patient || q.rule.p > rule.p);      // the latest counts, and after a goal nothing else does
+    const line = this.pick(rule === RULES.booked && (cur || beside.length) ? { ...n, brief: true } /* he is late for the picture, or has more to tell before the kick */ : n, rule, beside, !!rule.live && rule !== RULES.goal && (!!cur || this.now < this.quiet + RUSH)); if (!line || this.spares(n, rule)) return false;
+    const off = this.plan.filter((q) => !beside.includes(q)), spare = n.story ? off.find((q) => q.at === at && q.rule.p === rule.p && q.news.story === n.story) : undefined; this.plan = beside; this.add(line, rule, n, at, free + LAST, spare); if (off.length) this.renew(); if (cur && rule.first) this.shorten(n); if (blown(rule)) for (const q of [...this.plan]) if (q.rule.before) this.fits(q); /* now, not when he begins: a shorter word has to be loaded first */ return true;
+  }
+  /** a penalty and a red card at one whistle, and he is still talking: what waits before the card gets a short word, or the card comes long after its picture. But no old one while another is fresh */
+  private shorten(card: News) { for (const q of this.plan) if (q.rule.first && q.news !== card) { q.news = { ...q.news, brief: true }; q.line = this.pick(q.news, q.rule, this.plan.filter((x) => x !== q)) ?? q.line; } }
+  private add(line: Line, rule: Rule, news: News, at: number, till = 0, spare?: Plan) { this.plan.push({ line, rule, news, at, till: Math.max(at + rule.keep, till) /* what he has taken on he gets to say: left unsaid it would only have shut out the next chance */, old: at + OLD, spare }); this.plan.sort((x, y) => y.rule.p - x.rule.p); }
+  /** Is there still time for it? What fitted when it happened can be too long by now, then he takes a shorter one. If there is none he says it plainer ("Big chance!" for the man alone with the keeper who shoots already), and without such a word small news is forgotten. How an attack ends waits until the ball on its way has decided, and what does not grow old until it is quiet */
+  private fits(q: Plan): boolean {
+    const left = this.left(q), most = Math.min(q.news.fit ?? Infinity, left); if (this.index[q.line.kind][q.line.i].d <= most) return true; const l = this.pick({ ...q.news, fit: most, brief: q.news.brief || left < Infinity }, q.rule, this.plan.filter((x) => x !== q)); if (l) { q.line = l; return true; }
+    if (q.spare) { Object.assign(q, { spare: undefined }, q.spare); return this.fits(q); }
+    if (q.rule.lull) q.old = Math.max(q.old, this.now + LAST);      // a shot on its way holds the clock up for a moment, it does not cost it its word
+    q.till = q.rule.live || q.rule.patient ? Math.max(q.till, Math.min(this.now + LAST, q.rule.live ? q.at + q.rule.keep + HOLD : q.old)) : -Infinity; return false;
+  }
+  /** seconds there are for it before half-time or the end is called (Rule.before), from the first moment at which he can begin. Infinity while nobody has blown the whistle */
+  private left(q: Plan) { if (!q.rule.before) return Infinity; const from = Math.max(this.now, q.at, (this.cur ? this.cur.end : this.quiet) + BREATH); return Math.min(...this.plan.map((x) => (blown(x.rule) ? x.at - BREATH + SLIP - from : Infinity))); }
+  /** the clock is told in its order: the added time not before the last minute that still waits */
+  private behind(x: Plan) { return !!x.news.story && this.plan.some((q) => q !== x && q.rule.lull && q.news.story === x.news.story); }
+  /** the last minute has found no quiet moment in its time: now it is next */
+  private overdue(q: Plan) { return !!q.rule.lull && this.now > q.at + q.rule.keep - LAST; }
+  /** nothing more to say about this: pause, new match, sound off */
+  hush() { this.plan = []; if (this.cur) { this.cur = null; this.quiet = this.now; } }
+  /** dt = real seconds, 0 while the game is paused. Returns what he starts to say now */
+  step(dt: number): Line | null {
+    this.now += dt; if (this.cur && this.now >= this.cur.end) { this.quiet = this.cur.end; this.cur = null; }
+    if (!this.plan.length || dt <= 0) return null;
+    // the last minute and the like stand behind an attack and do not grow old there: their turn comes right after his sentence
+    const busy = this.cur ? this.cur.end : this.plan.some((q) => q.rule.live) ? this.now : -Infinity; for (const q of this.plan) if (q.rule.patient) { if (q.rule.lull && this.cur) q.old = Math.max(q.old, busy + BREATH + LAST); q.till = Math.min(q.old, Math.max(q.till, (this.behind(q) ? Math.max(busy, this.now) : busy) + BREATH + (q.rule.lull ?? 0) + LAST)); }
+    const planned = this.plan.length; this.plan = this.plan.filter((q) => this.now <= q.till && !q.news.about?.gone?.() && (!!q.news.after || !this.known(q.news))); if (this.plan.length < planned) this.renew(); if (this.cur || this.now < this.quiet + BREATH) return null;
+    // news of an attack goes before anything smaller, even while it waits, and so does a penalty. And it waits while its ball can still change it, but not until nobody wants to know any more. The last minute waits for a quiet moment as well, but it holds up nobody: what he has to say about the attack that keeps it waiting he says meanwhile
+    const waits = (x: Plan) => this.behind(x) || (this.now < x.till - LAST && !x.sure && !!x.news.about?.open()), q = this.plan.find((x) => x.rule.live || x.rule.first || (this.now >= x.at && !waits(x) && this.fits(x))); if (!q || this.now < q.at || waits(q) || !this.fits(q) || !this.shelf.ready(q.line)) return null;
+    const { kind, i } = q.line, c = this.index[kind][i], { rule, news } = q; this.plan.splice(this.plan.indexOf(q), 1); for (const x of this.plan) if (this.overdue(x)) x.sure = true; /* it comes right behind this sentence */ this.heard[c.t] = this.spent[kind] = this.now; this.sort.set(rule, this.now); if (rule.live) this.sort.delete(RULES.danger); /* that chance is over: the next one is a new one, however soon it comes */ this.wear(kind, i, this.n + 1); if (news.story) this.told.add(news.story); if (news.run) this.saved = { run: news.run, text: this.saved.run === news.run ? `${this.saved.text} ${c.t}` : c.t, t: this.now }; const owes = this.owes + c.d - (news.light ? 0 : PACE); this.excess = Math.min(OWED, this.excess + Math.max(0, owes - OWED)); this.owes = Math.max(-SAVED, Math.min(OWED, owes)); this.cur = { rule, about: news.about, end: this.now + c.d }; this.light = news.light ? kind : ''; if (kind === 'give_go') this.swap = { move: news.move ?? null, t: this.cur.end };
+    const after = rule === RULES.end || rule === RULES.goal ? c.t : news.after && `${news.after} ${c.t}`, scored = rule === RULES.goal || news.scored;
+    for (const [k, m] of (news.then ?? []).entries()) { const more: News = { ...m, after, scored, then: news.then!.slice(k + 1) }, l = this.pick(more, RULES[m.as], this.plan); if (l) { this.add(l, RULES[m.as], more, this.cur.end + RULES[m.as].wait); break; } }
+    return q.line;
+  }
+}

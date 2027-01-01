@@ -1,0 +1,9 @@
+// node tools/board.ts out.json [difficulty] [rival] [seed] [every s] [from s] [n] [cond] - positions seen from above, drawn by tools/board.py. cond: a JS expression of s (the sim) that must hold for a sample
+import { Sim } from '../src/game/sim.ts'; import { STYLES } from '../src/game/styles.ts'; import { BTNS, newInput } from '../src/game/types.ts'; import { readFileSync, writeFileSync } from 'node:fs';
+const [out, D = '0.76', rv = '2', seed = '700', ev = '1', from = '5', n = '12', cond = 'true'] = process.argv.slice(2), BOT = readFileSync(new URL('./bot.js', import.meta.url), 'utf8'); (globalThis as any).window = globalThis;
+const s: any = new Sim({ half: 110, difficulty: +D, seed: +seed, human: true, style: STYLES[+rv] }, [0.8, 0.82 + (+D - 0.62) * 0.2]), I = newInput(); s.setPhase('kickoff'); let t = 0, last = +from - +ev; const G: any = ((globalThis as any).__game = { S: s, ctl: {} }); (0, eval)(BOT); const ok = new Function('s', 'return (' + cond + ')'), F: any[] = [];
+while (s.phase !== 'full' && t < 700 && F.length < +n) {
+  G.ctl.bot(I); s.step(1 / 60, I); for (const k of BTNS) { I[k].pressed = false; I[k].released = false; } t += 1 / 60; if (s.phase === 'goal' && s.phaseT > 0.6) s.afterGoal(s.ball.x > 0 === s.dir[0] > 0 ? 1 : 0); if (s.phase === 'half') s.nextHalf(); s.events.length = 0;
+  if (t - last >= +ev && s.phase === 'play' && ok(s)) { last = t; F.push({ t: +t.toFixed(1), dir: s.dir[0], b: [s.ball.x, s.ball.z, s.ball.y], o: s.ball.owner?.id ?? -1, c: s.ctrl.id, line: [s.rules.line(0) * s.dir[0], s.rules.line(1) * s.dir[1]], ps: s.ps.filter((p: any) => !p.off).map((p: any) => [p.id, p.x, p.z, p.vx, p.vz, s.plan[p.id]?.x ?? p.x, s.plan[p.id]?.z ?? p.z, s.slot?.[p.id]?.k ?? '', p.idx]) }); }
+}
+writeFileSync(out, JSON.stringify(F)); console.log(F.length, 'örnek');

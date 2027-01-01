@@ -1,0 +1,49 @@
+/* Playing a friend (rooms.ts): a night-blue card over the stadium, cut like the key editor and the settings. All measures are em of .rm. It brings its colours along, so that it does not depend on where it hangs */
+#hud.rm-on>:not(.rm):not(.ld){opacity:0!important}
+.rm{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;overflow:clip;pointer-events:auto;font:600 clamp(13px,min(2.1vh,1.5vw),42px)/1.3 'Saira Variable',system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 50%,#04060bb8,#04060b66);transition:opacity .2s;--gold:#ffc531;--navy:#0a1122;--dim:#c3cde0;--line:#ffffff1f;--ease:cubic-bezier(.2,.85,.25,1)}
+.rm.off{visibility:hidden;opacity:0;pointer-events:none;transition:opacity .18s,visibility 0s .18s}
+.rm *{box-sizing:border-box}.rm [hidden]{display:none!important}:where(.rm) :where(h2,p){margin:0;font-weight:inherit}
+.rm .an{font-family:'Anton','Saira Variable',Impact,sans-serif;font-weight:400}
+.rm-box{display:flex;flex-direction:column;width:min(44em,calc(100% - 1.6em));max-height:calc(100% - 1.6em);padding:1.4em 1.9em 1.3em;background:linear-gradient(180deg,#0d1730fa,#0a1122fc);border-top:.24em solid var(--gold);box-shadow:0 1.6em 4em #000a;transition:translate .28s var(--ease)}
+.rm.off .rm-box{translate:0 1.2em}
+.rm header h2{font-size:2.9em;line-height:1.1;transform:skewX(-9deg);transform-origin:0 100%;text-shadow:.02em .024em 0 #c5081c,.042em .048em 0 #0b0e15}
+.rm-lead{margin-top:.5em;font-size:1.08em;color:var(--dim);text-wrap:pretty}.rm[data-page=fail] .rm-lead{color:#ffd9a0}
+.rm-body{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:1em;margin:.7em -.9em 0;padding:.5em .9em;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff50 transparent}
+.rm-row{display:flex;gap:1em}.rm-row>*{flex:1 1 0;min-width:0}
+
+/* ---- everything that can be pressed stands on a slanted slab, its words stay upright */
+.rm button{position:relative;isolation:isolate;min-height:2.8em;padding:.35em 1.1em;border:0;background:none;color:inherit;font:inherit;font-weight:700;letter-spacing:.03em;cursor:pointer;touch-action:manipulation}
+.rm button::before{content:'';position:absolute;inset:0;z-index:-1;background:#ffffff1c;transform:skewX(-12deg);transition:background .15s}
+.rm button:hover::before{background:#ffffff36}
+.rm .rm-main{font-size:1.45em;font-weight:400;letter-spacing:0;min-height:2.2em;color:#1a1000}.rm .rm-main::before,.rm .rm-main:hover::before{background:linear-gradient(100deg,#ffd84f,#ffb21f)}.rm .rm-main:hover::before{filter:brightness(1.08)}
+.rm :focus{outline:none}
+.rm[data-nav=keys] button:focus::before{outline:.2em solid var(--gold);outline-offset:.16em}.rm[data-nav=keys] .rm-main:focus::before{outline:.14em solid #fff}
+
+.rm-net{padding-bottom:1em;border-bottom:1px solid var(--line)}.rm-line{display:flex;align-items:center;gap:1.2em}.rm-opts{flex:1 1 0;display:flex;gap:.5em}.rm-opts>*{flex:1 1 0}
+.rm .rm-opt.on{color:var(--navy)}.rm .rm-opt.on::before,.rm .rm-opt.on:hover::before{background:#fff}
+.rm-note{color:var(--dim);font-size:.94em;text-wrap:pretty}.rm-net .rm-note{margin-top:.6em}.rm-warn{color:#ffd9a0}
+
+/* ---- text. The page of the game lets nothing be selected, here it has to be; under 16 pixels a phone would zoom in */
+.rm :is(input,textarea){min-width:0;border:0;border-radius:0;background:#ffffff14;box-shadow:inset 0 -.14em 0 #ffffff4d;color:inherit;user-select:text;-webkit-user-select:text}
+.rm :is(input,textarea):focus{background:#24345e;box-shadow:inset 0 -.14em 0 var(--gold)}
+.rm-row>.rm-code{flex:1.7 1 0;padding:.1em .5em;font-size:1.75em;letter-spacing:.14em;text-transform:uppercase}.rm-code::placeholder{color:var(--dim);opacity:1;font:600 max(.55em,12px)/2 'Saira Variable',system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.rm-field{display:flex;flex-direction:column;gap:.5em}.rm-text{width:100%;resize:none;padding:.5em .7em;font:500 max(16px,.95em)/1.35 ui-monospace,Consolas,monospace;word-break:break-all}
+.rm-ghost{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0}
+.rm-keys{display:grid;grid-template-columns:repeat(9,1fr);gap:.45em .6em;padding:0 .3em}.rm .rm-key{min-height:2.1em;padding:0;font-size:1.25em;font-weight:400}.rm .rm-key:last-child{font:700 .9em 'Saira Variable',system-ui,sans-serif;min-height:0}
+
+.rm-room{display:flex;flex-direction:column;gap:.9em}.rm-big{display:block;font-size:min(5.2em,15vw);line-height:1.15;letter-spacing:.06em;text-align:center;white-space:nowrap;color:var(--gold);user-select:text;-webkit-user-select:text}
+/* two sides run towards each other until they meet */
+.rm-pulse{position:relative;height:.5em;margin:.6em 0;overflow:hidden;background:#ffffff14;transform:skewX(-34deg)}.rm-pulse i{position:absolute;top:0;bottom:0;width:50%;animation:rm-meet 1.5s var(--ease) infinite alternate}.rm-pulse i:first-child{right:50%;background:var(--gold);transform-origin:0 0}.rm-pulse i:last-child{left:50%;background:#2fc0ff;transform-origin:100% 0}
+@keyframes rm-meet{0%{transform:scaleX(.12)}100%{transform:scaleX(1)}}
+
+.rm-say{min-height:1.4em;margin-top:.5em;color:#ffe3a1}
+.rm footer{display:flex;align-items:center;justify-content:flex-end;gap:.7em 1em;margin-top:.6em}
+.rm-help{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:.4em 1.2em;font-size:.92em;color:var(--dim)}.rm-help span{display:flex;align-items:center;gap:.26em;white-space:nowrap}.rm-help kbd:last-of-type{margin-right:.2em}
+.rm kbd{display:inline-grid;place-items:center;min-width:1.85em;height:1.6em;padding:0 .45em;border-radius:.3em;background:#f4f6fa;color:var(--navy);box-shadow:0 .13em 0 #8a93a3;font:800 .86em/1 'Saira Variable',system-ui,sans-serif}.rm kbd.round{min-width:0;width:1.75em;height:1.75em;padding:0;border-radius:50%}
+
+/* ---- other windows */
+@media (max-height:599px){.rm-box{padding:.8em 1.5em .7em}.rm header h2{font-size:2em}.rm-lead{margin-top:.25em}.rm-body{gap:.6em;margin-top:.25em}.rm button{min-height:2.4em}.rm-net{padding-bottom:.6em}.rm-net .rm-note{margin-top:.35em}.rm-big{font-size:min(3.6em,15vw)}.rm-say{margin-top:.1em}.rm footer{margin-top:.2em}}
+@media (max-width:760px){.rm-box{padding-left:1.1em;padding-right:1.1em}.rm header h2{font-size:2.2em}.rm-help{display:none}.rm footer{justify-content:space-between}.rm footer button{flex:1 1 0}}
+@media (max-width:480px){.rm-line{flex-direction:column;align-items:stretch;gap:.5em}.rm-opts{flex:none}.rm[data-page=home] .rm-row:has(.rm-code),.rm-room .rm-row{flex-direction:column;gap:.7em}.rm-row>.rm-code{min-height:2.1em}.rm-keys{gap:.4em}}
+@media (pointer:coarse){.rm button:not(.rm-key){min-height:max(2.8em,44px)}}
+@media (prefers-reduced-motion:reduce){.rm,.rm *,.rm ::before{animation:none!important;transition:none!important}.rm.off .rm-box{translate:none}}

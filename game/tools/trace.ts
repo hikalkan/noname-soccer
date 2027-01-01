@@ -1,0 +1,5 @@
+import { Sim } from '../src/game/sim.ts'; import { newInput } from '../src/game/types.ts';
+const s = new Sim({ half: 120, difficulty: 0.7, seed: +(process.argv[2] ?? 3), human: false }), I = newInput(); s.setPhase('kickoff'); let o: any = null, t = 0; const L: string[] = [];
+while (t < 45) { s.step(1 / 60, I); t += 1 / 60; const b = s.ball; for (const e of s.events) { if (e.e === 'kick') L.push(`${t.toFixed(1)} KICK ${e.kind} by ${e.p.id} at ${(b.x * s.dir[e.p.team]).toFixed(0)},${b.z.toFixed(0)} -> ${b.target?.id} d=${b.target ? Math.hypot(b.target.x - b.x, b.target.z - b.z).toFixed(0) : '-'}`); else if (!['bounce', 'phase', 'net', 'trap'].includes(e.e)) L.push(`${t.toFixed(1)} ${e.e} ${(e as any).p?.id ?? ''}`); } s.events.length = 0;
+  if (b.owner !== o) { o = b.owner; if (o) { const near = Math.min(...s.ps.filter((q) => q.team !== o.team).map((q) => Math.hypot(q.x - o.x, q.z - o.z))); L.push(`${t.toFixed(1)} own ${o.id}(${o.role}) at ${(o.x * s.dir[o.team]).toFixed(0)},${o.z.toFixed(0)} near=${near.toFixed(1)}`); } } }
+console.log(L.join('\n'));

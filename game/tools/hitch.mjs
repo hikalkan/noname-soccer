@@ -1,0 +1,11 @@
+// node tools/hitch.mjs ["query"] [hot] - scores a goal (hot: with a storm shot and its close-up) and lists every slow call and long frame around it
+import { chromium } from 'playwright-core'; import { readFileSync } from 'node:fs';
+const q = process.argv[2] ?? 'rakip=1&seed=3&yagmur=0', b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] }), p = await b.newPage({ viewport: { width: 1600, height: 900 } });
+await p.goto('http://localhost:5180/?shot&q=high&' + q + '&intro=0'); await p.waitForFunction('window.__ready === true', null, { timeout: 45000 }); await p.keyboard.press('Enter'); await p.waitForFunction("['kickoff','play'].includes(__game.S.phase)"); await p.waitForTimeout(1500);
+await p.evaluate(readFileSync('tools/bot.js', 'utf8')); await p.evaluate(() => { __place(19, 5); __plan.range = 0; });  await p.waitForTimeout(1200);
+await p.evaluate((HOT) => { const g = __game, L = window.__L = []; let last = performance.now(), t0 = 0; const w = (o, k, n) => { const f = o[k]; o[k] = function (...a) { const s = performance.now(), r = f.apply(this, a), d = performance.now() - s; if (d > 6) L.push([Math.round(s - (window.__t0 ?? s)), n, d.toFixed(1)]); return r; }; };
+  w(g, 'advance', 'advance'); w(g.w, 'render', 'render'); w(g.w, 'update', 'world'); w(g.A, 'update', 'actors'); w(g, 'screen', 'screen'); w(g, 'ledMsg', 'led'); w(g.D, 'update', 'director'); if (g.w.crowd) w(g.w.crowd, 'update', 'crowd'); w(g.w.fx, 'update', 'fx'); w(g.S, 'step', 'step');
+  const f = () => { const n = performance.now(); if (n - last > 26) L.push([Math.round(last - (window.__t0 ?? last)), 'FRAME', (n - last).toFixed(1)]); last = n; requestAnimationFrame(f); }; f();
+  const s = g.S, em = setInterval(() => { if (s.phase === 'goal' && !window.__t0) { window.__t0 = performance.now(); clearInterval(em); } }, 1);
+  const m = s.ps.find((q) => q.team === 0 && q.idx === 9), k = s.gk(1); s.set = null; s.ball.owner = null; s.gain(m); m.ownT = 1; k.lock = 1.2; k.state = 'down'; k.clip = 'stumble'; k.t = 0; s.ctrl = m; if (HOT) s.meter[0] = 1; s.me.act(m, 'shoot', 0.7, s.dir[0] * 0.3, 0.7); }, process.argv[3] === 'hot');
+await p.waitForTimeout(14000); console.log((await p.evaluate(() => __L)).map((x) => x.join(' ')).join('\n')); await b.close();

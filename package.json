@@ -1,0 +1,12 @@
+{
+  "name": "noname-soccer-release",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/release.mjs",
+    "site": "node tools/release.mjs --site-only",
+    "preview": "node tools/preview.mjs",
+    "test": "node tools/check.mjs"
+  },
+  "engines": { "node": ">=24" }
+}

@@ -1,0 +1,101 @@
+/* the match analysis: night blue over the stadium. Lines and type instead of boxes, gold only for the shot that is selected. The panel and the score under it step aside meanwhile */
+.ma-on>:is(.pn,.sb,.sh,.sk){opacity:0;transition:none}
+.ma{position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:1.1em;pointer-events:auto;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff50 transparent;font-size:clamp(11px,min(1.72vh,1.26vw),34px);line-height:1.3;color:#eef2fa;background:linear-gradient(180deg,#070d1cf5,#0a1328f0 55%,#070d1cf7);animation:ma-in .18s ease-out;--night:#0c1730;--dim:#a9b6cf;--line:#ffffff24;
+  padding:2.6vh max(3.2vw,calc(50vw - 94vh)) 2vh}      /* very wide screens: the page stays together in the middle */
+@keyframes ma-in{0%{opacity:0;transform:translateY(.8em)}}
+.ma :is(h2,p,dl,dd,dt){margin:0}
+.ma kbd,.ma-go kbd{display:inline-grid;place-items:center;min-width:1.7em;height:1.6em;padding:0 .4em;border-radius:.3em;background:#f4f6fa;color:#0a1122;font-family:inherit;font-size:.86em;font-weight:800;line-height:1}
+.ma-go kbd.round{min-width:0;width:1.7em;padding:0;border-radius:50%}
+
+/* the way in: beside the buttons of the panel, but none of them */
+.ma-go{display:flex;align-items:center;gap:.5em;padding:.5em .9em;font-size:1.12em;font-weight:700;color:#fff;border-bottom:.14em solid #ffffff70;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.ma-go:hover{border-color:#fff;background:#ffffff14}.ma-go:focus-visible{outline:.16em solid #fff}
+
+/* who against whom */
+.ma header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1.4em}
+.ma .ttl h2{font-size:min(2.15em,2.05vw);font-weight:400;line-height:1.05;white-space:nowrap}.ma .ttl span{font-weight:600;color:var(--dim)}
+.ma .vs{display:flex;align-items:center;gap:1em}.ma .cr svg{display:block;width:2.7em;height:3.2em}
+.ma .side{min-width:12.5em;text-align:right}.ma .side.r{text-align:left}
+.ma .name{display:flex;justify-content:flex-end;align-items:center;gap:.45em}.ma .r .name{justify-content:flex-start}.ma .name b{font-size:1.55em;font-weight:400;line-height:1.15;white-space:nowrap}
+.ma .side p{display:flex;justify-content:flex-end;gap:.8em;white-space:nowrap;font-weight:500;color:var(--dim)}.ma .side.r p{flex-direction:row-reverse}.ma .side p b{font-weight:800;color:#fff}
+.ma .res{text-align:center;padding:0 .3em}.ma .res b{display:block;font-size:3.1em;font-weight:400;line-height:1;white-space:nowrap}.ma .res small{display:block;margin-top:.2em;font-weight:700;font-size:.92em;white-space:nowrap}
+.ma .shut{justify-self:end;display:flex;align-items:center;gap:.6em;font:inherit;font-weight:800;color:#fff;background:#ffffff1c;border:0;padding:.5em 1em;transform:skewX(-12deg);cursor:pointer}.ma .shut:hover{background:#ffffff38}
+
+/* the pages */
+.ma .tabs{display:flex;justify-content:center;align-items:center;gap:.5em;min-width:0;border-bottom:1px solid var(--line)}.ma :is(.tabs,.clubs,.chips) kbd{flex:none;min-width:1.5em;height:1.4em;background:#ffffff26;color:#fff}.ma .tabs kbd.round{width:auto;padding:0 .55em;border-radius:.7em}.ma .chips kbd.round{width:1.5em;padding:0;border-radius:50%}
+.ma .tab{display:flex;align-items:center;gap:.45em;min-width:0;padding:.32em 1em;font:inherit;font-weight:700;color:var(--dim);background:none;border:0;border-bottom:.18em solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}.ma .tab .icon{width:1.2em;height:1.2em}.ma .tab path{fill:none;stroke:currentColor;stroke-width:.24;stroke-linejoin:round}
+.ma .tab:hover{color:#fff;background:#ffffff12}.ma .tab.on{color:#fff;border-color:var(--gold)}
+
+/* the pitch and the list beside it */
+.ma .main{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(23.5em,1fr);gap:2em;min-height:0}
+.ma .map{display:flex;flex-direction:column;min-width:0;min-height:0;gap:.5em}
+.ma .pitch{flex:1 1 0;min-height:0;width:100%;display:block;cursor:crosshair;touch-action:none}
+.ma .mown{fill:#ffffff;fill-opacity:.028}.ma .lines{fill:none;stroke:#fff;stroke-opacity:.5;stroke-width:.24}.ma .dot{fill:#fff;fill-opacity:.6}
+.ma .way{font-family:'Anton','Saira Variable',Impact,sans-serif;font-size:calc(2.7px*var(--k,1));letter-spacing:.02em}      /* --k: larger on a small map, see lettering() */
+.ma .path{fill:none;stroke:var(--gold);stroke-width:.34;stroke-dasharray:1.1 .8}.ma .end{fill:var(--gold)}.ma .ring{fill:none;stroke:var(--gold);stroke-width:.5}
+.ma .legend{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.5em;font-weight:600;color:var(--dim)}.ma .legend>span{display:inline-flex;align-items:center;gap:.4em}
+.ma .icon{flex:none;display:block;width:1.35em;height:1.35em}
+
+.ma .aside{display:flex;flex-direction:column;min-width:0;min-height:0}
+.ma .info{flex:none;min-height:11.4em}
+.ma .top{display:flex;justify-content:space-between;gap:1em;border-left:.28em solid var(--gold);padding:.1em 0 .1em .85em}
+.ma .said{min-width:0}.ma .said>*{display:block}.ma .said b{font-size:1.85em;font-weight:400;line-height:1.15;color:var(--c)}.ma .said span{font-weight:700;font-size:1.06em}.ma .said .end{font-weight:500;font-size:1em;color:#d6deed}
+.ma .worth{flex:none;text-align:right}.ma .worth b{display:block;font-size:2.9em;font-weight:400;line-height:1.05;font-variant-numeric:tabular-nums}.ma .worth span{font-weight:700;color:var(--dim)}
+.ma dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:.45em 1em;padding:.75em 0 0}.ma dt{font-size:.88em;font-weight:500;color:var(--dim);white-space:nowrap}.ma dd{font-weight:700;font-variant-numeric:tabular-nums}
+.ma .lh{flex:none;display:flex;align-items:center;justify-content:space-between;padding:.5em 0 .35em;border-bottom:1px solid var(--line)}.ma .lh b{font-size:1.2em;font-weight:400}.ma .lh>span{display:flex;align-items:center;gap:.3em;font-size:.9em;font-weight:500;color:var(--dim)}.ma .lh kbd{min-width:1.5em;height:1.4em;background:#ffffff26;color:#fff}
+.ma .list{flex:1 1 0;min-height:6em;overflow-y:auto;overscroll-behavior:contain;outline:0;scrollbar-width:thin;scrollbar-color:#ffffff50 transparent}
+.ma .row{display:grid;grid-template-columns:1.5em 3.2em 2.9em minmax(0,1.1fr) minmax(0,1.3fr) 2.7em;align-items:center;gap:0 .55em;padding:.34em .5em .34em .4em;cursor:pointer;font-weight:500;scroll-margin:.4em 0}
+.ma .row>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ma .row>.icon{overflow:visible}
+.ma .row b{font-weight:700}.ma .row :is(.min,.xg){font-weight:700;font-variant-numeric:tabular-nums}.ma .row .xg{text-align:right}.ma .row :is(.tm,.kind){color:var(--dim)}
+.ma .row:hover{background:#ffffff12}.ma .row.on{background:#ffc53126;box-shadow:inset .2em 0 0 var(--gold)}.ma .row.on :is(.tm,.kind){color:#fff}
+.ma .none{padding:1em .4em;color:var(--dim)}
+
+/* where it was played and who fed whom */
+.ma .flow .pitch,.ma .star .pitch{cursor:default}.ma .flow .node{cursor:pointer}.ma .heat{pointer-events:none}
+.ma .pitch text{font-family:'Saira Variable',system-ui,sans-serif;font-weight:700}.ma .pitch .way text{font-family:inherit;font-weight:inherit}
+.ma .wing{font-size:calc(2.1px*var(--k,1));letter-spacing:.06em;fill:#fff;fill-opacity:.72}.ma .node circle{fill:var(--night);stroke:#fff;stroke-width:.4}.ma .node:hover circle{fill:#fff}.ma :is(.node text,.count){font-size:calc(2.5px*var(--k,1));fill:#fff;stroke:var(--night);stroke-width:.75;stroke-linejoin:round;paint-order:stroke}.ma .pitch .count{fill:#ffab99}
+.ma .scale{flex:none;display:block;width:6em;height:.8em}.ma .chips{display:inline-flex;align-items:center;gap:.25em}.ma .chips .chip:first-of-type{margin-left:.2em}
+.ma .chip{font:inherit;font-size:.94em;font-weight:700;color:var(--dim);background:#ffffff14;border:0;padding:.12em .7em;cursor:pointer;white-space:nowrap}.ma .chip:hover{color:#fff}.ma .chip.on{color:#0a1122;background:#eef2fa}
+.ma .clubs{flex:none;display:flex;align-items:center;gap:.4em;padding-bottom:.7em}.ma .club{flex:1 1 0;min-width:0;font:inherit;font-weight:700;color:var(--dim);background:#ffffff0f;border:0;border-bottom:.2em solid transparent;padding:.3em .6em;cursor:pointer}.ma .club span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ma .club:hover{color:#fff}.ma .club.on{color:#fff;background:#ffffff1f;border-color:var(--c)}
+.ma .flow .info,.ma .star .info{min-height:0}.ma .said b{overflow-wrap:anywhere}.ma .flow .worth b{font-size:2.5em}.ma .kept{padding-top:.6em;font-weight:600}.ma .flow dl{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:.4em}.ma .flow dl>div{min-width:0}.ma .flow dd{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ma .wings{flex:none;padding-top:.7em}.ma .wings>b{font-size:1.05em;font-weight:400}.ma .few{color:var(--dim)}.ma .split{display:flex;gap:2px;margin-top:.25em}      /* not `bar`: that is the gauge of the HUD */
+.ma .part{position:relative;flex:1 1 var(--w);min-width:6em;padding:.2em .5em;text-align:center;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.ma .part::before{content:'';position:absolute;inset:0;background:var(--c);opacity:.18}.ma .part.best::before{opacity:.4}.ma .part span{position:relative}.ma .part.best{font-weight:800}
+.ma .cols,.ma .men .row{grid-template-columns:minmax(0,1fr) 4.2em 3.6em 4em}.ma .cols{flex:none;display:grid;gap:0 .55em;padding:.3em .5em .15em .4em;font-size:.88em;font-weight:500;color:var(--dim)}.ma :is(.cols,.men .row) span{text-align:right}.ma .men .row span{font-weight:600;font-variant-numeric:tabular-nums}
+
+/* who stood out */
+.ma .crown{color:var(--gold)}.ma .deeds{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:1em;list-style:none;margin:0;padding:.7em 0 .4em}.ma .deeds li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;padding:.4em 0;border-top:1px solid var(--line)}
+.ma .deeds li>b{min-width:1.35em;font-size:2.1em;font-weight:400;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}.ma .deeds div b{display:block;font-weight:400;font-size:1.12em;line-height:1.25}.ma .deeds div span{display:block;font-weight:500;color:#d6deed;font-variant-numeric:tabular-nums}
+.ma .stars .row{grid-template-columns:minmax(0,1fr) 2.9em minmax(0,1.5fr)}.ma .info .none{padding:.4em 0}.ma .info .none b{display:block;margin-bottom:.4em;font-size:1.3em;color:#fff}
+
+/* pressure from the first to the last minute */
+.ma .cap{display:flex;align-items:baseline;gap:1em;padding-bottom:.35em}.ma .cap b.an{font-size:1.2em;font-weight:400}.ma .cap>span{font-size:.92em;font-weight:500;color:var(--dim)}.ma .cap span b{font-weight:800}
+.ma .plot{position:relative;height:14.5vh;min-height:5.6em;background:var(--night)}.ma .plot>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ma .area{fill-opacity:.82}.ma .gap{fill:none;stroke:#fff;stroke-width:1.6px;stroke-linejoin:round;vector-effect:non-scaling-stroke}.ma .gap.under{stroke:var(--night);stroke-width:4.4px}.ma .zero{stroke:#fff;stroke-opacity:.55;stroke-width:1px;vector-effect:non-scaling-stroke}
+.ma .per{position:absolute;top:0;bottom:0;padding:.15em .55em;font-size:.88em;font-weight:700;text-shadow:0 0 .3em var(--night),0 0 .3em var(--night);white-space:nowrap}.ma .per+.per{border-left:2px solid #ffffffb0}
+.ma .g{position:absolute;top:0;height:50%;width:0;border-left:1.5px solid var(--c)}.ma .g.r{top:50%}.ma .g .icon{position:absolute;left:-.86em;top:-.35em;width:1.6em;height:1.6em}.ma .g.r .icon{top:auto;bottom:-.35em}
+.ma .now{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--gold)}
+.ma .ticks{position:relative;height:1.3em;margin-top:.2em;font-size:.88em;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}.ma .ticks span{position:absolute;transform:translateX(-50%)}
+.ma .note{font-size:.92em;font-weight:500;color:var(--dim);text-align:center}
+
+@media (max-height:640px){.ma{gap:.65em}}
+/* upright windows: one thing under the other, each as high as what is in it, and the page scrolls */
+@media (max-aspect-ratio:6/5){
+  .ma{grid-template-rows:none;grid-auto-rows:max-content;gap:.8em;font-size:clamp(11px,1.9vw,16px)}.ma .tabs{flex-wrap:wrap}.ma .tab{padding-inline:.5em}
+  .ma header{grid-template-columns:1fr auto;gap:.4em 1.4em}.ma .ttl h2{font-size:1.5em}.ma .vs{grid-row:2;grid-column:1/3;justify-self:center}.ma .side{min-width:0}.ma .side p{flex-wrap:wrap;gap:0 .8em}
+  .ma .main{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;gap:1em}.ma .pitch{flex:none;aspect-ratio:1.5;max-height:42vh;touch-action:pan-y}
+  .ma .list{flex:none;max-height:16em;overscroll-behavior:auto}.ma .men{max-height:none;overflow:visible}
+}
+/* low or narrow ones that lie down: side by side as ever, only closer together. The pitch and its list are never lower than what is in them, and from 640 x 360 on they are in sight without scrolling */
+@media (max-height:540px) and (aspect-ratio > 6/5),(max-width:860px) and (aspect-ratio > 6/5){
+  .ma{grid-template-rows:auto auto minmax(min-content,1fr) auto auto;gap:.4em;padding:.7em max(2vw,calc(50vw - 94vh)) .6em}.ma .tab{padding:.2em .7em}
+  .ma header{grid-template-columns:auto minmax(0,1fr) auto;gap:.8em}.ma .ttl h2{font-size:1.3em}.ma .shut{gap:.4em;padding:.4em .7em}
+  .ma .vs{justify-self:center;gap:.5em}.ma .cr svg{width:1.9em;height:2.25em}.ma .side{min-width:0}.ma .side p{flex-wrap:wrap;gap:0 .5em}.ma .name b{font-size:1.35em}.ma .res b{font-size:2.2em}
+  .ma .main{gap:1.2em;min-height:26em}.ma .pitch{touch-action:pan-y}.ma .legend{gap:.15em 1.1em}
+  .ma .info{min-height:10em}.ma .said b{font-size:1.5em}.ma :is(.worth,.flow .worth) b{font-size:2em}.ma dl{gap:.2em .8em;padding-top:.35em}.ma .kept{padding-top:.25em}
+  .ma .clubs{padding-bottom:.4em}.ma .club{padding-block:.2em}.ma .wings{display:flex;flex-wrap:wrap;align-items:center;gap:.2em .7em;padding-top:.45em}.ma .split{flex:1 1 auto;margin-top:0}.ma .part{min-width:max-content}
+  .ma .deeds{padding:.3em 0 .2em}.ma .deeds li{padding:.15em 0}.ma .deeds li>b{font-size:1.6em}
+  .ma .lh{padding:.3em 0 .2em}.ma .cols{padding-block:.15em .05em}.ma .list{min-height:7em;overscroll-behavior:auto}.ma .row{grid-template-columns:1.35em 3.1em 2.4em minmax(0,1.25fr) minmax(0,1.2fr) 2.4em;padding-block:.2em}
+}
+/* no room for the crests beside the names */
+@media (max-width:720px) and (aspect-ratio > 6/5),(max-width:560px){.ma .cr{display:none}}
+@media (prefers-reduced-motion:reduce){.ma{animation:none}}

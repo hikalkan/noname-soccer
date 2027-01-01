@@ -1,0 +1,106 @@
+/* The settings (settings.ts): the graphics of the title screen once more, over the title or over a match that stands still. The stadium stays on the left with the name of the topic, the settings of this topic lie on the slanted sheet at the right.
+   All measures are em of .pf, which follows the window like .tt does. --x is the left and right axis, --w how wide the sheet is without it, --c the column of the things that can be moved. A row is as wide as the sheet, so that its ring has room inside of the part that scrolls */
+#hud.pf-on>:not(.pf):not(.ld){opacity:0!important}
+.pf{position:absolute;inset:0;z-index:2;display:flex;overflow:clip;pointer-events:auto;font-size:clamp(13px,min(1.95vh,1.28vw),44px);font-weight:600;line-height:1.25;color:#fff;background:linear-gradient(90deg,#060b18e0,#060b188c 45%,#060b1866);transition:opacity .2s;
+  --x:max(5vw,calc(50vw - 52em));--w:53em;--c:20em;--navy:#0a1122;--dim:#c3cde0;--ease:cubic-bezier(.2,.85,.25,1)}
+.pf [hidden]{display:none!important}
+:where(.pf) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:where(.pf) :where(h2,p){margin:0;font-weight:inherit}
+.pf :focus{outline:none}
+.pf .an{font-family:'Anton','Saira Variable',Impact,sans-serif;font-weight:400}
+.pf .ic{display:block;width:1.55em;height:1.55em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pf kbd{display:inline-grid;place-items:center;min-width:1.85em;height:1.6em;padding:0 .45em;border-radius:.3em;background:#f4f6fa;color:var(--navy);box-shadow:0 .13em 0 #8a93a3;font-family:'Saira Variable',system-ui,sans-serif;font-size:.86em;font-weight:800;line-height:1;white-space:nowrap}
+.pf kbd.round{min-width:0;width:1.75em;height:1.75em;padding:0;border-radius:50%}
+/* closed: nothing of it is painted, and nothing under it is in its way */
+.pf.off{visibility:hidden;opacity:0;pointer-events:none;transition:opacity .18s,visibility 0s .18s}
+
+/* the slanted slab behind everything that can be pressed. The words themselves stay upright */
+.pf :is(.pf-row,.pf-opt,.pf-act,.pf-back,.pf-done,.pf-yes){position:relative;isolation:isolate}
+.pf :is(.pf-row,.pf-opt,.pf-act,.pf-back,.pf-done,.pf-yes)::before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-14deg);transition:background .15s}
+/* where the keys count. The mouse needs no ring, it has its own pointer */
+.pf[data-nav=keys] :is(.pf-act,.pf-back):focus::before{outline:.22em solid var(--gold);outline-offset:.18em}
+.pf[data-nav=keys] :is(.pf-done,.pf-yes):focus::before{outline:.16em solid #fff;outline-offset:.14em}
+
+/* ---- the left: what this is, and what the topic is about. The stadium shows through */
+.pf-side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:1em;padding:1.9em 0 2.4em var(--x);text-shadow:0 .06em .4em #000b;transition:translate .32s var(--ease)}
+.pf-title{align-self:flex-start;font-size:4.1em;line-height:1.1;transform:skewX(-9deg);transform-origin:0 100%;white-space:nowrap;text-shadow:.02em .024em 0 #c5081c,.042em .048em 0 #0b0e15}
+.pf-big{display:block;width:3.4em;color:var(--gold)}.pf-big .ic{width:3.4em;height:3.4em;stroke-width:1.6;filter:drop-shadow(0 .1em .2em #000a)}
+.pf-about b{display:block;margin:.12em 0 .3em;font-size:3em;line-height:1.15}.pf-about p{max-width:17em;font-size:1.12em;text-wrap:balance}
+
+/* ---- the sheet */
+.pf-sheet{position:relative;isolation:isolate;flex:none;display:flex;flex-direction:column;width:min(100%,calc(var(--x) + var(--w)));padding:2em var(--x) 1.6em 6.2em;transition:translate .32s var(--ease)}
+.pf-sheet::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d1730f7,#0a1122fa);clip-path:polygon(4.6em 0,100% 0,100% 100%,0 100%)}
+.pf.off .pf-sheet{translate:3em 0}.pf.off .pf-side{translate:-2em 0}
+.pf-tabs{display:flex;align-items:center;gap:.7em;margin-left:-.4em}.pf-list{display:flex;gap:.9em}
+.pf-tab{position:relative;padding:.18em .5em .42em;font-size:1.7em;line-height:1.15;white-space:nowrap;color:var(--dim);transition:color .15s}
+.pf-tab::after{content:'';position:absolute;left:.35em;right:.35em;bottom:0;height:.16em;background:var(--gold);transform:skewX(-34deg) scaleX(0);transition:transform .25s var(--ease)}
+.pf-tab:hover{color:#ffe3a1}.pf-tab.on{color:var(--gold)}.pf-tab.on::after{transform:skewX(-34deg)}
+.pf[data-nav=keys] .pf-tab:focus{outline:.13em solid var(--gold);outline-offset:.04em}
+.pf[data-hand=kb] .pf-tabs>kbd{display:none}
+
+.pf-body{flex:0 1 auto;min-height:0;margin:1em -1.2em 0;padding:.4em 1.2em;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff50 transparent;transition:opacity .2s}
+.pf-page{display:flex;flex-direction:column;gap:.35em;animation:pf-page .28s var(--ease)}
+@keyframes pf-page{0%{opacity:0;translate:1.4em 0}}
+.pf-row{display:grid;grid-template-columns:1.6em minmax(0,1fr) var(--c);gap:0 1.2em;align-items:center;min-height:4.1em;padding:.35em 1.1em}
+.pf .pf-row::before{background:#ffffff0d}.pf .pf-row:hover::before{background:#ffffff1a}
+.pf[data-nav=keys] .pf-row:focus-within::before{background:#24345e;outline:.22em solid var(--gold);outline-offset:-.02em}
+.pf-ic{color:var(--dim)}.pf-row:focus-within .pf-ic{color:var(--gold)}
+.pf-name{display:flex;align-items:center;gap:.6em;font-size:1.1em;font-weight:700}.pf-name kbd{height:1.45em;min-width:1.6em;font-size:.72em;opacity:.85}.pf[data-hand=pad] .pf-name kbd{display:none}
+.pf-note{margin-top:.1em;font-size:.92em;color:var(--dim);text-wrap:pretty}
+/* it cannot be noticed right now, or not be changed at all: the thing itself steps back, the words stay as readable as they are */
+.pf :is(.idle,.stuck) .pf-ctl{opacity:.5}.stuck .pf-note{color:#ffd9a0}.stuck,.stuck button{cursor:default}
+
+/* a switch */
+.pf-row.flip:not(.stuck){cursor:pointer}
+.pf-ctl{min-width:0}.pf-flip{display:flex;align-items:center;justify-content:flex-end;gap:.9em;width:100%;min-height:2.4em;padding-right:.3em}.pf-flip b{font-weight:700}
+.pf-track{position:relative;flex:none;width:3.7em;height:1.75em;background:#ffffff26;transform:skewX(-14deg);transition:background .18s}
+.pf-track::after{content:'';position:absolute;top:.22em;bottom:.22em;left:.22em;width:1.5em;background:#c3cde0;transition:left .2s var(--ease),background .18s}
+[aria-checked=true]>.pf-track{background:var(--gold)}[aria-checked=true]>.pf-track::after{left:1.98em;background:var(--navy)}
+/* a few choices */
+.pf-opts{display:flex;gap:.45em}.pf-opt{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:.4em;min-width:0;min-height:2.6em;padding:.25em .5em;font-weight:700;line-height:1.15;text-align:center;transition:color .15s}
+.pf .pf-opt::before{background:#ffffff1c}.pf-row:not(.stuck) .pf-opt:hover::before{background:#ffffff36}
+.pf-opt.on{color:var(--navy)}.pf .pf-opt.on::before,.pf-row:not(.stuck) .pf-opt.on:hover::before{background:#fff}
+.pf-face .ic{width:1.45em;height:1.45em}
+/* with a drawing the word stands under it, and a longer one gets more of the row: four of them fit */
+.pf-opts.tall .pf-opt{flex:1 1 auto;flex-direction:column;gap:.1em;padding-inline:.3em}
+/* a level */
+.pf-level{display:flex;align-items:center;gap:1.3em;min-height:2.6em;padding-left:.7em;cursor:pointer;touch-action:pan-y}
+.pf-rail{position:relative;flex:1 1 auto;height:.55em}.pf-rail::before{content:'';position:absolute;inset:0;background:#ffffff30;transform:skewX(-14deg)}
+.pf-rail i{position:absolute;top:0;bottom:0;left:0;width:calc(var(--v,1)*100%);background:var(--gold);transform:skewX(-14deg)}
+.pf-rail b{position:absolute;top:50%;left:calc(var(--v,1)*100%);width:.85em;height:1.75em;margin:-.875em 0 0 -.425em;background:#fff;box-shadow:0 .15em .5em #0009;transform:skewX(-14deg)}
+.pf-level:hover .pf-rail b{scale:1.12}.pf-num{flex:none;width:3.1em;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+/* something to do */
+.pf-act{display:block;width:100%;min-height:1.85em;padding:.2em .8em .3em;font-size:1.35em;line-height:1.2;color:#1a1000}.pf .pf-act::before{background:linear-gradient(100deg,#ffd84f,#ffb21f)}.pf-act:hover::before{filter:brightness(1.08)}
+.pf[data-nav=keys] .pf-row.act:focus-within::before{outline:0}
+
+/* ---- the bottom: what has just happened, the keys, and the ways out */
+.pf-say{min-height:1.3em;margin-top:.5em;padding-left:.2em;color:#ffe3a1}
+.pf-foot{display:flex;align-items:center;justify-content:flex-end;gap:.8em 1.3em;margin-top:auto;padding:.5em 0 0 .2em}
+.pf-help{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:.4em 1.3em;font-size:.94em;color:var(--dim)}.pf-help span{display:flex;align-items:center;gap:.28em;white-space:nowrap}.pf-help kbd:last-of-type{margin-right:.2em}
+.pf :is(.pf-back,.pf-yes){flex:none;min-height:2.7em;padding:.3em 1.2em;font-weight:700;letter-spacing:.03em;white-space:nowrap}.pf .pf-back::before{background:#ffffff1c}.pf .pf-back:hover::before{background:#ffffff36}
+.pf-done{flex:none;min-width:6.2em;padding:.38em 1em .46em;font-size:1.5em;line-height:1.15;color:#1a1000}.pf .pf-done::before{background:linear-gradient(100deg,#ffd84f,#ffb21f)}.pf-done:hover::before{filter:brightness(1.08)}
+/* the question takes their place, everything above waits for the answer */
+.pf[data-ask=true] :is(.pf-body,.pf-tabs){opacity:.28}
+.pf-ask{display:flex;align-items:center;justify-content:space-between;gap:.8em 2em;margin-top:auto;padding-top:1em;animation:pf-ask .25s var(--ease)}.pf-ask b{display:block;font-size:1.2em;font-weight:700}.pf-ask p{margin-top:.2em;font-size:.94em;color:var(--dim);text-wrap:pretty}
+.pf-two{flex:none;display:flex;gap:.9em}.pf .pf-yes::before{background:#c40d12}.pf .pf-yes:hover::before{background:#e01a20}
+@keyframes pf-ask{0%{opacity:0;translate:0 1em}}
+
+/* ---- other windows. Wide and low: the sentences get room to stand in one line */
+@media (max-height:599px){
+  .pf{--w:min(66em,62vw)}.pf-side{padding-top:1.1em;padding-bottom:1.1em}.pf-title{font-size:2.9em}.pf-big,.pf-big .ic{width:2.4em;height:2.4em}.pf-about b{font-size:2.2em}
+  .pf-sheet{padding-top:.9em;padding-bottom:.8em}.pf-tab{font-size:1.4em}.pf-body{margin-top:.35em}.pf-page{gap:.25em}.pf-row{min-height:2.95em;padding-top:.1em;padding-bottom:.1em}.pf-note{margin-top:0}
+  .pf-opt,.pf-level,.pf-flip{min-height:2.1em}.pf-opts.tall .pf-face{display:none}.pf-act{font-size:1.15em}.pf-say{margin-top:.15em}.pf-foot,.pf-ask{padding-top:.2em}.pf-done{font-size:1.25em}.pf :is(.pf-back,.pf-yes){min-height:2.3em}
+}
+/* narrower than the sheet and the stadium need beside each other: the name goes on top */
+@media (max-width:1000px){
+  .pf{flex-direction:column}.pf-side{flex:none;padding:1.1em var(--x) .5em}.pf-title{font-size:2.8em}.pf-about{display:none}
+  .pf-sheet{flex:1 1 0;min-height:0;width:100%;padding:2.1em var(--x) 1.1em}.pf-sheet::before{clip-path:polygon(0 1.1em,100% 0,100% 100%,0 100%)}.pf.off .pf-sheet{translate:0 2em}
+}
+@media (max-width:1000px) and (max-height:599px){.pf-side{position:absolute;z-index:1;left:0;top:0;padding:.55em 0 0 var(--x)}.pf-title{font-size:1.9em}.pf-sheet{padding-top:.7em;padding-bottom:.6em}.pf-sheet::before{clip-path:none}.pf-tabs{margin-left:11em}}
+@media (max-width:760px){
+  .pf-tabs{margin-left:-.3em}.pf-tabs>kbd{display:none}.pf-list{flex:1 1 auto;justify-content:space-between;gap:0}.pf-tab{padding:.18em .3em .42em;font-size:1.4em}.pf-tab::after{left:.2em;right:.2em}
+  .pf-row{grid-template-columns:1.6em minmax(0,1fr);gap:.25em .9em;min-height:3.6em;padding:.4em .9em}.pf-row:not(.flip) .pf-ctl{grid-column:1/-1}.pf-row.flip{grid-template-columns:1.6em minmax(0,1fr) auto}
+  .pf-help{display:none}.pf-foot{justify-content:space-between}.pf-ask{flex-direction:column;align-items:stretch}.pf-two>*{flex:1 1 0}
+}
+@media (max-width:760px) and (max-height:599px){.pf-side{position:static;padding:.5em var(--x) 0}.pf-sheet{padding-top:.5em}}
+@media (prefers-reduced-motion:reduce){.pf,.pf *,.pf ::before,.pf ::after{animation:none!important;transition:none!important}.pf.off :is(.pf-sheet,.pf-side){translate:none!important}}
