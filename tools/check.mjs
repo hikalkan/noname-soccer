@@ -13,6 +13,9 @@ const files = dir => readdirSync(dir, {withFileTypes:true}).flatMap(e => {
   const path = join(dir,e.name);
   return e.isDirectory() ? files(path) : [path];
 });
+const preview = read(join(out, 'v2-preview', 'index.html'));
+assert.equal(read(join(out, 'v2-preview.html')), preview);
+assert(preview.includes("location.replace('/')") && preview.includes('http-equiv="refresh" content="0;url=/"'), 'Preview links must lead to the homepage');
 const locales = ['en','tr','de','fr','es','it','pt-BR'];
 for (const name of ['.git','game','rooms','tools','website','node_modules','package.json']) {
   assert(!existsSync(join(out,name)), 'Unexpected item in publish directory: '+name);

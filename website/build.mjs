@@ -155,6 +155,20 @@ mkdirSync(out, {recursive:true});
 for (const path of ['media','fonts','favicon.svg','CNAME','.nojekyll','site.css','site.js','choose.js','analytics.js']) {
   cpSync(join(dir, path), join(out,path), {recursive:true});
 }
+// Keep previously shared preview links pointing to the localized home page.
+const previewRedirect = `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Noname Soccer</title>
+<link rel="canonical" href="${host}/">
+<meta property="og:title" content="Noname Soccer">
+<meta property="og:image" content="${host}/media/share.jpg">
+<meta property="og:url" content="${host}/">
+<script>location.replace('/')</script>
+<meta http-equiv="refresh" content="0;url=/">
+</head><body><a href="/">Noname Soccer</a></body></html>`;
+write('v2-preview.html', previewRedirect);
+write('v2-preview/index.html', previewRedirect);
 const urls=[host+'/'];
 for (const l of langs) {
   const c = dict[l];
