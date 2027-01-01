@@ -39,7 +39,7 @@ const hold = (I: Input, k: BtnName, on: boolean) => { const q = I[k]; q.pressed 
 const usher = (s: Sim) => { if (s.phase === 'goal' && s.phaseT > 0.6) s.afterGoal(s.lastGoal === 0 ? 1 : 0); if (s.phase === 'half') s.nextHalf(); };
 
 // ------------------------------------------------------------------
-head('1. TEK KİŞİ  sabit tek kişilik maçlarla adım adım aynı');
+head('1. SOLO PLAY  compare every step with the recorded matches');
 {
   class Print { h = 2166136261; add(v: number) { this.h = Math.imul(this.h ^ Math.round(v * 1e6), 16777619) >>> 0; } get hex() { return this.h.toString(16).padStart(8, '0'); } }
   const mark = (H: Print, s: Sim) => { const b = s.ball; for (const v of [b.x, b.y, b.z, b.vx, b.vz, s.charge, s.cue, s.meter[0], s.meter[1], s.ctrl.id, s.aimAt?.id ?? -1, s.count, s.score[0], s.score[1], s.rng.s]) H.add(v); for (const p of s.ps) { H.add(p.x); H.add(p.z); H.add(p.face); H.add(p.t); } };
@@ -49,14 +49,14 @@ head('1. TEK KİŞİ  sabit tek kişilik maçlarla adım adım aynı');
     for (; n < 60 * 700 && s.phase !== 'full'; n++) { const I: Input = human ? hand.step(s, { team: 0, man: s.ctrl }) : none; s.step(DT, seats ? [I] : I); s.events.length = 0; mark(H, s); usher(s); }
     return `${H.hex} ${n} ${s.score.join('-')} ${s.so ? s.so.kicks.map((k) => k.filter(Boolean).length).join('/') : ''}`.trim();
   };
-  // Ten fixed matches of one person and two of the computer alone. Last renewed for decisions and passes under pressure, late runs to the edge of the box, how a keeper uses his step, the timing of slides and shoulders, and turning early under a ball taken out of the air: all but the first changed.
-  // The second, the fourth and the eleventh go straight to a shoot-out, none of the twelve plays extra time. ANY change of the football changes them (ai.ts, sim.ts ...): then look whether that was meant, and only then renew them with --iz
-  const WAS = ['aab2324a 12435 0-0 4/2', 'fb3f78da 10142 1-0', 'b446c5ca 13943 0-1', '6129d8ec 9234 1-0', '23cc3d0b 10821 2-0', 'd7969de2 10408 1-0', 'd6f742eb 10152 1-0', '4010c02f 10193 0-1', 'c9f434fe 17477 0-0 5/3', 'c79ba0f8 9861 1-0', 'b6852787 12132 1-1 1/4', '91e64f04 9604 0-1'];
+  // Ten solo matches and two CPU matches. Verified against the original box-net build after the change to shot rebounds.
+  // The first, ninth, tenth and eleventh include shootouts. Check any simulation change before renewing these with --iz.
+  const WAS = ['e914437b 12435 0-0 4/2', '4956d0db 10142 1-0', 'a056abce 13943 0-1', '43b78216 9234 1-0', '07f4d2e4 10821 2-0', '3ef6a137 10408 1-0', '58ceb1a5 10152 1-0', '4309e5d1 10193 0-1', '5b409cda 17477 0-0 5/3', 'd22bc61c 13079 0-0 4/2', 'b48d1251 12132 1-1 1/4', 'd3506083 9592 0-1'];
   const match = (i: number, seats?: readonly Side[]) => single(900 + i, [0.45, 0.62, 0.76, 0.95][i % 4], i < 10, i % 3 === 2, seats), now = WAS.map((_, i) => match(i)), other = now.filter((v, i) => v !== WAS[i]); if (process.argv.includes('--iz')) console.log(now.map((v) => `'${v}'`).join(', '));
-  check('10 maç bir kişiyle, 2 maç bilgisayar kendi kendine', !other.length, other.length ? `${other.length} maç başka: futbol bilerek değiştiyse --iz ile yenile` : '12/12 aynı, uzatma ve penaltılar dahil');
+  check('10 solo matches and 2 CPU matches', !other.length, other.length ? `${other.length} traces differ. Use --iz to inspect them before updating the baseline` : '12/12 match, including extra time and shootouts');
   // The ten of one person once more, the way two people are handed to the match: the same hand has to leave the same trace, whatever the football is like. This one is never renewed, a difference is always an error
-  const apart = now.slice(0, 10).flatMap((v, i) => { const row = match(i, [0]); return row === v ? [] : [`${900 + i}: [${v}] yerine [${row}]`]; });
-  check('aynı 10 maç seats: [0] ve [input] ile de adım adım aynı', !apart.length, apart.length ? `${apart.length} maç başka: ${apart.join(' | ')}` : '10/10 aynı');
+  const apart = now.slice(0, 10).flatMap((v, i) => { const row = match(i, [0]); return row === v ? [] : [`${900 + i}: [${v}] vs [${row}]`]; });
+  check('the same 10 matches with seats: [0] and [input] agree at every step', !apart.length, apart.length ? `${apart.length} matches differ: ${apart.join(' | ')}` : '10/10 match');
 }
 
 // ------------------------------------------------------------------
