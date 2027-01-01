@@ -32,6 +32,8 @@ For a standalone ZIP only, run `npm run desktop:windows` instead of the last com
 - Output goes to `artifacts/desktop/<version>/`. Share the portable `NonameSoccer-<version>-windows-x64.zip` only after approval. Extract all files together and run `NonameSoccer.exe`. There is no built-in updater.
 - `NonameSoccer_<version>.0_x64.msix` is the unsigned Microsoft Store upload. Its last version field is zero. Check the files against `SHA256SUMS.txt` after transferring them. Never commit binaries, credentials, private test data or Store downloads.
 
+For Steam, run `npm run desktop:steam`. The [Steam release guide](steam/README.md) describes the separate depot, optional store media, upload and verification steps.
+
 ## Packaging model
 
 `game/package.json` is the version source. The builder compiles the game directly, stages the production assets in an ASAR archive and includes the required licenses. The sandboxed renderer uses `nsoccer://game/` and has no Node integration or privileged bridge. There is no local HTTP server. Online rooms use the same public configuration as the official website. Do not put any privileged keys in the application. Keep the approved service endpoints and the shell content policy in sync.

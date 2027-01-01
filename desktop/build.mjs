@@ -8,18 +8,19 @@ import { fileURLToPath } from 'node:url';
 import { packager } from '@electron/packager';
 import { FuseVersion, FuseV1Options as F, flipFuses } from '@electron/fuses';
 import sharp from 'sharp';
+import { prepareSteam } from './steam/depot.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = dirname(here);
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
 const { version } = json(join(repo, 'game/package.json'));
 const electronVersion = json(join(here, 'node_modules/electron/package.json')).version;
-const out = join(repo, 'artifacts', 'desktop', version);
+const mode = process.argv[2];
+const out = join(repo, 'artifacts', mode === 'steam' ? 'steam' : 'desktop', version);
 const input = join(out, 'app');
 const windows = join(here, 'windows');
 const name = 'Noname Soccer';
-const mode = process.argv[2];
-if (!/^\d+\.\d+\.\d+$/.test(version) || !['dev', 'stage', 'windows', 'msix'].includes(mode)) throw Error('Expected dev, stage, windows or msix and a numeric game version');
+if (!/^\d+\.\d+\.\d+$/.test(version) || !['dev', 'stage', 'windows', 'msix', 'steam'].includes(mode)) throw Error('Expected dev, stage, windows, steam or msix and a numeric game version');
 function run(cmd, args, cwd = repo) {
   const child = spawnSync(cmd, args, { cwd, stdio: 'inherit', windowsHide: true });
   if (child.status !== 0) throw child.error || new Error(cmd + ' exited with ' + child.status);
@@ -87,27 +88,32 @@ if (mode === 'dev') {
   for (const file of ['LICENSE', 'ASSETS.md']) cpSync(join(repo, file), join(app, 'NonameSoccer-' + file));
   cpSync(join(repo, 'game/public/third-party'), join(app, 'third-party'), { recursive: true });
   cpSync(join(repo, 'game/public/assets/voice-credits.txt'), join(app, 'third-party/voice-credits.txt'));
-  cpSync(join(windows, 'PLAY.txt'), join(app, 'PLAY.txt'));
-  const zip = join(out, 'NonameSoccer-' + version + '-windows-x64.zip');
-  run('tar.exe', ['-a', '-cf', zip, '-C', app, '.']);
-  const deliverables = [zip];
-  console.log(zip);
-  if (mode === 'msix') {
-    const art = join(out, 'StoreAssets');
-    mkdirSync(art, { recursive: true });
-    for (const size of [44, 71, 150, 310]) await icon(size).toFile(join(art, 'Square' + size + 'x' + size + 'Logo.png'));
-    await icon(50).toFile(join(art, 'StoreLogo.png'));
-    for (const [width, height, file] of [[310, 150, 'Wide310x150Logo'], [620, 300, 'SplashScreen']]) {
-      await sharp(logo).resize(width, height, { fit: 'contain', background: '#080d1c' }).png().toFile(join(art, file + '.png'));
+  if (mode === 'steam') {
+    cpSync(join(here, 'steam/PLAY.txt'), join(app, 'PLAY.txt'));
+    prepareSteam(out, app, version);
+  } else {
+    cpSync(join(windows, 'PLAY.txt'), join(app, 'PLAY.txt'));
+    const zip = join(out, 'NonameSoccer-' + version + '-windows-x64.zip');
+    run('tar.exe', ['-a', '-cf', zip, '-C', app, '.']);
+    const deliverables = [zip];
+    console.log(zip);
+    if (mode === 'msix') {
+      const art = join(out, 'StoreAssets');
+      mkdirSync(art, { recursive: true });
+      for (const size of [44, 71, 150, 310]) await icon(size).toFile(join(art, 'Square' + size + 'x' + size + 'Logo.png'));
+      await icon(50).toFile(join(art, 'StoreLogo.png'));
+      for (const [width, height, file] of [[310, 150, 'Wide310x150Logo'], [620, 300, 'SplashScreen']]) {
+        await sharp(logo).resize(width, height, { fit: 'contain', background: '#080d1c' }).png().toFile(join(art, file + '.png'));
+      }
+      run('powershell.exe', ['-NoProfile', '-NonInteractive', '-File', join(windows, 'msix.ps1'), '-Folder', app, '-Version', version]);
+      deliverables.push(join(out, 'NonameSoccer_' + version + '.0_x64.msix'));
     }
-    run('powershell.exe', ['-NoProfile', '-NonInteractive', '-File', join(windows, 'msix.ps1'), '-Folder', app, '-Version', version]);
-    deliverables.push(join(out, 'NonameSoccer_' + version + '.0_x64.msix'));
+    const lines = [];
+    for (const file of deliverables) {
+      const hash = createHash('sha256');
+      for await (const chunk of createReadStream(file)) hash.update(chunk);
+      lines.push(hash.digest('hex') + '  ' + basename(file));
+    }
+    writeFileSync(join(out, 'SHA256SUMS.txt'), lines.join('\n') + '\n');
   }
-  const lines = [];
-  for (const file of deliverables) {
-    const hash = createHash('sha256');
-    for await (const chunk of createReadStream(file)) hash.update(chunk);
-    lines.push(hash.digest('hex') + '  ' + basename(file));
-  }
-  writeFileSync(join(out, 'SHA256SUMS.txt'), lines.join('\n') + '\n');
 }

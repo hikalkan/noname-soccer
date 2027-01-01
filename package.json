@@ -9,6 +9,8 @@
     "test": "node tools/check.mjs",
     "desktop:dev": "node desktop/build.mjs dev",
     "desktop:windows": "node desktop/build.mjs windows",
+    "desktop:steam": "node desktop/build.mjs steam",
+    "desktop:steam:media": "node desktop/steam/media.mjs",
     "desktop:msix": "node desktop/build.mjs msix",
     "desktop:test": "node desktop/test.mjs"
   },

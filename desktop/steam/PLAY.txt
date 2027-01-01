@@ -1,0 +1,15 @@
+Noname Soccer for Steam
+
+Play offline against the computer or share a screen with a friend.
+For a private online match, open Online and share your room code.
+Windows and browser players can play together on compatible game versions.
+
+F2                 Controls and gamepad layouts
+F3                 Settings and version
+F7                 Toggle goal video recording
+F8                 Save a moment
+Alt+Enter or F11   Toggle full screen
+Esc or Start       Pause
+
+Settings and saved moments are local to this Windows profile.
+Use Steam to manage game files and updates.
