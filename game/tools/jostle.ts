@@ -103,7 +103,7 @@ class Doll {
   rig = new Rig(SKELETON.map(([n, p, x, y, z]) => ({ n, p, j: [x, y, z] as P3 }))); C = newCue(); b: Body; /** m/s of a boot that has been standing for a while */ slip = 0; private held = [0, 0];
   constructor(who: number) { habit = 4711 + who * 977; this.b = new Body({ rig: this.rig, root: { scale: { x: 1.1, y: 1.1, z: 1.1 } }, nod: 0, tilt: 0 } as never); }
   pose(p: Pl, s: Sim) {
-    const C = this.C, B = s.ball; Object.assign(C, { x: p.x, z: p.z, f: p.face, vx: p.vx, vz: p.vz, wish: hyp(p.wx, p.wz), ph: p.ph, own: B.owner === p, rub: p.rub, clip: '', t: 0, guard: 0 }); C.look.set(B.x, B.y, B.z); if (p.state === 'down') { const c = CLIPS[p.clip]; C.clip = p.clip; C.t = staggers(p) ? (p.t * c.dur) / p.lock : p.t; }
+    const C = this.C, B = s.ball; Object.assign(C, { x: p.x, z: p.z, f: p.face, vx: p.vx, vz: p.vz, wish: hyp(p.wx, p.wz), ph: p.ph, own: B.owner === p, ball: B, rub: p.rub, clip: '', t: 0, guard: 0 }); C.look.set(B.x, B.y, B.z); if (p.state === 'down') { const c = CLIPS[p.clip]; C.clip = p.clip; C.t = staggers(p) ? (p.t * c.dur) / p.lock : p.t; }
     const was = this.b.ft.map((f) => [f.x, f.z]); this.b.update(DT, C, s.now); this.slip = 0; this.b.ft.forEach((f, i) => { this.held[i] = f.lock ? this.held[i] + 1 : 0; if (this.held[i] > 4 && Math.abs(f.pit) < 0.1) this.slip = Math.max(this.slip, hyp(f.x - was[i][0], f.z - was[i][1]) / DT); });
   }
   at(n: string): P3 { const v = this.rig.wp[this.rig.idx[n]], c = Math.cos(this.C.f), s = Math.sin(this.C.f); return [this.C.x + (v.x * c + v.z * s) * 1.1, v.y * 1.1, this.C.z + (v.z * c - v.x * s) * 1.1]; }

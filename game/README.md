@@ -497,6 +497,7 @@ node --experimental-transform-types tools/retrieve.ts
 node --experimental-transform-types tools/throwpose.ts
 node --experimental-transform-types tools/brace.ts
 node --experimental-transform-types tools/plant.ts
+node --experimental-transform-types tools/cutball.ts
 node --experimental-transform-types tools/glide.ts
 node --experimental-transform-types tools/stride.ts
 node --experimental-transform-types tools/thanks.ts

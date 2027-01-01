@@ -228,7 +228,7 @@ class Doll {
   /** the same number is the same person, with his own way of running */
   constructor(who: number) { habit = 4711 + who * 977; this.b = new Body({ rig: this.rig, root: { scale: { x: 1.1, y: 1.1, z: 1.1 } }, nod: 0, tilt: 0 } as never); }
   pose(p: Pl, s: Sim) {
-    const C = this.C, B = s.ball, own = B.owner === p; Object.assign(C, { x: p.x, z: p.z, f: p.face, vx: p.vx, vz: p.vz, wish: hyp(p.wx, p.wz), ph: p.ph, own, rub: p.rub, clip: '', t: 0, guard: p.state !== 'move' ? 0 : p.shuffle ? 1 : 0.9 * p.rub.hold * Math.max(0, Math.min(1, 2 - hyp(p.vx, p.vz) / 3)) }); C.look.set(B.x, B.y, B.z);
+    const C = this.C, B = s.ball, own = B.owner === p; Object.assign(C, { x: p.x, z: p.z, f: p.face, vx: p.vx, vz: p.vz, wish: hyp(p.wx, p.wz), ph: p.ph, own, ball: B, rub: p.rub, clip: '', t: 0, guard: p.state !== 'move' ? 0 : p.shuffle ? 1 : 0.9 * p.rub.hold * Math.max(0, Math.min(1, 2 - hyp(p.vx, p.vz) / 3)) }); C.look.set(B.x, B.y, B.z);
     if (p.state === 'charge') { C.clip = p.clip; C.t = p.t; } else if (p.state === 'down') { const c = CLIPS[p.clip]; C.clip = p.clip; C.t = p.clip.startsWith('stumble') || p.clip.startsWith('trip') ? (p.t * c.dur) / p.lock : p.t < 0.5 ? p.t : 0.5 + ((p.t - 0.5) * (c.dur - 0.5)) / Math.max(0.3, p.lock - 0.5); }
     const was = this.b.ft.map((f) => [f.x, f.z]); this.b.update(DT, C, s.now); this.slip = 0; this.b.ft.forEach((f, i) => { this.feet[i] = f.lock ? this.feet[i] + 1 : 0; if (this.feet[i] > 4 && Math.abs(f.pit) < 0.1) this.slip = Math.max(this.slip, hyp(f.x - was[i][0], f.z - was[i][1]) / DT); });
     finite(this.slip, ...this.rig.wp.flatMap((v) => v.toArray()), ...this.rig.wq.flatMap((q) => q.toArray()));
