@@ -3,7 +3,7 @@ import * as Math from '../core/simmath.ts';
 import { arrives, secondWave } from './arcrun.ts';
 import { goesOn, venture, ventured } from './attackstyle.ts';
 import { alone, bears, behind, blocked, breaking, cutSide, downTheLine, escapes, faith, finish, flank, flees, fleeting, getsOn, getsOut, goesFor, heads, lays, letsCome, lingers, longWay, meant, otherWing, pinch, relief, sends, served, service, surge, toTheLine, upfield, urge } from './choices.ts';
-import { around, idles } from './dribble.ts';
+import { around, hides, idles } from './dribble.ts';
 import { bite, FEINT, known } from './feint.ts';
 import { F } from './field.ts';
 import { atBack, marks } from './formation.ts';
@@ -207,7 +207,7 @@ function press(S: Sim, p: Pl, o: Pl, sk: number) {
   if (dwells && dist < 4) { const [x, z] = around(p, o, b); go(p, p.x + x * bd, p.z + z * bd, 0.5, 9); p.shuffle = dist < 2.2; if (S.legInWay(p, o) > 0.2) return; }
   else if (dist > 4 || side < 0.25) { const off = (dist > 5 ? 1.8 : 1.0) + wait * 2; go(p, e.x + e.vx * 0.36 + ux * off + uz * round, e.z + e.vz * 0.36 + uz * off - ux * round, 0.1, 1.6); const found = S.chain[o.team] > 0 && dist > 3 && L > 18 && o.ownT < 0.5 * (cpu ? 1 : 1 - S.aid) + grants(S, p.team); if (found || (sk < 0.5 && dist < 6 && side > 0 && wait < 0.3)) p.run = false; }      // found: a pass has just come to this man. The ball is quicker than anybody, it takes half a second to see who has to go now, and a moment longer when they play it slowly
   else { const gap = (box ? 1.2 : lerp(2.3, 1.5, sk)) + wait * 1.5 + (box ? 0.2 : 0.6) * wise; go(p, e.x + e.vx * 0.3 + ux * gap + uz * round, e.z + e.vz * 0.3 + uz * gap - ux * round, 0.12, 9); p.shuffle = v < 5.6; p.run = v > 3.8; }
-  shift(p, wx, wz, e.cut, sk); flinch(p, o); if (p.cool > 0 || o.ownT < 0.5 || (o.state !== 'move' && !(o.state === 'kick' && o.t < 0))) return; const heavy = dwells || hypot(b.x - o.x, b.z - o.z) > 0.95, rate = lerp(0.30, 1.7, bold) * sty.press * (box ? 1.5 : 1) * (heavy ? 2.6 : 1) * (o.shield > 0.5 ? 0.45 : 1) * (p.pressT > lerp(1.5, 0.45, bold) ? 1 : 0.3) * (cpu ? 0.75 + hard * 0.7 : 1);
+  shift(p, wx, wz, e.cut, sk); flinch(p, o); if (p.cool > 0 || o.ownT < 0.5 || (o.state !== 'move' && !(o.state === 'kick' && o.t < 0))) return; const heavy = dwells || hypot(b.x - o.x, b.z - o.z) > 0.95, rate = lerp(0.30, 1.7, bold) * sty.press * (box ? 1.5 : 1) * (heavy ? 2.6 : 1) * (hides(S, o, p) > 0.5 ? 0.45 : 1) * (p.pressT > lerp(1.5, 0.45, bold) ? 1 : 0.3) * (cpu ? 0.75 + hard * 0.7 : 1);
   const wary = (p.yellow ? 0.45 : 1) * (side < 0 && L < 30 && !S.rules.cover(o) ? 0.15 : 1) * (1 - wait * 0.8) * (1 - 0.5 * wise) * (1 + punish(S, o)) * (1 - gone);      /* on a yellow card, the last man, or against a dribbler who can do it again at any moment: think twice. The moment to go in is when the trick is over */
   if (bd < 1.75 && o.juke <= 0) { if (R.chance((rate * wary) / 60)) S.tackle(p); } else if (dist > 1.4 && dist < 3.3 && side < 0.45 && v > 4.5 && (!box || R.chance(0.12)) && R.chance((lerp(0.6, 2.9, sk) * sty.press * wary * (cpu ? 1 : 0.5) * (side < -0.6 ? 0.25 : 1) * nerve(S, p, o, e, sk)) / 60)) S.slide(p);      // from right behind it is mostly a foul: he would rather catch up and use his shoulder
 }

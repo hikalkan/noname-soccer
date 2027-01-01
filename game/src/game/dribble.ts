@@ -25,6 +25,8 @@ export const DRIB = {
   /** nobody takes a ball round himself any quicker, rad/s */ ROUND: 15,
   /** Somebody who holds no arrow turns his back to a rival by himself, but only for so long: seconds until he follows him more slowly, and until he is rooted and the ball stays where it lies. A second with an arrow makes up for so many of them */ GUARD: 0.9, ROOTED: 1.9, FRESH: 3,
   /** m/s: slower than this he stands, and whoever wants the ball goes round him; so far from the middle of him, m */ STANDS: 1.5, CLEAR: 0.95,
+  /** His body is a shield as far as his feet are planted: from here down he begins to set them as he brakes, m/s, slower than STANDS he has; and they slip again, more and more, when a rival pushes him along as fast as that. So quickly it is there and gone again, 1/s */ PLANTS: 4.2, SLIPS: [3.4, 4.6], SETS: 8, OPENS: 3,
+  /** and for a rival it is one only where he is in between: cosine between him and the ball from which on he covers some of it, and all of it; and how far he may have his chest turned to that rival, cosine as well */ COVERS: [0, 0.6], CHEST: [0.35, 0.85],
   /** so far either side of the middle of him a man who has thrown himself in front of a shot has his legs in the way, m; and from the middle of him to a ball on its own that touches them (as SHIN in tricks.ts) */ SPREAD: 0.42, SHIN: 0.32,
 };
 /** the moment in the running cycle (gait.ts) at which a foot is in front of him: left, right */
@@ -39,10 +41,31 @@ export interface Carry {
   /** seconds it has been rolling out of reach of his feet, 0 = he has it there; `hold` = he wants it back now, not at the end of its way */ free?: number; hold?: boolean;
   /** a first touch he wants back (`rolls` in touch.ts): seconds until his sole has stopped it */ sole?: number; /** the way he wants to go and since when */ way?: number; calm?: number;
   /** whose it is; seconds he has held no arrow, and those of them with a rival at him. They go on when he gets back a ball that nobody else has had since */ by?: Pl; idle?: number; stood?: number;
+  /** 0..1: how much he is about to get his body between the nearest rival and the ball. He turns with it (`move` in sim.ts); what that is worth already is `shield` of the man */ guard?: number; /** 0..1: he holds no arrow and digs his heels in with a rival at him, also while that one still pushes him along */ digs?: number; /** m/s his own legs still carry him */ slow?: number;
 }
 
 /** the nearest rival on his feet, no further away than r */
 function rival(S: Sim, o: Pl, r: number): Pl | null { let f: Pl | null = null; for (const q of S.ps) if (q.team !== o.team && !q.off && q.state !== 'down') { const d = hypot(q.x - o.x, q.z - o.z); if (d < r) { r = d; f = q; } } return f; }
+
+/** m/s he makes the way his arrow points, without the weight that pushes him along: nothing when he holds none */
+const gains = (o: Pl) => { const l = hypot(o.wx, o.wz); return l > 0.01 ? Math.max(0, ((o.vx - o.rub.px) * o.wx + (o.vz - o.rub.pz) * o.wz) / l) : 0; };
+/** How firmly his feet are planted, 1 = he stands .. 0 = he runs, once a step. Without an arrow his legs brake as hard as they grip (`steer` in sim.ts): what makes him any faster than that is the man who leans on him, and that one has to push him along at a run before his feet slip */
+export function plants(S: Sim, o: Pl, dt: number): number {
+  const D = S.dr, v = hypot(o.vx, o.vz), still = hypot(o.wx, o.wz) < 0.15; D.slow = still ? Math.min(v, Math.max(0, (D.slow ?? v) - DRIB.BRAKE * o.rub.grip * dt)) : v; const legs = 1 - smooth(DRIB.STANDS, DRIB.PLANTS, D.slow); D.digs = still && legs && rival(S, o, 2) ? legs * guards(D) : 0; return legs * (1 - smooth(DRIB.SLIPS[0], DRIB.SLIPS[1], v));
+}
+/** how much of o is between q and the ball, 0..1 */
+function between(S: Sim, o: Pl, q: Pl) { const b = S.ball, x = b.x - o.x, z = b.z - o.z, dx = q.x - o.x, dz = q.z - o.z; return smooth(DRIB.COVERS[0], DRIB.COVERS[1], -(x * dx + z * dz) / (hypot(x, z) * hypot(dx, dz) || 1)); }
+/** What his body keeps q from, 0..1. A shield has one side: whoever comes from the other one finds the ball open, however well it is hidden from somebody else */
+export const hides = (S: Sim, o: Pl, q: Pl) => (o.shield ? Math.min(o.shield, between(S, o, q)) : 0);
+/** After the ball has made its step: what his body is worth as a shield against f, and that is never there just because an arrow has been let go. His feet have to be planted and to grip, the ball has to be where a foot gets to it, he has to be in between and not to stand there with his chest to the man.
+ *  The only place that gives it to him: on the ground, and while it drops off his chest (cushion.ts). `set` = how firmly he stands (`plants`), `guard` = how readily he still turns */
+export function screen(S: Sim, o: Pl, f: Pl | null, set: number, guard: number, dt: number) {
+  const b = S.ball, k = f ? guard * set : 0; S.dr.guard = k; let to = 0;
+  if (f && k) { const x = f.x - o.x, z = f.z - o.z; to = k * o.rub.grip * between(S, o, f) * (1 - smooth(DRIB.HAS, DRIB.SWING, hypot(b.x - o.x, b.z - o.z))) * (1 - smooth(DRIB.CHEST[0], DRIB.CHEST[1], (x * Math.sin(o.face) + z * Math.cos(o.face)) / (hypot(x, z) || 1))); }
+  o.shield = Math.min(set, to > o.shield ? Math.min(to, o.shield + dt * DRIB.SETS) : Math.max(to, o.shield - dt * DRIB.OPENS));
+}
+/** Before he moves. Without the ball there is nothing to shield, and a trick or a swing opens him up: afterwards he has to set his feet anew */
+export function opens(S: Sim, p: Pl, dt: number) { if (S.ball.owner !== p) p.shield = 0; else if (p.state !== 'move') { p.shield = Math.max(0, p.shield - dt * DRIB.OPENS); S.dr.slow = undefined; S.dr.guard = S.dr.digs = 0; } }
 
 /** a ball out of reach that he wants back, to run on with it or to strike it: `coast`, and one that he has pushed out there himself checks up sooner */
 export const check = (S: Sim, o: Pl, T: number) => (S.dr.free ? coast(S.ball, o, T, DRIB.LEFT, DRIB.DIES) : coast(S.ball, o, T));
@@ -110,8 +133,8 @@ function touch(S: Sim, o: Pl, v: number, off: number, soon: boolean) {
 
 /** how readily he still turns with a rival by himself, 1 = at once .. 0 = he is rooted: whoever gets round him gets to the ball */
 const guards = (D: Carry) => 1 - smooth(DRIB.GUARD, DRIB.ROOTED, D.stood ?? 0);
-/** seconds the man on the ball has been left to himself, 0 as soon as anybody leads him again */
-export function idles(S: Sim, o: Pl) { const me = S.who(o); return S.ball.owner === o && hypot(me ? me.mx : o.wx, me ? me.mz : o.wz) < 0.15 ? S.dr.idle ?? 0 : 0; }
+/** seconds the man on the ball has been left to himself, 0 as soon as anybody leads him somewhere: an arrow that is only tapped and takes him nowhere does not count */
+export function idles(S: Sim, o: Pl) { const me = S.who(o); return S.ball.owner === o && (hypot(me ? me.mx : o.wx, me ? me.mz : o.wz) < 0.15 || gains(o) < DRIB.STANDS) ? S.dr.idle ?? 0 : 0; }
 /** he does nothing about his rival any more, for everybody to see: he stands there, or is pushed along by the other one's weight */
 export const rooted = (S: Sim, o: Pl) => idles(S, o) > 0 && guards(S.dr) < 0.5;
 /** p's way to the ball of a man who stands: straight at it, or round him on the shorter side as long as he is in between */
@@ -130,21 +153,24 @@ function spot(S: Sim, o: Pl, ahead: number, left: number): [number, number] {
 }
 
 /** one step of it, after everybody has moved */
-export function dribble(S: Sim, o: Pl, dt: number) {
+export function dribble(S: Sim, o: Pl, dt: number) { const set = plants(S, o, dt), f = carry(S, o, set, dt); screen(S, o, f, set, f ? guards(S.dr) : 0, dt); }
+/** the ball and the foot. Returns the rival he wants to keep it from, when he stands or comes to a stand */
+function carry(S: Sim, o: Pl, set: number, dt: number): Pl | null {
   const b = S.ball, D = S.dr, v = hypot(o.vx, o.vz), wl = hypot(o.wx, o.wz), still = wl < 0.15, hv = v > 0.7 ? Math.atan2(o.vx, o.vz) : o.face, hw = still ? hv : Math.atan2(o.wx, o.wz), soon = !!S.who(o)?.charging; let want = hv + wrapPi(hw - hv) * (still ? 0 : 0.66);
   if (still || D.way === undefined || Math.abs(wrapPi(hw - D.way)) > 0.3) { D.way = hw; D.calm = 0; } else D.calm = (D.calm ?? 0) + dt;
-  if (D.free) { roll(S, o, dt); return; }
-  // standing still under pressure, or pushed along by the man at his back: body between man and ball, until he is rooted
-  const f = still && (v < 2.5 || o.rub.press > 0.3) ? rival(S, o, 2) : null; D.idle = still ? (D.idle ?? 0) + dt : 0; D.stood = still ? (D.stood ?? 0) + (f ? dt : 0) : Math.max(0, Math.min(D.stood ?? 0, DRIB.ROOTED) - dt * DRIB.FRESH); const guard = f ? guards(D) : 1;
-  o.shield = Math.max(0, o.shield - dt * 3); if (f) { want = guard > 0 ? Math.atan2(o.x - f.x, o.z - f.z) : D.h; o.shield = Math.max(o.shield, guard); }
+  if (D.free) { roll(S, o, dt); return null; }
+  // Standing still under pressure, or pushed along by the man at his back: body between man and ball, until he is rooted. While he still brakes the ball stays on his way, and goes round him no sooner than his feet let it (`set`).
+  // Only a way he has really gone makes him fresh again: an arrow tapped on the spot does not
+  const pace = gains(o), f = still && set ? rival(S, o, 2) : null, by = f ? set : 0; D.idle = still ? (D.idle ?? 0) + dt : pace < DRIB.STANDS ? D.idle ?? 0 : 0; D.stood = still ? (D.stood ?? 0) + by * dt : Math.max(0, Math.min(D.stood ?? 0, DRIB.ROOTED) - dt * DRIB.FRESH * smooth(DRIB.STANDS, DRIB.STANDS + 2, pace)); const guard = f ? guards(D) : 1;
+  if (f) want = guard > 0 ? Math.atan2(o.x - f.x, o.z - f.z) : D.h;
   const jumps = still && !soon && !!D.first;      // a hard ball has jumped off the foot of a man who stands: no sole is on it before that is over
   const gathers = !!D.long && !o.run; if (soon || gathers || (still && !jumps)) D.push *= Math.exp(-dt * 8);      // the button is down, he stops or slows down: he keeps it close, ready to be struck or taken the other way
   D.u += dt / D.T; const off = Math.abs(wrapPi(want - D.h)), out = DRIB.FRONT + v * DRIB.PACE, sent = (u: number) => D.push * 2.88 * Math.pow(u, 0.6) * (1 - u), gap = hypot(b.x - o.x, b.z - o.z);
-  if (gap > DRIB.LEG && (off > 0.2 || still || soon || gathers || gap > out + sent(Math.min(1, D.u)) + 0.25)) { D.free = 1e-6; D.hold = true; roll(S, o, dt); return; }      // too far away for his foot to change anything about it
-  if (D.u >= 1 || (off > 0.45 && !jumps && D.u * D.T > 0.12)) { touch(S, o, v, off, soon); if (D.free) { b.x += b.vx * dt; b.z += b.vz * dt; S.drop(dt); return; } }
-  D.h = wrapPi(D.h + clamp(wrapPi(want - D.h) * (1 - Math.exp(-dt * (D.u < 0.4 ? 17 : 9))), -DRIB.ROUND * guard * dt, DRIB.ROUND * guard * dt));
+  if (gap > DRIB.LEG && (off > 0.2 || still || soon || gathers || gap > out + sent(Math.min(1, D.u)) + 0.25)) { D.free = 1e-6; D.hold = true; roll(S, o, dt); return null; }      // too far away for his foot to change anything about it
+  if (D.u >= 1 || (off > 0.45 && !jumps && D.u * D.T > 0.12)) { touch(S, o, v, off, soon); if (D.free) { b.x += b.vx * dt; b.z += b.vz * dt; S.drop(dt); return null; } }
+  const most = DRIB.ROUND * guard * (f ? set : 1) * dt; D.h = wrapPi(D.h + clamp(wrapPi(want - D.h) * (1 - Math.exp(-dt * (D.u < 0.4 ? 17 : 9))), -most, most));
   // turning back he draws it in under himself, and when he stops his sole is on it
-  const far = aside(o, D) * guard, ahead =((f ? DRIB.HIDE : still ? DRIB.SOLE + v * 0.03 : out) + (still && !jumps ? 0 : sent(D.u))) * (1 - 0.4 * smooth(1.1, 2.6, off)), lat = lerp(f ? 0 : 0.09 * D.side, 0.25 * far, Math.abs(far));
+  const far = aside(o, D) * guard, ahead = (lerp(still ? DRIB.SOLE + v * 0.03 : out, DRIB.HIDE, by) + (still && !jumps ? 0 : sent(D.u))) * (1 - 0.4 * smooth(1.1, 2.6, f ? off * set : off)), lat = lerp(0.09 * D.side * (1 - by), 0.25 * far, Math.abs(far));
   D.sole = Math.max(0, (D.sole ?? 0) - dt); const firm = 1 - D.sole / FIRST.SOLE;
-  const [x, z] = spot(S, o, ahead, lat); S.fetch(o, x, z, (still && !f && !jumps ? 14 : 22) * firm, dt); S.drop(dt);
+  const [x, z] = spot(S, o, ahead, lat); S.fetch(o, x, z, (still && !jumps ? lerp(14, 22, by) : 22) * firm, dt); S.drop(dt); return f;
 }

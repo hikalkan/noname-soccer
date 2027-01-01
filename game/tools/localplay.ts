@@ -49,9 +49,9 @@ head('1. SOLO PLAY  compare every step with the recorded matches');
     for (; n < 60 * 700 && s.phase !== 'full'; n++) { const I: Input = human ? hand.step(s, { team: 0, man: s.ctrl }) : none; s.step(DT, seats ? [I] : I); s.events.length = 0; mark(H, s); usher(s); }
     return `${H.hex} ${n} ${s.score.join('-')} ${s.so ? s.so.kicks.map((k) => k.filter(Boolean).length).join('/') : ''}`.trim();
   };
-  // Ten solo matches and two CPU matches. Verified against the original box-net build after the change to shot rebounds.
-  // The first, ninth, tenth and eleventh include shootouts. Check any simulation change before renewing these with --iz.
-  const WAS = ['e914437b 12435 0-0 4/2', '4956d0db 10142 1-0', 'a056abce 13943 0-1', '43b78216 9234 1-0', '07f4d2e4 10821 2-0', '3ef6a137 10408 1-0', '58ceb1a5 10152 1-0', '4309e5d1 10193 0-1', '5b409cda 17477 0-0 5/3', 'd22bc61c 13079 0-0 4/2', 'b48d1251 12132 1-1 1/4', 'd3506083 9592 0-1'];
+  // Ten solo matches and two CPU matches. Renewed for 2.2.0, when a man who lets go of the arrow at pace no longer shielded the ball in the same step (tools/brakeshield.ts).
+  // The first one includes a shootout. Check any simulation change before renewing these with --iz.
+  const WAS = ['e914437b 12435 0-0 4/2', '4956d0db 10142 1-0', '3cdbcc12 14286 1-0', '300cfe4f 10575 2-0', 'ecb6958a 10381 2-0', 'ada215f1 10425 2-0', '9722a05a 10185 1-0', '9fdcc4d3 10903 1-2', '1d6e9a6d 14912 2-1', '40ba61b1 9897 1-0', 'ab6ef27a 9391 1-0', 'a14bc732 10184 0-2'];
   const match = (i: number, seats?: readonly Side[]) => single(900 + i, [0.45, 0.62, 0.76, 0.95][i % 4], i < 10, i % 3 === 2, seats), now = WAS.map((_, i) => match(i)), other = now.filter((v, i) => v !== WAS[i]); if (process.argv.includes('--iz')) console.log(now.map((v) => `'${v}'`).join(', '));
   check('10 solo matches and 2 CPU matches', !other.length, other.length ? `${other.length} traces differ. Use --iz to inspect them before updating the baseline` : '12/12 match, including extra time and shootouts');
   // The ten of one person once more, the way two people are handed to the match: the same hand has to leave the same trace, whatever the football is like. This one is never renewed, a difference is always an error

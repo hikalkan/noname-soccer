@@ -1,5 +1,6 @@
 import { clamp, clamp01, lerp, smooth, TAU } from '../core/math.ts';
 import * as Math from '../core/simmath.ts';
+import { hides } from './dribble.ts';
 import { hypot, wrapPi } from './metric.ts';
 import { sight } from './sight.ts';
 import type { Sim } from './sim.ts';
@@ -124,8 +125,8 @@ export class Shoulders {
   }
   /** he runs behind his man, 0..1. A slow or a standing one he may still push from there: that is the fight for a ball that is shielded */
   private trails(p: Pl, f: number) { const o = p.rub.foe; return o ? ahead(f) * this.leaves(o) : 0; }
-  /** 0..1: he runs on. Not so whoever stands over the ball and shields it, even when the weight at his back pushes him along */
-  private leaves(o: Pl) { return smooth(RUB.RUN, RUB.TROT, hypot(o.vx, o.vz)) * (this.S.ball.owner === o ? 1 - o.shield : 1); }
+  /** 0..1: he runs on. Not so whoever has the ball and digs his heels in, even when the weight at his back pushes him along */
+  private leaves(o: Pl) { return smooth(RUB.RUN, RUB.TROT, hypot(o.vx, o.vz)) * (this.S.ball.owner === o ? 1 - (this.S.dr.digs ?? 0) : 1); }
   /** the line they fight for as p knows it, from his own wish and from what he sees of the other one or, shoulder on shoulder, feels: the way of the one who does not lean, half way between the two when neither does.
    *  When both of them do nobody gives it a new direction, and it stays where it was. A man who gives way under his weight has not turned either: whoever took it for that would run after his own push, round and round */
   private course(p: Pl, o: Pl, dt: number) {
@@ -202,7 +203,7 @@ export class Shoulders {
     // muscle: more of it does not only decide who gives way, it moves him further and wears him out sooner. A weight that comes from behind does not hold him back: he is not to be kept there
     const back = run ? ahead(f * sg) : 0, muscle = clamp(w.power / y.power, 1 - RUB.MUSCLE, 1 + RUB.MUSCLE), sx = run ? nx - ux * f : nx * 0.6, sz = run ? nz - uz * f : nz * 0.6, D = RUB.DRIFT * e * c.press * beat * sg * muscle, W = w.rub, Y = y.rub, brake = run ? 0.55 * e * c.press * (1 - back) : 0; Y.px += sx * D - ux * brake; Y.pz += sz * D - uz * brake; W.px += sx * D * 0.7 * W.lean; W.pz += sz * D * 0.7 * W.lean;
     // two who hold against each other wear each other out, and the first who tires a little gives way for good. Nobody loses his balance to a man who only runs on in front of him, and whoever has just given way gets his feet under him first
-    const strain = run ? RUB.STRAIN * a.rub.lean * q.rub.lean : 0, front = run ? smooth(RUB.FRONT, 1, -f * sg) * (1 - W.lean) : 0, spared = S.now - this.gave[y.id] < (run ? RUB.SPARE : RUB.AGAIN); if (!run || !spared) Y.poise = Math.max(0, Y.poise - dt * ((0.1 + 1.4 * e) * muscle * (1 - back) * (1 - front) + strain) * c.press * (y === h ? 1 - RUB.SHIELD * y.shield : 1)); W.poise = Math.max(0, W.poise - dt * (0.1 + strain) * c.press); if (run) this.round(f > 0 ? a : q, sx, sz, f, c.press * this.leaves(f > 0 ? q : a));
+    const strain = run ? RUB.STRAIN * a.rub.lean * q.rub.lean : 0, front = run ? smooth(RUB.FRONT, 1, -f * sg) * (1 - W.lean) : 0, spared = S.now - this.gave[y.id] < (run ? RUB.SPARE : RUB.AGAIN); if (!run || !spared) Y.poise = Math.max(0, Y.poise - dt * ((0.1 + 1.4 * e) * muscle * (1 - back) * (1 - front) + strain) * c.press * (y === h ? 1 - RUB.SHIELD * hides(S, y, w) : 1)); W.poise = Math.max(0, W.poise - dt * (0.1 + strain) * c.press); if (run) this.round(f > 0 ? a : q, sx, sz, f, c.press * this.leaves(f > 0 ? q : a));
     this.feel(a, q, nx, nz, d, ux, uz, c.press, c.bal, ha, c.t, dt, da); this.feel(q, a, -nx, -nz, d, ux, uz, c.press, -c.bal, hb, c.t, dt, db);
     if (run && beat > 1.2 && c.beat <= 0 && e * c.press > 0.25) { // and every single push goes through both of them. The less balance he has left, the more it shakes him and the more his step falters
       c.beat = 0.2; const k = e * c.press, m = (k * sg) / (hypot(sx, sz) || 1), frail = 1 - Y.poise; this.blow(y, sx * m, sz * m, 0, 0.16 + RUB.SHAKE * frail); this.blow(w, sx * m, sz * m, 0, 0.056); Y.grip = Math.min(Y.grip, 1 - RUB.FALTER * k * frail);

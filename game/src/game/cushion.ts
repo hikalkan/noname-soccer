@@ -1,6 +1,7 @@
 import { clamp, clamp01, hypot, lerp, smooth } from '../core/math.ts';
 import * as Math from '../core/simmath.ts';
 import type { Control } from './control.ts';
+import { plants, screen } from './dribble.ts';
 import type { Sim } from './sim.ts';
 import type { Pl, Trap } from './types.ts';
 
@@ -86,7 +87,7 @@ export function waitFor(S: Sim) {
 
 /** one step of it, after everybody has moved */
 export function sink(S: Sim, C: Soft, dt: number) {
-  const b = S.ball, D = S.dr, p = C.by, was = clamp01(C.t / CUSHION.WITH), T = S.opening; C.t += dt; if (T) T.t += dt; p.shield = shields(S, p) ? 1 : Math.max(0, p.shield - dt * 3);
+  const b = S.ball, D = S.dr, p = C.by, was = clamp01(C.t / CUSHION.WITH), T = S.opening; C.t += dt; if (T) T.t += dt; screen(S, p, shields(S, p), plants(S, p, dt), 1, dt);
   if (was < 1) { const k = Math.pow(1 - was, 2) - Math.pow(1 - clamp01(C.t / CUSHION.WITH), 2); b.x += p.vx * dt + C.x * k; b.y += C.y * k; b.z += p.vz * dt + C.z * k; b.vy = 0; return; }      // on him: it slows down with him
   b.x += b.vx * dt; b.z += b.vz * dt; S.drop(dt); aside(S, C, dt); if (b.y > CUSHION.DOWN) return;
   S.soft = null; if (T) return; const x = b.x - p.x, z = b.z - p.z; D.h = Math.atan2(x, z); D.first = false; D.u = 0.6; D.T = 0.3; D.push = clamp((hypot(x, z) - 0.46 - hypot(p.vx, p.vz) * CUSHION.PACE) / 0.85, 0, 0.9);      // a foot leads it on from where it is, as in `rollOn`

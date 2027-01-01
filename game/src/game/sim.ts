@@ -7,7 +7,7 @@ import type { Control } from './control.ts';
 import { called, contest, front, gets, share, tracks, until, type Swing } from './contest.ts';
 import { CUSHION, meet, partAt, sendOn, since, sink, waitFor, within, type Soft } from './cushion.ts';
 import { Corner, CORNER } from './corner.ts';
-import { chase, check, dribble, follow, rooted, type Carry } from './dribble.ts';
+import { chase, check, dribble, follow, opens, rooted, type Carry } from './dribble.ts';
 import { attack, DIVE, dived, dives, skid } from './diving.ts';
 import { Dummy } from './dummy.ts';
 import { contact, deflect, TOUCHED, type Contact } from './deflection.ts';
@@ -656,7 +656,7 @@ export class Sim {
   private move(p: Pl, dt: number) {
     if (p.leap > 0) { p.leap += dt; if (p.leap > 0.52 || p.state !== 'move') p.leap = 0; }
     p.t += dt * p.clipRate; p.cool -= dt; p.juke -= dt; p.trickCd -= dt; p.runT -= dt; p.daze -= dt;
-    const b = this.ball, own = b.owner === p, me = !!this.who(p); let ax = 0, az = 0, acc = 0; const slow = (a: number) => { const v = hypot(p.vx, p.vz), n = Math.max(0, v - a * dt); if (v > 1e-4) { p.vx *= n / v; p.vz *= n / v; } };
+    const b = this.ball, own = b.owner === p, me = !!this.who(p); opens(this, p, dt); let ax = 0, az = 0, acc = 0; const slow = (a: number) => { const v = hypot(p.vx, p.vz), n = Math.max(0, v - a * dt); if (v > 1e-4) { p.vx *= n / v; p.vz *= n / v; } };
     switch (p.state) {
       case 'move': {
         if (p.leap > 0.05 && p.leap < 0.46) break;      // in the air: nothing to push against
@@ -666,8 +666,9 @@ export class Sim {
         // his own way plus what a rival's shoulder makes of it; right after a blow the boots slide and it takes a step before he can do anything about it
         const vx = p.wx * top + r.px, vz = p.wz * top + r.pz, g = 0.12 + 0.88 * r.grip; if (p.juke > 0) this.steer(p, vx, vz, 26 * g, 34 * g, 36 * g, dt); else if (me) this.steer(p, vx, vz, 22 * g, 27 * g, (own ? 28 : 30) * g, dt); else this.steer(p, vx, vz, 18 * g, 23 * g, (own ? 22 : 24) * g, dt);
         const v = hypot(p.vx, p.vz); if (p.shuffle) this.turn(p, halfTurn(this, p, Math.atan2(b.x - p.x, b.z - p.z)), 9, 9, dt);
+        else if (own && l < 0.15 && (this.dr.guard ?? 0) > 0.5) this.turn(p, this.dr.h, 6, 6, dt);      // he gets his body in between, also while a weight at his back pushes him along
         else if (l > 0.08 || v > 1.2) this.turn(p, Math.atan2(p.vx * 0.55 + p.wx * 3.2, p.vz * 0.55 + p.wz * 3.2), lerp(15, 10, clamp01(v / 8)), lerp(11, 7.5, clamp01(v / 8)), dt);
-        else if (own && p.shield > 0.5) this.turn(p, this.dr.h, 6, 6, dt); else if (p.lookBall && !own && hypot(b.x - p.x, b.z - p.z) > 0.6) this.turn(p, Math.atan2(b.x - p.x, b.z - p.z), 5, 5.5, dt); break;
+        else if (p.lookBall && !own && hypot(b.x - p.x, b.z - p.z) > 0.6) this.turn(p, Math.atan2(b.x - p.x, b.z - p.z), 5, 5.5, dt); break;
       }
       case 'kick': {
         if (me && !p.kick!.done && !p.kick!.first /* see `traps` */) recall(this, p); const k = p.kick!, s = this.set?.taker === p, jump = inAir(k.kind) && !k.own; if (p.t < 0 && !s) { this.settle(p, k, dt); break; }
