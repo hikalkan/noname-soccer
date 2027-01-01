@@ -2,7 +2,7 @@
 
 **Free 11-a-side arcade football for the browser.** Eight clubs start on equal terms. Every outfield player has the same abilities and the two keepers are evenly matched.
 
-[Play](https://nonamesoccer.com/play/) · [Website](https://nonamesoccer.com/) · [English trailer](website/media/trailer-en.mp4) · [Türkçe fragman](website/media/trailer-tr.mp4) · [Türkçe oyun kılavuzu](game/README.md)
+[Play](https://nonamesoccer.com/play/) · [Website](https://nonamesoccer.com/) · [English trailer](website/media/trailer-en.mp4) · [Turkish trailer](website/media/trailer-tr.mp4) · [Game guide](game/README.md)
 
 ![Noname Soccer overhead kick](website/media/share.jpg)
 

@@ -1,5 +1,5 @@
-// node tools/marks.ts <pozisyon.json> [--an -1.5] [--en]   opens a moment marked with F8: checks the file, says what happened, and writes the board to watch it on next to it (one .html that needs nothing else)
-// node tools/marks.ts   without a file tests the whole way: recording, file, desk, board. See docs/pozisyonlar.md
+// node tools/marks.ts <moment.json> [--an -1.5] [--en]   opens a moment marked with F8: checks the file, says what happened, and writes the board to watch it on next to it (one .html that needs nothing else)
+// node tools/marks.ts   without a file tests the whole way: recording, file, desk, board. See docs/saved-moments.md
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
