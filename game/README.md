@@ -135,7 +135,7 @@ To leave, pause and return to the main menu. Choose **Exercises** to switch dril
 ### Passing and movement
 
 - **Aim and power.** Point along the passing lane. Tap S for a nearby teammate or hold it for a longer pass that leads a runner. Release when the white ring marks your target. Red means offside. Turning while holding S changes the target. Letting go of the direction just before releasing S keeps your selection. You can pass on the run, but a long backward pass takes time to turn for. Tap to backheel to someone just behind you.
-- **One-twos and through balls.** If there's space ahead and enough cover behind, the passer makes a forward run. Aim at the runner or the space ahead and tap S again immediately. W plays into the gap behind the defense. Watch for a striker who checks toward you and then darts behind a defender. That's your cue to press W. Press before the ball arrives to play it first time.
+- **One-twos and through balls.** If there's space ahead and enough cover behind, the passer makes a forward run. Aim at the runner or the space ahead and tap S again immediately. W plays into the gap behind the defense. Watch for a striker who checks toward you and then darts behind a defender. That's your cue to press W. Press before the ball arrives to play it first time. If a defender's touch makes your player miss and the ball still reaches them right away, the same press counts.
 - **Let a pass run through.** Press R or R3 just before a ground pass is struck or while it travels. The receiver steps aside, the ball keeps its speed and you take control of the teammate behind. For example, pass to a striker with S, then press R as the ball travels to let it reach the next player. Waiting until the ball reaches your feet is too late. This needs a teammate in line behind you. It has no effect on aerial balls or if you also request a pass or shot. A defender can intercept the ball.
 - **Support runs.** Hold the ball in midfield and look for one teammate coming short and another moving into space ahead. If the way forward is blocked, aim back at a supporting player and use S to build again.
 - **Wing play.** When a defender blocks your path, watch for a teammate overlapping from behind. Use W to lead the runner. One forward heads for the far post and another attacks the near post as you approach goal. Use ↑ or ↓ with A to pick a post. Tap for a low cross. Near the byline, look back for a cutback with S to the edge of the box. The computer also overlaps, especially on higher difficulties.
@@ -174,7 +174,7 @@ To leave, pause and return to the main menu. Choose **Exercises** to switch dril
 - **Against a stationary player.** A lunge from behind risks a foul. Hold D or gamepad B to move around the player and reach in when the ball is exposed.
 - **Switching.** A small marker shows who you'll control next. Press Q or LB to switch, and press again quickly for another player. Automatic switching usually keeps you on the player you're deliberately moving to cut off a pass or track a runner. It can still switch if another player can stop an imminent threat or yours is out of the play.
 - **Cover.** As you press, a teammate stays a few meters behind on the goal side. Slow the attacker down first. On Medium and Hard the opponent may play into the gap if two defenders chase the same player. Keep one in the passing lane. On the wing, hold D to stay alongside. If beaten, check the marker and press Q to take over the covering defender.
-- **Loose balls and rebounds.** In midfield, tap D or gamepad B to shoulder for space in a footrace. Near either goal, D or gamepad B can queue a shot or clearance. Follow your shot and press just before reaching a rebound off the keeper or a defender. Pressing too early wastes the input. To clear off your own line, press A or D on the keyboard, or A or B on the gamepad.
+- **Loose balls and rebounds.** In midfield, tap D or gamepad B to shoulder for space in a footrace. Near either goal, D or gamepad B can queue a shot or clearance. Follow your shot and press just before reaching a rebound off the keeper or a defender. Pressing too early wastes the input. A teammate who reaches a loose ball on the ground brings it under control for you and leaves the shot to you. To clear off your own line, press A or D on the keyboard, or A or B on the gamepad.
 - **Keeper distribution.** Aim and press S to throw. The keeper punts if there's no safe throw. Press D to punt in the chosen direction. The keeper has eight seconds to release the ball.
 
 ### Set pieces and the final whistle
@@ -520,6 +520,7 @@ node --experimental-transform-types tools/reelchoice.ts
 node --experimental-transform-types tools/fairclubs.ts
 node --experimental-transform-types tools/sharedspace.ts
 node --experimental-transform-types tools/stealpress.ts
+node --experimental-transform-types tools/turnoverintent.ts
 node --experimental-transform-types tools/longcross.ts
 node --experimental-transform-types tools/tackleboot.ts
 node --experimental-transform-types tools/slideprobe.ts

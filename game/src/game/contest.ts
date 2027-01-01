@@ -23,7 +23,7 @@ export const DUEL = {
   /** a ball that a rival has just knocked off his foot: two boots are at it, so no more than that share of the strike is his. Metres from where his boot goes at which nothing of it is left; below REFLEX.OWN he only gets air, from 0.17 m on: that is the ball and half a boot */ HALF: 0.5, BOOT: 0.3,
 };
 /** a strike at a ball that is on its way */
-export interface Swing extends Nod { /** match time at which he made up his mind where to meet it */ planned?: number; /** a ball at his feet: where his boot will meet it when nobody else touches it, see `tracks` */ ex?: number; ez?: number }
+export interface Swing extends Nod { /** match time at which he made up his mind where to meet it */ planned?: number; /** a ball at his feet: where his boot will meet it when nobody else touches it, see `tracks` */ ex?: number; ez?: number; /** his leg has swung, and the ball was not there any more */ missed?: boolean }
 interface Claim { p: Pl; k: Swing; /** until he has it, from the beginning of this step */ t: number; w: number }
 /** a keeper's hands on their way to it: until they are there, as above, whether that is in this step, and how far from there the ball will be. `sure` = he holds it or turns it away, otherwise it only comes off them, or slips past */
 interface Gloves { p: Pl; t: number; here: boolean; far: number; sure: boolean }

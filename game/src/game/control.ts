@@ -1,6 +1,7 @@
 import { clamp, clamp01, dampAngle, lerp, smooth, wrapPi } from '../core/math.ts';
 import * as Math from '../core/simmath.ts';
 import { abreast, crossTarget, meet, ride } from './ai.ts';
+import type { Swing } from './contest.ts';
 import { around, DRIB, rooted } from './dribble.ts';
 import { F } from './field.ts';
 import { dodge } from './freekick.ts';
@@ -66,8 +67,8 @@ export class Control {
   /** when he last took his man with that button, or asked for the one the game had just given him; and when the game by itself gave him the very man it promised */ private picked = -9; private given = -9;
   /** he presses for another man in this step; whom he has let go of last, and when that was his own wish (see `parts` and AGAIN) */ private asks = false; private left: Pl | null = null; private leftAt = -9;
   /** The last time the button meant a man to him: it promised one, or he has only then been handed the one on the ball, whose lunge was over (see `waits`). Until he can have seen what has become of it, it is no trick */ private sought = -9;
-  /** a button pressed before the ball arrived is played first time; `by` = the man who was meant to do it, `to` = whom a pass was for, `said` = when the arrow last agreed with that, `leg` = his leg is on its way with it, see `spend` */
-  buf: { kind: Want; t: number; power: number; mx: number; mz: number; by: Pl; to?: Pl | null; said?: number; leg?: boolean } | null = null;
+  /** a button pressed before the ball arrived is played first time; `by` = the man who was meant to do it, `to` = whom a pass was for, `said` = when the arrow last agreed with that, `leg` = his leg is on its way with it, see `spend`; `again` = it has gone past the ball, see `whiffed` */
+  buf: { kind: Want; t: number; power: number; mx: number; mz: number; by: Pl; to?: Pl | null; said?: number; leg?: boolean; again?: boolean } | null = null;
   /** the challenge button is held: he hunts the carrier and leans on him */ hunts = false; /** this press was a shoulder on the way to a loose ball, or for the ball that he fights for with a rival (`fights`): let go at once it is nothing else */ private nudge = false;
   /** the arrow while a button for the ball was last down: whoever turns it in the same moment as he lets go already means his next step */ private aimed: [number, number] = [0, 0];
   fine = 0; private switchCd = 0; private autoT = 0; private pressAt = -9; private toe = 0; /** the way the keeper at the mark is being sent */ private lean = 0; /** his arrows and his sprint button as they are now */ mx = 0; mz = 0; sprint = false; /** the arrows as he means them for a shot or a cross */ private hand = new Hand(); private S: Sim;
@@ -89,12 +90,18 @@ export class Control {
   got(p: Pl) { if (this.waits(p)) { this.buf = null; return; } const q = this.open(p); this.S.people.give(this, p); this.buf = null; if (!q || (p.state !== 'move' && p.state !== 'hold')) return; if (this.means(p, q)) this.aimAt = q.to!; this.act(p, q.kind, q.power, ...this.arrows(p, q), q.t); }
   /** What he has pressed is used up when his leg has swung, and not when it begins to: somebody else may be quicker. If it is one of ours, that one plays it. If he does not get to swing at all, it counts until he can have seen that, and no longer */
   private spend() {
-    const q = this.buf, k = (q ? q.by : this.man).kick; if (q?.leg) { if (k?.done) this.buf = null; else if (!k) { q.leg = false; q.t = Math.min(q.t, BLIND); } }
+    const q = this.buf, k = (q ? q.by : this.man).kick; if (q?.leg) { if (k?.done) this.buf = this.whiffed(q, k); else if (!k) { q.leg = false; q.t = Math.min(q.t, BLIND); } }
     else if (!q && k?.first && !k.done && k.kind === 'shot') this.buf = { kind: 'shoot', t: 1.1, power: k.power, mx: k.ax, mz: k.az, by: this.man, leg: true };      // sim.ts has begun that one by itself (`traps`)
+  }
+  /** A pass he wanted to play first time has come off a rival while his leg was on its way to it: nobody could have held that leg back. If the ball still gets to him he plays it with the same press, he and nobody else, and only until he can have seen that he has missed it.
+   *  Another button, a rival or a team-mate who has it, or another man to play ends that at once (see `play`). A shot is over with its swing: what is left in front of goal he has to ask for again */
+  private whiffed(q: Early, k: Swing): Early | null {
+    const S = this.S, b = S.ball; if (!k.missed || !k.first || (q.kind !== 'pass' && q.kind !== 'through') || q.by !== this.man || b.owner || !S.stray || b.last?.team === this.team || S.turnedAt <= k.planned!) return null;
+    return { ...q, t: Math.min(q.t, BLIND), leg: false, again: true };
   }
   /** What is there for this man to play, now that he has the ball. Has he taken it right off a foot that was about to strike it, he stands where that one stands, and it goes where it would have gone. A shot is none any more for somebody so far behind him that he could only clear it */
   private open(p: Pl): Early | null {
-    const q = this.buf, k = q?.leg ? q.by.kick : null; if (!q || k?.done) return null;
+    const q = this.buf, k = q?.leg ? q.by.kick : null; if (!q || k?.done || (q.again && q.by !== p)) return null;
     if (q.kind === 'shoot' && this.range(q.by) <= SHOT && this.range(p) > Math.max(SHOT, this.range(q.by) + MEANT.FAR)) return null;
     if (!k || q.by === p) return q; this.fine = k.fine; return { ...q, by: p, to: k.target === p ? null : k.target, said: this.S.now };
   }
@@ -159,7 +166,8 @@ export class Control {
     const play = S.phase === 'play', set = S.phase === 'setpiece' || S.phase === 'kickoff', mag = Math.min(1, hypot(I.mx, I.mz)); this.hand.feel(S.now, I.mx, I.mz); this.lastAim = this.hand.mz / Math.max(1, hypot(this.hand.mx, this.hand.mz)); this.will.step(dt, p, I.mx, I.mz, play && (o ?? b.target)?.team !== t);
     const k = S.pk; if (k && (set ? S.set?.kind === 'penalty' : play && k.gk.team === t && !k.gone && k.t < 0.25)) { this.mark(dt, I, k); return; }
     if ((!play && !set) || (S.so && !(set && S.set?.team === t))) { this.charging = ''; this.charge = 0; return; }
-    this.spend(); if (this.buf && b.target !== p && (this.buf.t -= dt) <= 0) this.buf = null; this.listen();
+    this.spend(); if (this.buf?.again && (this.buf.by !== p || (o && o !== p) || forBall(I) || I.tackle.pressed || I.slide.pressed || I.change.pressed || I.dummy.pressed)) this.buf = null;
+    if (this.buf && (b.target !== p || this.buf.again) && (this.buf.t -= dt) <= 0) this.buf = null; this.listen();
     if (o && o.team !== t) this.theirs(o); if (o && o === p) this.mineAt = S.now; this.expect(p); if (I.tackle.pressed) this.stale = !this.duels(p, I) && (this.late || this.robbed(I) || (!o && b.target === p)); else if (!I.tackle.down) this.stale = false;
     if (REACHES[p.state] || (this.foeAt === S.now && (I.slide.pressed || (I.tackle.down && !this.stale)))) this.tried = S.now;
     if (play) {

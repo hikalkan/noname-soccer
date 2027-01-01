@@ -2,7 +2,7 @@
 // Gerçek klavye ve kumanda (Controls), gerçek maç (Sim, hep 1/60 s). Sayılar 60 Hz kare; 0 = tuşun okunduğu kare. "a/b/c" = ortanca / onda dokuzu / en kötüsü, tek sayı = hepsi aynı.
 // giriş = basış → oyun komutu aldı; hareket = bırakış → beden vuruşa geçti; dönüş = kalçanın gerektirdiği en kısa süre; topa = topa yetişme; gecikme = bu ikisiyle açıklanamayan bekleme; çıkış = bacak salındı → top ayaktan ayrıldı
 // 1 hücum komutları  2 ok ve depar  3 top gelmeden hazır edilen komut, son anda dönen ok  4 parmakların kalkış sırası, kısacık dokunuş  5 savunma  6 top sahibi değişirken  7 kayarak kazanılan top  8 gecikmeli gözle oynanan maçlar  9 topu tutan kaleci ve Q
-// Kırmızı yalnız mantık hatasıdır: süreler için sınır yok, tasarlanmış iptaller hata sayılmaz. Maçlarda yutulan basış eski tanımıyla da sayılır: ondan yalnız yutulmadığı kanıtlanan (komutu arkadaş oynadı, ya da kaleciye Q ve tuşsuz ikiz maç aynı) düşer. Vuruşa dönen savunma basışı da öyle: yalnız tuşsuz ikiz maçta da aynı karede aynı vuruş çıkıyorsa düşer. Her örneğin adı onu yeniden oynatır (son satırlara bakın). Kırmızı varsa çıkış kodu 1
+// Kırmızı yalnız mantık hatasıdır: süreler için sınır yok, tasarlanmış iptaller hata sayılmaz. Maçlarda yutulan basış eski tanımıyla da sayılır: ondan yalnız yutulmadığı kanıtlanan (komutu arkadaş oynadı, ya da kaleciye Q ve tuşsuz ikiz maç aynı) düşer. Vuruşa dönen savunma basışı da öyle: yalnız tuşsuz ikiz maçta da aynı karede aynı vuruş çıkıyorsa düşer. Topu yeni kaptıranın hamlesi de: ham sayısı hep yazılır, ondan yalnız tuşsuz ikiz sahnesi son kareye kadar aynı olan düşer. Her örneğin adı onu yeniden oynatır (son satırlara bakın). Kırmızı varsa çıkış kodu 1
 import { Controls, KEYS, PAD } from '../src/core/input.ts';
 import { Rng } from '../src/core/math.ts';
 import { Sim } from '../src/game/sim.ts';
@@ -85,7 +85,7 @@ function owed(run: Row[], twin: Row[]): { t: number; why: string } {
   for (let t = 0; t < run.length; t++) { const why = (Object.keys(run[t]) as (keyof Row)[]).find((k) => run[t][k] !== twin[t]?.[k]) ?? (run[t].komut && 'komut'); if (why) return { t, why }; }
   return { t: -1, why: run.at(-1)?.vurus ? '' : 'vuruş yok' };
 }
-interface Order { def?: boolean; /** ok, basıştan beri geçen kareye göre */ way?: (t: number) => Way; limit?: number; /** ilk tepkiden sonra bu kadar kare daha oynanır */ after?: number }
+interface Order { def?: boolean; /** ok, basıştan beri geçen kareye göre */ way?: (t: number) => Way; limit?: number; /** ilk tepkiden sonra bu kadar kare daha oynanır */ after?: number; /** her karenin sonunda bakar */ watch?: () => void }
 /** Tuşa basar, `hold` kare tutar (0 = iki kare arasında dokunuş) ve olanı yazar */
 function command(g: Game, me: Pl, cmd: Cmd, hold: number, o: Order = {}): Take {
   const { S } = g, T = blank(), def = !!o.def, plays = !def && cmd !== 'Q'; let why = silent(S, me, cmd, def), swing = -1, turn = 0, rest = 0, own = 0, had = false, came = -1, was = me.state, stop = o.limit ?? hold + 100; film?.splice(0, film.length - 2);      // basıştan öncesinden iki satır yeter
@@ -94,7 +94,7 @@ function command(g: Game, me: Pl, cmd: Cmd, hold: number, o: Order = {}): Take {
     const k = me.kick, waits = k && !k.done && me.t < 0; if (waits) {
       const open = OPEN[k.kind] ?? 1.5, off = k.heel ? 0 : Math.abs(wrap(me.aim - me.face)); if (!T.legit && !turn && !rest) T.legit = Math.ceil((Math.max(0, off - open) / SPIN) * 60); if (off > open) turn++; else if (hyp(S.ball.x - me.x, S.ball.z - me.z) > 0.9 || S.ball.y > 0.6) T.reach++; else rest++;
     }
-    const man = S.ctrl; g.step(); if (!t && def && g.ev.some((e) => e.e === 'beat')) why = 'o karede çalım yedi'; const c = S.me, b = S.ball, mine = b.owner === me; if (t >= hold && c.buf) T.kept = t - hold; if (t >= hold && mine && me.state === 'move') own++;
+    const man = S.ctrl; g.step(); o.watch?.(); if (!t && def && g.ev.some((e) => e.e === 'beat')) why = 'o karede çalım yedi'; const c = S.me, b = S.ball, mine = b.owner === me; if (t >= hold && c.buf) T.kept = t - hold; if (t >= hold && mine && me.state === 'move') own++;
     if (me.kick && T.go < 0) { T.start = t; T.go = Math.max(0, t - hold); T.az = me.kick.az * g.d; T.to = name(me.kick.target); } if (me.kick && me.t >= 0 && swing < 0) swing = t;
     const begun = me.state !== was ? me.state : ''; was = me.state; if (begun === 'charge' || begun === 'slide' || begun === 'trick') { T.kind ||= begun; if (begun !== (def ? (cmd === 'D' ? 'charge' : 'slide') : cmd === 'Q' ? 'trick' : '')) T.odd.push(begun); }
     if (def && cmd === 'Q' && S.ctrl !== man) T.kind ||= 'man'; if (def && cmd === 'D' && c.hunts) T.kind ||= 'hunt'; if (!def && T.out < 0 && !me.kick && (b.owner?.team ? t >= hold : had && !mine && !c.buf && !c.charging) && !g.ev.some((e) => e.e === 'kick' && e.p === me)) { own = 0; break; } if (mine && !had) { had = true; came = t; }      // top gitti: gerisi bu komutun işi değil
@@ -155,6 +155,20 @@ function turnover(what: string, dev: string, seed: number, till?: number) {
   else { g = new Game(dev as Dev, way, seed); me = g.put(8, 0, 0); const foe = g.put(20, 1.3, 0.2, 180, 0, true); g.give(me); hit = () => g.S.ball.owner === foe; each = () => { if (g.n === 6 + (seed % 5)) g.give(foe); }; }
   const x = when(g, till ?? 60, till === undefined ? hit : () => false, each); return { g, me, x };
 }
+
+/** Topu kaptıranın basışı ve hiç basmayan ikizi, ikisi de basıştan sonra 100 kare. `did` ve `twin` = başlayan hamleler: kaçıncı karede, maç saatiyle ne zaman, ne, o anda iki adamın ve topun yeri. `apart` = bütün sahanın (row) ilk ayrıldığı kare, -1 = son kareye kadar aynı.
+ *  `forgets` = oyun topun az önce onda olduğunu unutur (Control.late): o zaman basış gerçekten hamledir, ve ikiz bunu görmek zorundadır */
+function robbery(id: string, forgets = false): { T: Take; did: string[]; twin: string[]; apart: number } {
+  const [, what, c, after, dev, no] = id.split('/'), x = rehearse(`${what} ${dev} ${no}`, () => turnover(what, dev, +no * 7).x), film0 = film;
+  const go = (on: boolean) => {
+    film = on ? film0 : null; const { g, me } = turnover(what, dev, +no * 7, x + +after), { S } = g, rows: string[] = [], acts: string[] = [], foe = S.ball.owner; let was = me.state; if (forgets) Object.assign(S.me, { mineAt: -9 });
+    const watch = () => { rows.push(JSON.stringify(row(g, me.id))); if (me.state !== was && /^(charge|slide|trick|kick)$/.test(me.state)) acts.push([rows.length - 1, S.tick, me.state, me.clip, ...[me, foe ?? me, S.ball].flatMap((q) => [q.x, q.z])].join(' ')); was = me.state; };
+    let T = blank(); if (on) T = command(g, me, c as Cmd, 4, { def: true, limit: 100, watch }); else for (let i = 0; i < 100; i++) { g.step(); watch(); } film = film0; return { T, rows, acts };
+  };
+  const twin = go(false), run = go(true); return { T: run.T, did: run.acts, twin: twin.acts.slice(0, run.acts.length), apart: run.rows.findIndex((r, i) => r !== twin.rows[i]) };
+}
+/** basışın hiçbir payı yok: aynı hamle tuşsuz da aynı karede, aynı yerde başlıyor ve saha hiç ayrılmıyor */
+const unasked = (r: ReturnType<typeof robbery>) => !!r.did.length && r.apart < 0 && r.did.join() === r.twin.join();
 
 const FAMILIES: Record<string, Family> = {
   // komut ve hücum yönündeki ok aynı karede iner; yüzü kaleye, kenara ya da kendi kalesine
@@ -301,6 +315,8 @@ const nods = real(all('kafa')); console.log(`  tuşsuz da vurulan kafada D'nin p
 
 head(`6. TOP SAHİBİ DEĞİŞİRKEN  (${SEEN} kareden önce kimse değişikliği göremez)`); const roles = real(all('rol')), blind = (T: Take, i: number) => +arg(T, i) + 1 < SEEN;
 for (const [k, L] of split(roles, 1, 2)) console.log(`  ${k.padEnd(12)} ${[...split(L, 3)].map(([g, M]) => `+${g}: ${tally(M.map((T) => (T.out >= 0 ? T.kind : T.kind || 'sessiz')))}`).join(' | ')}`);
+const snatched = roles.filter((T) => arg(T, 1) === 'kaptirdim'), raw = snatched.filter((T) => blind(T, 3) && T.kind), alone = new Map(raw.map((T) => [T.id, robbery(T.id)])), /** basıştan gerçekten doğan hamleler: görülerek basılan ve oyunun topu unuttuğu */ meant = [...snatched.filter((T) => !blind(T, 3)).map((T) => ({ id: T.id, ...robbery(T.id) })), ...snatched.filter((T) => blind(T, 3)).map((T) => ({ id: T.id, ...robbery(T.id, true) }))].filter((r) => r.T.kind);
+console.log(`  kaptirdim, görülmeden basılıp sonra hamle çıkan (ham) ${raw.length}/${snatched.filter((T) => blind(T, 3)).length}: ${tally([...alone.values()].map((r) => (unasked(r) ? 'tuşsuz ikizi de aynı karede aynı hamleye çıkıyor ve hep aynı' : `TUŞUN PAYI VAR, ${r.apart}. karede ayrılıyor`)))}${raw.length ? `; basıştan hamleye ${dist([...alone.values()].map((r) => parseInt(r.did[0])))} kare` : ''}`); for (const [id, r] of [...alone].slice(0, 2)) console.log(`    ${id}: tuşla [${r.did.join(' | ')}] tuşsuz [${r.twin.join(' | ')}]  (kare, maç adımı, eylem, çizim, ben x z, rakip x z, top x z)`);
 const cutOff = real(all('kesik')); for (const [k, L] of split(cutOff, 1, 3)) console.log(`  gelen pas kesildi, ${k.padEnd(6)} ${[...split(L, 2)].map(([g, M]) => `+${g}: ${tally(M.map((T) => T.odd[0] ?? 'sessiz'))}`).join(' | ')}`);
 
 head('7. KAYARAK KAZANILAN TOP'); const slides = real(all('kayma'));
@@ -336,7 +352,7 @@ for (const [k, L] of split(keepers, 1, 2)) console.log(`  ${k.padEnd(10)} ${Stri
 head('MANTIK KURALLARI');
 rule('hücum komutu top ayaktayken yutulmaz', [...attack, ...early], (T) => T.mute); rule('hücum komutu başka bir eyleme dönüşmez', [...attack, ...early, ...taps], (T) => !!T.odd.length); rule('en kısa dokunuş da duyulur', taps, (T) => !!T.lost);
 rule('ok düğmeyle birlikte ya da az önce kalkınca, ya da o karede dönünce hedef değişmez', lifts.filter((T) => arg(T, 2) !== '-6'), strays);
-const late = (what: string) => roles.filter((T) => arg(T, 1) === what && blind(T, 3)); rule('kendi hamlesi topu sökmüşken yinelenen hamle vuruşa dönmez', late('hamle'), (T) => T.out >= 0); rule('rakibin yeni çıkan pasına karşı basılan hamle vuruşa dönmez', late('pas'), (T) => T.out >= 0); rule('topu yeni kaptıranın şut basışı hamleye dönmez', late('kaptirdim'), (T) => !!T.kind);
+const late = (what: string) => roles.filter((T) => arg(T, 1) === what && blind(T, 3)); rule('kendi hamlesi topu sökmüşken yinelenen hamle vuruşa dönmez', late('hamle'), (T) => T.out >= 0); rule('rakibin yeni çıkan pasına karşı basılan hamle vuruşa dönmez', late('pas'), (T) => T.out >= 0); rule('topu yeni kaptıranın şut basışı hamleye dönmez', late('kaptirdim'), (T) => !!T.kind && !unasked(alone.get(T.id)!)); rule('tuşsuz ikiz, kaptırılan topta tuştan doğan hamlenin farkını görür', meant.map((r) => ({ ...r.T, id: r.id })), (T) => meant.some((r) => r.id === T.id && unasked(r)));
 rule('topu yeni sökmüşken yinelenen A vuruşa dönmez', slides.filter((T) => arg(T, 1) === 'A' && blind(T, 2)), (T) => T.out >= 0); rule('kayarken hazır edilen S ve D top gelince yutulmaz', slides.filter((T) => 'SD'.includes(arg(T, 1)) && (T.out >= 0 || T.mute)), (T) => T.mute);
 rule("kayan adamın S ve D'sini topu alan arkadaş oynar, yutulmaz ve başka eyleme dönmez", played, (T) => T.mute || !!T.odd.length); rule('gelen pası rakip yeni kesmişken basılan şut, pas ve orta hamleye dönmez', cutOff.filter((T) => blind(T, 2)), (T) => T.odd.some((k) => k === 'charge' || k === 'slide'));
 rule('kaleciye Q çalım başlatmaz, topu ondan ayırmaz', keepers, (T) => !!T.odd.length); rule('kaleciye Q başka komutu yutmaz, hiçbir şeyi değiştirmez', keepers, (T) => T.x >= 0);
