@@ -1,1 +1,0 @@
-export{t as World}from"./world-C3cf-q69.js";
