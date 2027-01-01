@@ -77,7 +77,7 @@ class Net {
   /** a key down for n steps, and what comes of it */ push(seat: Seat, dev: Dev, key: string, n = 4, after = 20) { const D = this.desks[seat]; D.press(dev, key, true); this.steps(n); D.press(dev, key, false); this.steps(after); return this.saw; }
 }
 /** attack and defence on keys of their own */
-const KEY: Record<Dev, Record<'trick' | 'switch' | 'pass' | 'through' | 'shoot' | 'lob' | 'tackle' | 'slide', string>> = { kb: { trick: 'KeyF', switch: 'KeyQ', pass: 'KeyS', through: 'KeyW', shoot: 'KeyD', lob: 'KeyA', tackle: 'KeyD', slide: 'KeyA' }, pad: { trick: '5', switch: '4', pass: '0', through: '3', shoot: '1', lob: '2', tackle: '1', slide: '2' } };
+const KEY: Record<Dev, Record<'trick' | 'switch' | 'pass' | 'through' | 'shoot' | 'lob' | 'tackle' | 'slide', string>> = { kb: { trick: 'KeyF', switch: 'KeyQ', pass: 'KeyS', through: 'KeyW', shoot: 'KeyD', lob: 'KeyA', tackle: 'KeyD', slide: 'KeyA' }, pad: { trick: '5', switch: '4', pass: '2', through: '3', shoot: '1', lob: '0', tackle: '1', slide: '0' } };
 const apart = (B: Binds, dev: Dev) => { if (dev === 'pad') B.choose('pad', 'classic'); else { B.part('kb', true); B.assign('kb', 'trick', KEY.kb.trick); } };
 
 // ------------------------------------------------------------------
@@ -110,8 +110,8 @@ for (const seat of SEATS) {
   const N = new Net(), D = N.desks[seat], foe = (1 - seat) as Seat, name = seat ? 'katılan' : 'kuran', place = () => N.desks.map((x) => x.S.people.all.map((c) => c.man.x)); apart(D.B, 'pad'); D.B.setTilt('dead', 0.4); D.B.setTilt('full', 0.7); D.B.choose('pad', 'modern', 1); D.w!.wear(); N.steps(4);
   const runs = (go: (on: boolean) => void) => { N.stage(foe); const was = place(); go(true); N.steps(30); const now = place(); go(false); N.steps(6); return now.map((L, i) => [L[seat] - was[i][seat], Math.abs(L[foe] - was[i][foe])]); }, right = runs((on) => D.press('kb', 'ArrowRight', on)), left = runs((on) => { D.pad.axes[0] = on ? -1 : 0; });
   check(`${name}: → sağa, çubuk sola koşturur, yalnız kendi adamını, iki uçta da`, right.every(([mine, his]) => mine > 1 && his < 0.3) && left.every(([mine, his]) => mine < -1 && his < 0.3), [...right, ...left].map((x) => x.map((v) => v.toFixed(1)).join('/')).join(' '));
-  const feel = () => { D.pad.axes[0] = 0.35; N.steps(4); const slow = N.desks.map((x) => x.s.given[seat].mx); D.pad.axes[0] = 0.7; N.steps(4); const fast = N.desks.map((x) => x.s.given[seat].mx); D.pad.axes[0] = 0; N.steps(4); return slow.every((v) => !v) && fast.every((v) => v === 1); }, hard = () => { N.stage(seat); return N.push(seat, 'pad', '0', 26, 20).split(', ')[0]; };
-  const before = feel(), long = hard(); D.w!.back(); N.steps(4); check(`${name}: çubuk ve uzun A bu bilgisayardaki P1 düzeninden`, before && long === `${P(seat)} pass`, long); const again = hard(); check(`${name}: maçta F3 kapanınca düzen, uzun pas ve ölü bölge aynı kalır`, feel() && again === `${P(seat)} pass` && !D.C.seats[0].hold && D.C.seats[0].dead === 0.4, again);
+  const feel = () => { D.pad.axes[0] = 0.35; N.steps(4); const slow = N.desks.map((x) => x.s.given[seat].mx); D.pad.axes[0] = 0.7; N.steps(4); const fast = N.desks.map((x) => x.s.given[seat].mx); D.pad.axes[0] = 0; N.steps(4); return slow.every((v) => !v) && fast.every((v) => v === 1); }, hard = () => { N.stage(seat); return N.push(seat, 'pad', KEY.pad.pass, 26, 20).split(', ')[0]; };
+  const before = feel(), long = hard(); D.w!.back(); N.steps(4); check(`${name}: çubuk ve uzun X bu bilgisayardaki P1 düzeninden`, before && long === `${P(seat)} pass`, long); const again = hard(); check(`${name}: maçta F3 kapanınca düzen, uzun pas ve ölü bölge aynı kalır`, feel() && again === `${P(seat)} pass` && !D.C.seats[0].hold && D.C.seats[0].dead === 0.4, again);
   N.stage(seat); D.pad.set(1, true); N.steps(8); D.w!.back(); N.steps(6); const loose = N.desks.every((x) => !x.s.given[seat].shoot.down); D.pad.set(1, false); N.steps(6); check(`${name}: F3 açılırken basılı kalan tuş takılı kalmaz`, loose);
 }
 
@@ -136,7 +136,7 @@ head('5. TUŞ ŞERİDİ');
   /** what stands on the strip of this one; `run` = whose man could let a pass run on */ const strip = (C: Controls, B: Binds, S: Sim, w: Wires, seat: number, mode: 'att' | 'def', run = -1) => { const hud = new Hud(new El() as unknown as HTMLElement, B), my = hud as unknown as { ht: El; offer: { seat: number } }; hud.seat = seat; hud.people('versus'); my.offer.seat = run; hud.hints(S.people.all.map((c, i) => ({ pad: w.onPad(c, i), mode: seat < 0 || c.seat === seat ? mode : '' }))); return plain(my.ht.innerHTML); };
   for (const seat of SEATS) {
     const N = new Net(), D = N.desks[seat], name = seat ? 'katılan' : 'kuran'; apart(D.B, 'pad'); apart(D.B, 'kb'); D.B.choose('pad', 'modern', 1); D.B.put('pad', 'change', '7', 1); D.B.put('pad', 'dummy', '10', 1); D.w!.wear(); D.pad.axes[0] = 1; N.steps(4); D.pad.axes[0] = 0; N.steps(4); const say = (mode: 'att' | 'def', run?: number) => strip(D.C, D.B, D.S, D.w!, seat, mode, run), att = say('att'), def = say('def'), chip = say('att', seat);
-    check(`${name}: kumandada kendi P1 düzeni yazar, ayrı duran P2 düzeni değil`, att === `${P(seat)} [A]Pas [Y]Ara pası [B]Şut [X]Orta [RB]Çalım [RT]Depar` && def === `${P(seat)} [B]Bas, omuz at [X]Kay [LB]Oyuncu değiştir [RT]Depar`, `${att} · ${def}`); check(`${name}: arkaya bırakma da kendi tuşuyla, arkadaşınki yazılmaz`, chip.includes(`${P(seat)} [R3]Pas gelirken`) && !say('att', 1 - seat).includes('Pas gelirken'), chip);
+    check(`${name}: kumandada kendi P1 düzeni yazar, ayrı duran P2 düzeni değil`, att === `${P(seat)} [X]Pas [Y]Ara pası [B]Şut [A]Orta [RB]Çalım [RT]Depar` && def === `${P(seat)} [B]Bas, omuz at [A]Kay [LB]Oyuncu değiştir [RT]Depar`, `${att} · ${def}`); check(`${name}: arkaya bırakma da kendi tuşuyla, arkadaşınki yazılmaz`, chip.includes(`${P(seat)} [R3]Pas gelirken`) && !say('att', 1 - seat).includes('Pas gelirken'), chip);
     D.press('kb', 'ArrowUp', true); D.press('kb', 'ArrowUp', false); N.steps(2); const kb = say('att') + ' · ' + say('def'); check(`${name}: klavyeye dokununca klavyesi yazar`, /\[S\]Pas .*\[F\]Çalım .* · .*\[Q\]Oyuncu/.test(kb), kb);
     // the button that is named is the one that does it
     const does = (key: string, side: Seat) => { N.stage(side); return N.push(seat, 'pad', key); }; check(`${name}: şeritte yazan tuş sahada o işi yapar`, does('5', seat) === `${P(seat)} trick` && does('4', (1 - seat) as Seat) === `${P(seat)} man`);
@@ -159,13 +159,13 @@ head('7. HER İŞ SAHADA, İKİ DÜZENDE');
 /** What everybody has to be able to do, as it is seen on the pitch, and what his key for it means. Every match has dice of its own and may never give him the chance (session.ts): here he gets it every time, whatever the dice say */
 const JOBS = [['pass', 'pass'], ['through', 'through'], ['shot', 'shoot'], ['trick', 'trick'], ['slide', 'slide'], ['man', 'switch']] as const;
 for (const own of [false, true]) {
-  const N = new Net(); if (own) for (const D of N.desks) { apart(D.B, 'kb'); apart(D.B, 'pad'); D.w!.wear(); } N.steps(4);
+  const N = new Net(); if (own) for (const D of N.desks) { apart(D.B, 'kb'); D.B.choose('pad', 'modern'); D.w!.wear(); } N.steps(4);
   for (const dev of ['kb', 'pad'] as const) for (const seat of SEATS) {
     const me = P(seat), did = JOBS.map(([job, act]) => {
       const { key, hold } = N.desks[seat].B.find(dev, act), guards = act === 'slide' || act === 'switch'; N.stage((guards ? 1 - seat : seat) as Seat, act === 'shoot' ? 30 : 0); N.steps(14);      // he has to have seen it first: see BLIND in control.ts
       const came = N.push(seat, dev, key, hold ? 24 : act === 'shoot' ? 12 : 4, 40), want = `${me} ${job}${act === 'pass' || act === 'through' ? `, ${me} man` : ''}`; return { ok: came === want, text: `${key}${hold ? ' basılı' : ''} → ${came || 'hiçbir şey'}` };      // with a pass he goes on as the one it is for
     });
-    check(`${me}, ${dev === 'kb' ? 'klavye' : 'kumanda'}, ${!own ? 'varsayılan' : dev === 'kb' ? 'ayrı tuşlar' : 'klasik'}: altı işi de kendi tuşuyla yapar, iki uçta aynı`, did.every((x) => x.ok), did.map((x) => x.text).join(' · '));
+    check(`${me}, ${dev === 'kb' ? 'klavye' : 'kumanda'}, ${!own ? 'varsayılan' : dev === 'kb' ? 'ayrı tuşlar' : 'modern'}: altı işi de kendi tuşuyla yapar, iki uçta aynı`, did.every((x) => x.ok), did.map((x) => x.text).join(' · '));
   }
 }
 

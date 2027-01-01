@@ -2,7 +2,7 @@
 // Her basış gerçek yoldan gider: tuş ya da düğme → Controls.poll → Sim.step. Karşılıklı maçlardan alınan bir an iki kez yaşanır: aynı kişi, aynı an, aynı parmaklar, yalnız elindeki aygıt başka.
 // Zarlar oyunun kendi zarlarıdır. İki koşu aygıt yüzünden ayrılmadıkça sayı sayı aynı kalır, o yüzden kesin komutlarda sınır sıfırdır ve hiçbir tohuma bağlı değildir.
 // 1 tuştan komuta  2 kesin komutlar  3 iki anlamlı tuşlar  4 yön krizi ve çubuk  5 P1 - P2  6 bütün maçlar  7 maç ortasında aygıt  8 aynı takım
-// Kesin = tuşun o anda tek anlamı var. İki anlamlı = topa ve rakibe başka şey diyen tuş: klavyede D şut ve hamle, A orta ve kayma; kolda A pas ve hamle, X şut ve kayma.
+// Kesin = tuşun o anda tek anlamı var. İki anlamlı = topa ve rakibe başka şey diyen tuş: klavyede D şut ve hamle, A orta ve kayma; Klasik kolda B şut ve hamle, A orta ve kayma.
 // KIRMIZI: kesin komutta tek bir fark, görülemeyecek kadar yeni bir değişiklikte ters anlam, ya da şansın Z katını aşan üstünlük; çıkış kodu 1.
 // FARK: iki anlamlı tuş ya da çubuk iki aygıtta ölçülür biçimde başka davranır; sonda toplanır, çıkış kodunu değiştirmez. eş = fark şanstan ayrılmıyor
 import { Binds, type Dev } from '../src/core/binds.ts';
@@ -62,7 +62,18 @@ class Desk {
   key(code: string, on: boolean) { if (on === this.down.has(code)) return; if (on) this.down.add(code); else this.down.delete(code); this.heard[on ? 'keydown' : 'keyup']({ code, repeat: false, preventDefault() {} }); }
   private push(seat: number, button: number, on: boolean) { const p = this.pads[this.C.seats[seat].pad]; if (p) Object.assign(p.buttons[button], { pressed: on, value: +on }); }
   /** oyuncunun ayarındaki tuş: atama değişirse sınama da onunla değişir */
-  press(seat: number, act: Act, on: boolean) { const dev = this.dev(seat), { key } = this.B.find(dev, act, seat); if (dev === 'kb') this.key(key, on); else this.push(seat, +key, on); }
+  press(seat: number, act: Act, on: boolean) {
+    const dev = this.dev(seat);
+    // For a scripted Q press, use the matching shoulder button at the instant of the press.
+    // The player may have lost possession since the start of the run.
+    if (dev === 'pad' && act === 'change') {
+      if (!on || this.C.ball(seat)) this.press(seat, 'trick', on);
+      if (!on || !this.C.ball(seat)) this.press(seat, 'switch', on);
+      return;
+    }
+    const { key } = this.B.find(dev, act, seat);
+    if (dev === 'kb') this.key(key, on); else this.push(seat, +key, on);
+  }
   /** ok ve yön tuşu istenen yöne en yakın sekizde biri gösterir, çubuk tam o yönü */
   steer(seat: number, x: number, z: number) {
     const l = hyp(x, z), on = (a: number, b: number) => l > 0 && (x * a + z * b) / l > 0.38; if (this.dev(seat) === 'kb') { for (const [key, , a, b] of ARROWS) this.key(key, on(a, b)); return; }
@@ -203,6 +214,7 @@ const stand = (p: Pl, x: number, z: number, at: Spot) => Object.assign(p, { x, z
 function keys() {
   head('1. TUŞTAN KOMUTA  (P1 klavyede, P2 kolda, ikisinin parmakları aynı anda)');
   const D = new Desk('kp'), { C, B } = D, R = new Rng(5), acts = ['pass', 'shoot', 'lob', 'trick', 'dummy', 'tackle', 'slide', 'sprint'] as const, N = 160; let polls = 0, odd = '', heard = 0;
+  C.ball = () => true; // RB is a trick only with the ball.
   // basışlar milisaniyeyle verilir, 45 ile 400 arasında; ekran 30, 60 ve 144 Hz
   for (const hz of [30, 60, 144]) for (let i = 0; i < N; i++) {
     const cmd = acts[i % acts.length], a = (R.int(0, 7) * Math.PI) / 4, n = Math.max(1, Math.round((R.range(45, 400) / 1000) * hz)), k = (cmd === 'trick' ? 'change' : cmd) as BtnName; for (let t = 0; t < n + 4; t++) {
@@ -219,7 +231,7 @@ function certain() {
   head('2. KESİN KOMUTLAR  (klavye ile yön tuşlu kol: bütün saha, kare kare)');
   const WITH: Record<string, Order> = {
     'düz depar': turn(1, 0), '45° dönüş': turn(1, 1), '90° dönüş': turn(0, 1), 'geri dönüş': turn(-1, 0), 'durup omuzla saklama': (t, S, c) => (t < 6 ? { ...way(S, c, 1, 0), run: true } : REST),
-    'çalım': play('trick', 4, 1, 0), 'kısa pas': play('pass', 7, 0.5, 1), 'kanat pası': play('pass', 11, 0, -1), 'şut': strike(6, 28), 'plase': strike(6, 12), 'orta ve aşırtma': play('lob', 18, 1, -0.6), 'dönüp şut': strike(9, 24, [-0.3, 1]),
+    'çalım / oyuncu değiştir': play('change', 4, 1, 0), 'kısa pas': play('pass', 7, 0.5, 1), 'kanat pası': play('pass', 11, 0, -1), 'şut': strike(6, 28), 'plase': strike(6, 12), 'orta ve aşırtma': play('lob', 18, 1, -0.6), 'dönüp şut': strike(9, 24, [-0.3, 1]),
     'şut aldatması': (t, S, c) => ({ ...way(S, c, 1, t < 14 ? 0 : 1), cmd: held(t, 'shoot', 4, 9) || held(t, 'trick', 14, 4) }), 'pas dolarken dönen ok': (t, S, c) => ({ ...(t < 10 ? way(S, c, 1, 0.2) : way(S, c, 0, 1)), cmd: held(t, 'pass', 6, 9) }),
   }, COMING: Record<string, Order> = { 'yön vererek al': turn(0, 1), 'geriye al': turn(-1, 0.3), 'hazır pas': play('pass', 7, 0.6, 1, 2), 'hazır şut': strike(2, 14), 'dönüp hazır şut': strike(6, 16, [0, 1]), 'topu arkadaşa bırak': play('dummy', 4, 1, 0, 2) };
   const WITHOUT: Record<string, Order> = { 'topa depar': (_, S, c) => ({ ...toBall(S, c), run: true }), 'önünü kes, bekle': (t, S, c) => (t < 20 ? toBall(S, c) : REST), 'adam değiştir': (t, S, c) => ({ ...toBall(S, c), run: true, cmd: held(t, 'switch', 4, 4) }) };
@@ -323,7 +335,7 @@ function midway() {
   const lost = (D: Desk, seat: Side, then: (n: number) => void) => { const n = D.pull(seat); cuts++; if (!D.C.ready) stopped++; for (let i = 0; i < 10; i++) D.poll(0); then(n); D.C.rest(); }, pause = (D: Desk, seat: Side) => { D.show(seat, REST); D.poll(0); D.C.rest(); };
   const CASES: [string, Dev, (D: Desk, seat: Side) => void][] = [['kol koptu, geri takıldı', 'pad', (D, seat) => lost(D, seat, (n) => D.plug(n))], ['kol koptu, klavyeyle sürdü', 'pad', (D, seat) => lost(D, seat, () => D.C.keyboard(seat))], ['kol, durdurunca düğme kalktı', 'pad', pause], ['klavye, durdurunca tuş kalktı', 'kb', pause], ['klavye, pencere odağı yitirdi', 'kb', (D, seat) => { D.blur(seat); D.C.rest(); }]];
   const shots = CASES.map(([, dev, f]) => L.filter((m) => live(m, placed(m, dev), (t, S, c) => ({ ...goal(S, c), cmd: t < CUT ? held(t, 'shoot', 4, 40) : '' }), { steps: 45, before: cut(m, f) }).diary.did.some((d) => d.what === 'şut')).length); check('yarım kalan şut iki aygıtta da aynı sonuca varır', shots.every((n) => n === shots[0]), `sürerken kendiliğinden çıkan şut, ${N} anda: ${CASES.map(([name], i) => `${name} ${shots[i]}`).join(', ')}`);
-  const LATER: [string, Order][] = [['pas', play('pass', 7, 0.5, 1, 22)], ['şut', strike(22, 20)], ['çalım', play('trick', 4, 1, 0, 22)], ['dönüş', turn(0, 1, 22)]], odd: string[] = []; let n = 0;
+  const LATER: [string, Order][] = [['pas', play('pass', 7, 0.5, 1, 22)], ['şut', strike(22, 20)], ['çalım / oyuncu değiştir', play('change', 4, 1, 0, 22)], ['dönüş', turn(0, 1, 22)]], odd: string[] = []; let n = 0;
   for (const [i, m] of L.entries()) { const [name, order] = LATER[i % LATER.length], whole = live(m, 'pp', order); for (const [how, f] of CASES.slice(0, 2).map(([how, , f]) => [how, f] as const)) { const at = parted(whole.marks, live(m, 'pp', order, { before: cut(m, f) }).marks); n++; if (at >= 0) odd.push(`${name}, ${how}, ${m.id}: ${at}. karede`); } }
   check('kopan kol oyunu o karede durdurur', stopped === cuts, `${stopped}/${cuts}`); check('aygıt değişince maç hiç durmamış gibi sürer; sonraki pas, şut, çalım ve dönüş aynıdır', !odd.length, `${n} koşu, ayrılan ${odd.length}${odd.length ? `; ${odd.slice(0, 3).join(' | ')}` : ''}`);
   const D = new Desk('pp'), [a, b] = D.C.seats; D.show(0, { x: 1, z: 0, run: true, cmd: 'tackle' }); for (let i = 0; i < 9; i++) { D.poll(); D.C.used(); } const was = JSON.stringify(a.I); lost(D, 1, () => D.C.keyboard(1)); D.poll(0); check('ötekinin kolu kopunca eldeki düğme, süresi ve yön durur', JSON.stringify(a.I) === was && a.pad === 0 && b.kb);

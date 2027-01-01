@@ -28,28 +28,28 @@ The game requires WebGL 2. If it fails to start, enable hardware acceleration in
 
 ## Controls
 
-These are the default bindings. You can [remap the actions with F2](#remap-controls-f2). The arrow keys, left stick and D-pad are fixed.
+The keyboard uses Modern and gamepads use Classic by default. You can [remap the actions with F2](#remap-controls-f2). The arrow keys, left stick and D-pad are fixed.
 
 | Attack | Keyboard | Gamepad |
 | --- | --- | --- |
 | Move and aim | Arrow keys | Left stick or D-pad |
-| Sprint | Hold E, Shift or Space | Hold RB, LT or RT |
-| Pass | S | A |
-| Through ball | W | Hold A |
-| Shoot | D | X or B |
-| Cross, lofted pass or chip | A | Y |
-| Trick | Q | LB |
-| Fake shot | Press Q while holding D | Press LB while holding X or B |
+| Sprint | Hold E, Shift or Space | Hold LT or RT |
+| Pass | S | X |
+| Through ball | W | Y |
+| Shoot | D | B |
+| Cross, lofted pass or chip | A | A |
+| Trick | Q | RB |
+| Fake shot | Press Q while holding D | Press RB while holding B |
 | Let a pass run through | R as the pass travels | R3 (click the right stick) as the pass travels |
 | Shield the ball | Release the arrow keys | Release the stick |
 
 | Defense | Keyboard | Gamepad |
 | --- | --- | --- |
 | Move | Arrow keys | Left stick or D-pad |
-| Sprint | Hold E, Shift or Space | Hold RB, LT or RT |
-| Shoulder challenge or standing tackle | Tap D | Tap A |
-| Press | Hold D | Hold A |
-| Slide tackle | A | X or B |
+| Sprint | Hold E, Shift or Space | Hold LT or RT |
+| Shoulder challenge or standing tackle | Tap D | Tap B |
+| Press | Hold D | Hold B |
+| Slide tackle | A | A |
 | Switch players | Q | LB |
 
 These match and menu shortcuts are fixed.
@@ -75,17 +75,17 @@ The **Layout** tab has separate settings for the keyboard and each player's game
 | Setting | What it does |
 | --- | --- |
 | Whose keys | Pick Keyboard, Gamepad P1 or Gamepad P2. A solo gamepad is P1. With two gamepads, the first is P1 and the second is P2. If P1 uses the keyboard, the only gamepad is P2. |
-| Layout | Modern uses the tables above. Classic is for gamepads only. Changing a binding creates a Custom layout. P2 uses P1's layout until you give P2 a separate one. |
+| Layout | Classic is the default gamepad layout. Choose Modern for the alternative bindings below. Changing a binding creates a Custom layout. P2 uses P1's layout until you give P2 a separate one. |
 | Attack and defence | Set them separately to give a button different jobs with and without the ball. The bindings tab then shows two columns. You can put tricks and player switching on different buttons. |
 | Long pass | Choose whether holding the gamepad pass button plays a through ball or a driven pass. Assign a dedicated through-ball button before choosing driven passes. |
 | Dead zone and full speed | Set how far you need to push the stick to start moving and reach full speed. |
 | Try the keys | The diagram highlights the button you press and its action. Press Start or Esc to finish. |
 
-#### Classic gamepad layout
+#### Modern gamepad layout
 
 | A | B | X | Y | LB | RB | LT or RT | R3 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Pass, hold for a driven pass | Shoot, challenge or press | Cross or slide tackle | Through ball | Switch player | Trick | Sprint | Let the pass run through |
+| Pass, hold for a through ball, challenge or press on defense | Shoot or slide tackle | Shoot or slide tackle | Cross | Trick or switch player | Sprint | Sprint | Let the pass run through |
 
 The arrow keys, Esc, P, L, M, N, Enter, Tab, Ctrl, Alt and F1–F12 are reserved, as are Start, Select and the D-pad. You can bind F. This guide uses the defaults throughout. If you change a binding, use your chosen button for that action.
 
@@ -147,9 +147,9 @@ To leave, pause and return to the main menu. Choose **Exercises** to switch dril
 - **First touch.** Hold a direction as the ball arrives to take it into space. Hold E to push it further ahead. Release the direction to keep it close. A hard pass, sharp turn or nearby opponent makes control harder.
 - **Sprinting.** With E held, touches are longer and less frequent. In open space your player knocks the ball ahead and chases it. To turn or stop, you need to catch up first, giving a defender a chance to step in. Release E a little before reaching an opponent, turning or shooting so you can bring the ball back under control.
 - **Shielding.** Release the direction to stop the ball under your sole. Your player puts their body between the ball and a nearby opponent, discouraging tackles. Use this briefly while waiting for support. After about two seconds standing still under pressure, your player stops tracking the defender and exposes the ball. When running shoulder to shoulder, steer into the opponent just before contact to absorb much of the impact.
-- **Tricks.** Press Q or LB. Steer sideways or diagonally relative to your run for a step-over and cut, or backward for a drag-back. In open space you get a roulette. Run straight at a defender for a body feint toward the open side. Against a charging opponent, you may knock the ball past one side and run around the other. A square stance with legs apart can trigger a nutmeg automatically. A rainbow flick needs speed, a stationary defender and both sides blocked.
+- **Tricks.** Press Q or RB. Steer sideways or diagonally relative to your run for a step-over and cut, or backward for a drag-back. In open space you get a roulette. Run straight at a defender for a body feint toward the open side. Against a charging opponent, you may knock the ball past one side and run around the other. A square stance with legs apart can trigger a nutmeg automatically. A rainbow flick needs speed, a stationary defender and both sides blocked.
 - **Timing.** Try a trick when a defender charges or reaches for the ball. A defender backing off and watching the ball is harder to fool. Repeated attempts teach the opposing team to anticipate tricks, especially after failures. Changing the trick doesn't reset this. On Medium and Hard, defenders may tackle just as the move ends. Give tricks a rest to make them effective again.
-- **Fake shots.** Hold D and press Q, or hold X or B and press LB. The player cancels the shot and takes the ball in the direction you're holding. This can beat a defender diving to block but rarely fools one who stays put. Even after releasing D, you can cancel with Q until the boot touches the ball.
+- **Fake shots.** Hold D and press Q, or hold B and press RB. The player cancels the shot and takes the ball in the direction you're holding. This can beat a defender diving to block but rarely fools one who stays put. Even after releasing D, you can cancel with Q until the boot touches the ball.
 
 ### Finishing
 
@@ -157,29 +157,29 @@ To leave, pause and return to the main menu. Choose **Exercises** to switch dril
 - **Balance.** Face the goal and settle your stride for a clean hit. Drifting sideways, running away from goal or taking a shoulder challenge costs power, accuracy and recovery time. The shot may go high. A pass wide across your body or behind you loses speed. A first-time touch on a hard pass also costs accuracy. If there's time, control the ball and turn first.
 - **One on one.** With no defender left, the keeper comes out to narrow the angle and reads your run. Switch to the opposite corner just before shooting to wrong-foot the keeper. If the keeper comes too far out, chip with A or square the ball with S to a free teammate.
 - **Headers, volleys and overhead kicks.** Shoot while the ball is high for a header or as it drops for a volley. In front of goal, press when the shrinking ring turns green. A late header is weak and inaccurate. You can aim until the ball reaches your forehead. Tap to head down, hold to head high or press S to nod it to a teammate. Close to goal with your back turned, your player may attempt an overhead kick.
-- **Diving headers.** Tap A or gamepad Y for a low cross and keep your central runner moving toward goal. Press D or gamepad X or B at least half a second before the ball arrives. If it passes a stride ahead, the runner dives for it. A ball to feet, a stationary runner or late input usually produces a volley attempt instead. Players won't dive into a crowd. A diving player stays down for about 1.5 seconds, so chase the rebound with someone else.
+- **Diving headers.** Tap A on the keyboard or gamepad for a low cross and keep your central runner moving toward goal. Press D or gamepad B at least half a second before the ball arrives. If it passes a stride ahead, the runner dives for it. A ball to feet, a stationary runner or late input usually produces a volley attempt instead. Players won't dive into a crowd. A diving player stays down for about 1.5 seconds, so chase the rebound with someone else.
 
 ### Storm
 
 **Build the meter.** Each opponent you take out of the play by passing or carrying the ball forward counts once per attack. Tricks, tackles, interceptions, blocks, passes that lead straight to shots and saves also count. First-time passes, one-twos and passes within three seconds of a good move count double. Try winning the ball, immediately playing W behind the defense and shooting early. Recycling possession at the back adds nothing. Conceding a goal gives your team a boost. The meter fills faster in the last two minutes and in extra time.
 
-**Take a Storm shot.** When **Storm ready!** appears, hold D or gamepad X or B until the shot bar passes halfway. You don't have to release in the green. Powerful volleys and overhead kicks also qualify. Headers, chips, short placed shots and canceled shots leave the meter full. Shoot from a central position for better accuracy. Storm is disabled in shootouts and training.
+**Take a Storm shot.** When **Storm ready!** appears, hold D or gamepad B until the shot bar passes halfway. You don't have to release in the green. Powerful volleys and overhead kicks also qualify. Headers, chips, short placed shots and canceled shots leave the meter full. Shoot from a central position for better accuracy. Storm is disabled in shootouts and training.
 
-**Other effects.** Once per full meter, a through ball that beats at least two opponents and lands ahead of a runner can travel a little faster. A balanced cross from the wing can bend more if you hold A or gamepad Y to half power. A clean shoulder challenge on the run or a running interception can trigger visual and sound effects without increasing your strength. These effects are automatic and unavailable under pressure, facing the wrong way, in the air or at set pieces. Only a Storm shot empties the meter.
+**Other effects.** Once per full meter, a through ball that beats at least two opponents and lands ahead of a runner can travel a little faster. A balanced cross from the wing can bend more if you hold A on the keyboard or gamepad to half power. A clean shoulder challenge on the run or a running interception can trigger visual and sound effects without increasing your strength. These effects are automatic and unavailable under pressure, facing the wrong way, in the air or at set pieces. Only a Storm shot empties the meter.
 
 ### Defending and goalkeeping
 
-- **Challenge or press.** Tap D or gamepad A alongside an opponent to use your shoulder or poke at a nearby ball. Shouldering from behind won't work. Hold the button to catch up, get alongside and lean in. You can also steer into the opponent when level. A second shoulder challenge in quick succession has less effect. A missed challenge leaves you off balance. Run clear to recover faster. A late tackle can draw a foul and a card.
-- **Against a stationary player.** A lunge from behind risks a foul. Hold D or gamepad A to move around the player and reach in when the ball is exposed.
+- **Challenge or press.** Tap D or gamepad B alongside an opponent to use your shoulder or poke at a nearby ball. Shouldering from behind won't work. Hold the button to catch up, get alongside and lean in. You can also steer into the opponent when level. A second shoulder challenge in quick succession has less effect. A missed challenge leaves you off balance. Run clear to recover faster. A late tackle can draw a foul and a card.
+- **Against a stationary player.** A lunge from behind risks a foul. Hold D or gamepad B to move around the player and reach in when the ball is exposed.
 - **Switching.** A small marker shows who you'll control next. Press Q or LB to switch, and press again quickly for another player. Automatic switching usually keeps you on the player you're deliberately moving to cut off a pass or track a runner. It can still switch if another player can stop an imminent threat or yours is out of the play.
 - **Cover.** As you press, a teammate stays a few meters behind on the goal side. Slow the attacker down first. On Medium and Hard the opponent may play into the gap if two defenders chase the same player. Keep one in the passing lane. On the wing, hold D to stay alongside. If beaten, check the marker and press Q to take over the covering defender.
-- **Loose balls and rebounds.** In midfield, tap D or gamepad A to shoulder for space in a footrace. Near either goal, D or gamepad X or B can queue a shot or clearance. Follow your shot and press just before reaching a rebound off the keeper or a defender. Pressing too early wastes the input. To clear off your own line, press A or D on the keyboard, or X or B on the gamepad.
+- **Loose balls and rebounds.** In midfield, tap D or gamepad B to shoulder for space in a footrace. Near either goal, D or gamepad B can queue a shot or clearance. Follow your shot and press just before reaching a rebound off the keeper or a defender. Pressing too early wastes the input. To clear off your own line, press A or D on the keyboard, or A or B on the gamepad.
 - **Keeper distribution.** Aim and press S to throw. The keeper punts if there's no safe throw. Press D to punt in the chosen direction. The keeper has eight seconds to release the ball.
 
 ### Set pieces and the final whistle
 
 - **Corners.** Aim at the near or far post as you see it on screen and press A to find a runner. Aim away from goal to target the penalty spot. With no direction, tap A for the near post or fill the bar for the far post. Tap S with no direction for a short corner, then cross or pass back. Runs start with the kick. The ring marks the target. Another teammate waits near the arc for a clearance.
-- **Keeper up!** If a team trails by one goal in added time with at most ten seconds left in the second half or second extra-time period, its keeper automatically joins a corner. Aim away from goal and press A or gamepad Y to target the keeper. You take control as the ball travels. Press D or gamepad X or B when the ring turns green to head it. The keeper can't use hands there. Once the opposition wins or clears the ball, the keeper runs back, leaving the goal exposed. If the opposing keeper comes up, win possession and try a shot from just beyond halfway. This applies at every difficulty and in two-player matches.
+- **Keeper up!** If a team trails by one goal in added time with at most ten seconds left in the second half or second extra-time period, its keeper automatically joins a corner. Aim away from goal and press A on the keyboard or gamepad to target the keeper. You take control as the ball travels. Press D or gamepad B when the ring turns green to head it. The keeper can't use hands there. Once the opposition wins or clears the ball, the keeper runs back, leaving the goal exposed. If the opposing keeper comes up, win possession and try a shot from just beyond halfway. This applies at every difficulty and in two-player matches.
 - **Free kicks.** Near goal, the camera moves behind the ball. Pick a corner with ← and →. The wall covers the near post. Tap D to curl over it, release early in the green for a faster, lower strike or release at the end of the green for a hard, straight shot toward the open corner. S passes short and A crosses. On indirect free kicks, D lays the ball off for a teammate to shoot.
 - **Penalties.** Aim with ← and →, hold D and release in the green to start the run-up. You can change direction until the last step. Show your corner too early and the keeper may read it. Switching at the last instant can cost accuracy. As the keeper, press ← or → at the strike. Dive too early and the taker can react. Dive too late and you won't reach it. Leave the direction neutral to stay central.
 - **Last chance.** When added time expires in the second half or second extra-time period with the teams level or one goal apart, an attack near goal or behind the defense can continue. **Last chance** and the attacking team appear below the score. Keep moving toward goal. One player can carry the ball for up to seven seconds and the whole move can last up to ten. The whistle goes if you stall, turn back, lose possession or put the ball out. You get one more shot at a rebound. No throw-ins, corners or goal kicks are taken after time expires. A penalty or one free kick within 40 meters of goal can still be taken.
@@ -204,7 +204,7 @@ On Medium and Hard, watch the opponent receiving the ball in cup, solo quick mat
 | The opponent trails late and pushes forward | Win the ball and play W into the space behind. |
 | The opponent leads late and sits deep to counter | Use the wings and protect possession in the middle. |
 
-On the default gamepad layout, hold A for the through ball you would play with W. On defense, A replaces D. Hold to press and tap to challenge.
+On the Classic gamepad layout, tap X to pass, hold X for a driven pass and press Y for a through ball. On defense, hold B to press or tap it to challenge.
 
 ## Local multiplayer
 
@@ -214,7 +214,7 @@ On the default gamepad layout, hold A for the through ball you would play with W
 - **Two gamepads.** Both players use gamepads in Auto mode. Press C or gamepad X to change the layout.
 - **Connecting.** Press a button on each gamepad so the browser can detect it. The screen tells you which player needs a device. The browser must recognize the standard gamepad mapping.
 - **Disconnects.** Play pauses. Reconnect the same gamepad or press a button on an unused one, then choose **Resume**. With two gamepads, the disconnected player can switch to the keyboard. If the other player already uses the keyboard, reconnect a gamepad.
-- **Passing in co-op.** Aim at your friend and tap S or gamepad A. Even at very close range, the pass goes to your friend if they're onside and nobody closer is in the same lane. Hold for a more distant target. Your friend controls the receiver and you keep running. While your friend has the ball, aim and press Q to switch to another teammate in that direction. To let a pass run through, the receiver presses R or R3. Take turns on set pieces and in shootouts.
+- **Passing in co-op.** Aim at your friend and tap S or gamepad X. Even at very close range, the pass goes to your friend if they're onside and nobody closer is in the same lane. Hold for a more distant target. Your friend controls the receiver and you keep running. While your friend has the ball, aim and press Q to switch to another teammate in that direction. To let a pass run through, the receiver presses R or R3. Take turns on set pieces and in shootouts.
 
 Each gamepad can have its own bindings. In two-player mode, pressing Select opens [Controls](#remap-controls-f2) for the gamepad that pressed it. In solo play you can use both the keyboard and a gamepad, and continue on the keyboard if the gamepad disconnects.
 

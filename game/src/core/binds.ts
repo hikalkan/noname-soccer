@@ -18,7 +18,7 @@ export type Why = '' | 'steer' | 'pause' | 'camera' | 'sound' | 'music' | 'confi
 export interface Change { why: Why; old: Key; swap: Slot | null; spare: Slot | null }
 /** The same for one half of a key. `gave` = who has another key because of it, and which. `long` = the through ball has given up its own button: it is the pass, held */
 export interface Move { why: Why; old: Key; gave: [Part, Key][]; long: boolean }
-/** Layouts to choose from: what the first person has (for the second one only), as the game comes, the pad of the football games of old, and his own one */
+/** P2 can follow P1. Each player can also pick a built-in layout or use custom keys. */
 export type Preset = 'same' | 'modern' | 'classic' | 'custom';
 /** where it is kept: takes the new text, if there is one, and returns what is there afterwards, null = nothing or not allowed */
 export type Memory = (text?: string) => string | null;
@@ -27,7 +27,7 @@ export const TILT = { dead: [0.05, 0.45], full: [0.6, 1], STEP: 0.05 } as const;
 
 type Layout = Readonly<Record<Key, readonly Act[]>>;
 const BASE: Record<Dev, Layout> = { kb: KEYS, pad: PAD as Layout };
-/** the main keys the game comes with. The pad has no button for the through ball: there it is a long pass */
+/** Combined bindings for Modern. Classic uses separate attack and defense actions instead. */
 const HOME: Record<Dev, Partial<Record<Slot, Key>>> = {
   kb: { pass: 'KeyS', through: 'KeyW', shoot: 'KeyD', lob: 'KeyA', change: 'KeyQ', sprint: 'KeyE', dummy: 'KeyR' },
   pad: { pass: '0', shoot: '2', lob: '3', change: '4', sprint: '5', dummy: '11' },
@@ -61,16 +61,33 @@ export function refusal(dev: Dev, key: Key): Why {
 }
 
 type Main = Record<Slot, Key>;
+function savedKey(dev: Dev, stored: unknown, slot: Slot): Key {
+  const v = stored && typeof stored === 'object' && Object.hasOwn(stored, slot) ? (stored as Record<string, unknown>)[slot] : null;
+  const key = typeof v === 'string' || typeof v === 'number' ? String(v) : '';
+  return key && !refusal(dev, key) ? key : '';
+}
 /** The main keys out of whatever was stored. What makes sense is kept; an action without a usable key gets its first one back or, if somebody else has it by now, the first one of that somebody */
 function restore(dev: Dev, stored: unknown): Main {
   const main = {} as Main, holder = (key: Key) => LIST[dev].find((s) => main[s] === key);
-  if (stored && typeof stored === 'object') for (const s of LIST[dev]) {
-    const v = Object.hasOwn(stored, s) ? (stored as Record<string, unknown>)[s] : null, key = typeof v === 'string' || typeof v === 'number' ? String(v) : ''; if (key && !refusal(dev, key) && !holder(key)) main[s] = key;
+  for (const s of LIST[dev]) {
+    const key = savedKey(dev, stored, s); if (key && !holder(key)) main[s] = key;
   }
   for (const s of LIST[dev]) if (!main[s]) { let key = HOME[dev][s]!; for (let h = holder(key); h; h = holder(key)) key = HOME[dev][h]!; main[s] = key; }      // ends: no two have the same key, and s has none
   return main;
 }
-const parse = (text: string | null): Record<string, unknown> => { try { const o = JSON.parse(text ?? ''); return o?.v === 1 ? o : {}; } catch { return {}; } };
+function parse(text: string | null): Record<string, unknown> {
+  try {
+    const data = JSON.parse(text ?? '');
+    if (data?.v === 2) return data;
+    if (data?.v !== 1) return {};
+    // v1 stored the Classic buttons instead of the preset name. Leave custom bindings alone.
+    const previous: Split = { ...CLASSIC, pass: '0', lob: '2', slide: '2' };
+    for (const pad of [data.set?.pad, data.set?.pad2]) {
+      if (pad?.hold === false && pad.free && equal(pad.free, previous)) pad.free = CLASSIC;
+    }
+    return data;
+  } catch { return {}; }
+}
 const bag = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {});
 
 // ------------------------------------------------------------------ attack and defence apart
@@ -87,12 +104,23 @@ interface Plan { main: Main; free: Split | null; hold: boolean }
 /** all of it for one device. `own` = the last layout he has made himself, as long as a ready-made one is on */
 interface Kit extends Plan { dead: number; full: number; own: Plan | null }
 const plan = ({ main, free, hold }: Plan): Plan => ({ main: { ...main }, free, hold });
-const first = (dev: Dev): Kit => ({ main: restore(dev, null), free: null, hold: true, dead: DEAD, full: FULL, own: null });
+const DEFAULT: Record<Dev, 'modern' | 'classic'> = { kb: 'modern', pad: 'classic' };
+const builtIn = (dev: Dev, preset = DEFAULT[dev]): Plan => ({ main: restore(dev, null), free: preset === 'classic' ? CLASSIC : null, hold: preset !== 'classic' });
+const first = (dev: Dev): Kit => ({ ...builtIn(dev), dead: DEAD, full: FULL, own: null });
 const near = (v: number, [least, most]: readonly [number, number]) => Math.round(Math.min(most, Math.max(least, v)) * 100) / 100;
-/** what is stored of it beside the main keys: only what is different from the first time. An older version of the game does not look at it and still finds its own part */
+/** The stored main keys describe the combined layout. Separate bindings and stick settings go beside them. */
 const packed = (K: Kit) => ({ ...(K.free && { free: K.free }), ...(!K.hold && { hold: false }), ...(K.dead !== DEAD && { dead: K.dead }), ...(K.full !== FULL && { full: K.full }), ...(K.own && { own: K.own }) });
-function unpackPlan(dev: Dev, main: unknown, o: Record<string, unknown>): Plan { const free = o.free && typeof o.free === 'object' ? mend(bag(o.free), parted(dev, restore(dev, null)), FREE[dev], (k) => !refusal(dev, k)) : null; return { main: restore(dev, main), free, hold: !(dev === 'pad' && free?.through && o.hold === false) }; }
-function unpack(dev: Dev, main: unknown, stored: unknown): Kit { const o = bag(stored), end = (k: 'dead' | 'full', home: number) => (typeof o[k] === 'number' && Number.isFinite(o[k]) ? near(o[k] as number, TILT[k]) : home); return { ...unpackPlan(dev, main, o), dead: end('dead', DEAD), full: end('full', FULL), own: o.own && typeof o.own === 'object' ? unpackPlan(dev, bag(o.own).main, bag(o.own)) : null }; }
+function unpackPlan(dev: Dev, main: unknown, o: Record<string, unknown>): Plan {
+  const free = o.free && typeof o.free === 'object' ? mend(bag(o.free), parted(dev, restore(dev, null)), FREE[dev], (k) => !refusal(dev, k)) : null;
+  const hold = !(dev === 'pad' && free?.through && o.hold === false);
+  return { main: restore(dev, main), free, hold };
+}
+function unpack(dev: Dev, main: unknown, stored: unknown): Kit {
+  const o = bag(stored);
+  const saved = (o.free && typeof o.free === 'object') || LIST[dev].some((s) => savedKey(dev, main, s));
+  const end = (k: 'dead' | 'full', home: number) => (typeof o[k] === 'number' && Number.isFinite(o[k]) ? near(o[k] as number, TILT[k]) : home);
+  return { ...(saved ? unpackPlan(dev, main, o) : builtIn(dev)), dead: end('dead', DEAD), full: end('full', FULL), own: o.own && typeof o.own === 'object' ? unpackPlan(dev, bag(o.own).main, bag(o.own)) : null };
+}
 
 export class Binds {
   /** the last change is in the memory; false = the browser keeps nothing, it lasts as long as the page */ kept = true;
@@ -117,7 +145,7 @@ export class Binds {
   }
   key(dev: Dev, act: Act, who = 0): Key { return this.find(dev, act, who).key; }
   /** does this key, as Controls.onKey tells it, only run and sprint? `who` has the pad it comes from */ steers(code: string, from: From, who = 0) { const a = from === 'kb' ? this.maps.kb[code] : this.fit(who).map[button(code)]; return !!a?.every((x) => x === 'sprint' || isWay(x)); }
-  /** is everything as the game came? */ fresh(dev: Dev, who = 0) { if (dev === 'pad' && who) return this.same; const K = this.kit(dev, who); return this.kind(dev, K) === 'modern' && K.dead === DEAD && K.full === FULL; }
+  /** is everything as the game came? */ fresh(dev: Dev, who = 0) { if (dev === 'pad' && who) return this.same; const K = this.kit(dev, who); return this.kind(dev, K) === DEFAULT[dev] && K.dead === DEAD && K.full === FULL; }
 
   /** this key for this action, from now on */
   put(dev: Dev, slot: Slot, key: Key, who = 0): Change {
@@ -147,7 +175,7 @@ export class Binds {
   /** another layout. The one he has made himself is not lost by that */
   choose(dev: Dev, to: Preset, who = 0) {
     const was = this.preset(dev, who); if (!this.has(dev, to, who) || was === to) return; if (to === 'same') { this.same = true; this.changed(); return; }
-    const K = this.edit(dev, who); if (to === 'custom') { if (K.own) { Object.assign(K, K.own); K.own = null; } } else { if (was === 'custom') K.own = plan(K); Object.assign(K, { main: restore(dev, null), free: to === 'classic' ? CLASSIC : null, hold: to !== 'classic' }); } this.changed();
+    const K = this.edit(dev, who); if (to === 'custom') { if (K.own) { Object.assign(K, K.own); K.own = null; } } else { if (was === 'custom') K.own = plan(K); Object.assign(K, builtIn(dev, to)); } this.changed();
   }
   /** A pass that is held is a through ball. Without a button for that one it has to be, or nobody could play it */
   long(who = 0) { return this.kit('pad', who).hold; } /** can it be something else? */ direct(who = 0) { return !!this.split('pad', who)?.through; }
@@ -163,7 +191,7 @@ export class Binds {
   private changed() { this.draw(); const text = this.text(); this.kept = this.memory(text) === text; for (const f of this.told) f(); }
   private text() {
     const { kb, pad, pad2 } = this.kits, set: Record<string, object> = {}, more = (k: string, o: object) => { if (Object.keys(o).length) set[k] = o; }; more('kb', packed(kb)); more('pad', packed(pad));
-    if (!this.same) set.pad2 = { main: pad2.main, ...packed(pad2) }; else if (this.kind('pad', pad2) !== 'modern' || pad2.own) set.pad2 = { same: true, main: pad2.main, ...packed(pad2) }; return JSON.stringify({ v: 1, kb: kb.main, pad: pad.main, ...(Object.keys(set).length && { set }) });
+    if (!this.same) set.pad2 = { main: pad2.main, ...packed(pad2) }; else if (this.kind('pad', pad2) === 'custom' || pad2.own) set.pad2 = { same: true, main: pad2.main, ...packed(pad2) }; return JSON.stringify({ v: 2, kb: kb.main, pad: pad.main, ...(Object.keys(set).length && { set }) });
   }
   private draw() { const fit = (who: number): Fit => { const K = this.kit('pad', who), { hold, dead, full } = K; return { map: this.map('pad', K) as PadMap, hold, dead, full }; }; this.maps = { kb: this.map('kb', this.kits.kb), pad: [fit(0), fit(1)] }; }
   private loose(dev: Dev, main: Main, slot: Slot): Key[] { const used = Object.values(main); return SPARE[dev].filter(([k, s]) => s === slot && !used.includes(k)).map(([k]) => k); }

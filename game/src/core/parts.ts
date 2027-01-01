@@ -11,8 +11,8 @@ export type Split = Readonly<Record<Part, string>>;
 export type When = 'ball' | 'guard' | 'always';
 export const WHEN: Readonly<Record<Part, When>> = { pass: 'ball', through: 'ball', shoot: 'ball', lob: 'ball', trick: 'ball', dummy: 'ball', tackle: 'guard', slide: 'guard', switch: 'guard', sprint: 'always' };
 
-/** the pad of the football games of old: A pass, B shot and press, X cross and slide, Y through ball, RB trick, LB another man, RT sprint */
-export const CLASSIC: Split = { pass: '0', through: '3', shoot: '1', lob: '2', trick: '5', dummy: '11', tackle: '1', slide: '2', switch: '4', sprint: '7' };
+/** Default gamepad: A cross and slide, B shot and press, X pass, Y through ball, RB trick, LB another man, RT sprint */
+export const CLASSIC: Split = { pass: '2', through: '3', shoot: '1', lob: '0', trick: '5', dummy: '11', tackle: '1', slide: '0', switch: '4', sprint: '7' };
 
 export const equal = (a: Split, b: Split) => PARTS.every((p) => a[p] === b[p]);
 /** can the two not be on one key? */

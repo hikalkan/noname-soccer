@@ -91,7 +91,7 @@ function home(l) {
   const trailer = `<button class="btn watch" data-trailer><span>${icon('play')} ${c.trailer}<b>1:00</b></span></button>`;
   const shots = ['hero','save','snow','champ'];
   const panels = ['run-'+voice, 'menu-'+voice, 'menucoop-'+voice, 'menuonline-'+voice, 'menutrain-'+voice];
-  const pad = [c.padTable[3],'RT','A','A · '+c.padTable[4],'X / B','Y','LB','LB','A','X / B','START'];
+  const pad = [c.padTable[3],'LT / RT','X','Y','B','A','RB','LB','B','A','START'];
   return `
 <section class="hero">
 <div class="film">
