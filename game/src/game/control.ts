@@ -20,6 +20,8 @@ import type { Btn, Duel, Input, Pl, PState } from './types.ts';
 import { screens, Will } from './will.ts';
 
 export type Want = 'shoot' | 'pass' | 'lob' | 'through';
+/** His presses for the ball that is on its way: when the one that counts and the last of them was, with which button and for which man, and how often he has changed his mind. See `ask` */
+interface Asked { at: number; last: number; k: Want | ''; man: Pl | null; turns: number }
 /** his side has the ball and he does not: further away from it than this he is out of the picture, metres */
 const LOST = 27;
 /** seconds nobody can have answered yet to what he has just been shown: a button pressed that soon was meant for the picture before */
@@ -40,6 +42,8 @@ const LEAD = { SOON: 2, CHOSE: 2, GIVEN: 2, SEEN: 0.4, LOOSE: 10 };
 const AGAIN = { FOR: 0.8, COST: 4 };
 /** A pass tapped before the ball is there goes where the arrow pointed then. Whoever turns the arrow right away already shows where he runs next, that is no other man; held for so many seconds, or once the arrow is TURN radians off, it is */
 const EARLY = { HELD: 0.35, TURN: 0.3 };
+/** seconds a press waits for a ball in the air (`buf`), so long the next one belongs to it; and a press that was no answer to that ball at all, see `asked` */
+const LASTS = 1.1, AGES = 99;
 /** Whom a button was meant for that means a challenge as well, see `duels`. Metres: a rival no further away than NEAR may be challenged, one further away than FAR nobody goes in on; up to GOAL from the goal line the ball comes first.
  *  From UP metres on, or when it climbs with LIFTED m/s, a ball is in the air: the same as in `aerials` of sim.ts. A pass no further away than FEET is as good as at his feet, and one further away than SLIDE no slide gets to: `slide` in sim.ts does not even turn to it, see `awaits` */
 const MEANT = { NEAR: 3, FAR: 10, GOAL: 20, UP: 0.75, LIFTED: 3.4, FEET: 2, SLIDE: 6 };
@@ -67,8 +71,8 @@ export class Control {
   /** when he last took his man with that button, or asked for the one the game had just given him; and when the game by itself gave him the very man it promised */ private picked = -9; private given = -9;
   /** he presses for another man in this step; whom he has let go of last, and when that was his own wish (see `parts` and AGAIN) */ private asks = false; private left: Pl | null = null; private leftAt = -9;
   /** The last time the button meant a man to him: it promised one, or he has only then been handed the one on the ball, whose lunge was over (see `waits`). Until he can have seen what has become of it, it is no trick */ private sought = -9;
-  /** a button pressed before the ball arrived is played first time; `by` = the man who was meant to do it, `to` = whom a pass was for, `said` = when the arrow last agreed with that, `leg` = his leg is on its way with it, see `spend`; `again` = it has gone past the ball, see `whiffed` */
-  buf: { kind: Want; t: number; power: number; mx: number; mz: number; by: Pl; to?: Pl | null; said?: number; leg?: boolean; again?: boolean } | null = null;
+  /** a button pressed before the ball arrived is played first time; `by` = the man who was meant to do it, `to` = whom a pass was for, `said` = when the arrow last agreed with that, `leg` = his leg is on its way with it, see `spend`; `again` = it has gone past the ball, see `whiffed`; `up` = how he has timed it for a ball in the air */
+  buf: { kind: Want; t: number; power: number; mx: number; mz: number; by: Pl; to?: Pl | null; said?: number; leg?: boolean; again?: boolean; up?: Asked } | null = null;
   /** the challenge button is held: he hunts the carrier and leans on him */ hunts = false; /** this press was a shoulder on the way to a loose ball, or for the ball that he fights for with a rival (`fights`): let go at once it is nothing else */ private nudge = false;
   /** the arrow while a button for the ball was last down: whoever turns it in the same moment as he lets go already means his next step */ private aimed: [number, number] = [0, 0];
   fine = 0; private switchCd = 0; private autoT = 0; private pressAt = -9; private toe = 0; /** the way the keeper at the mark is being sent */ private lean = 0; /** his arrows and his sprint button as they are now */ mx = 0; mz = 0; sprint = false; /** the arrows as he means them for a shot or a cross */ private hand = new Hand(); private S: Sim;
@@ -82,6 +86,7 @@ export class Control {
   /** when he last got another man, whoever or whatever has given him that one */ private movedAt = -9;
   /** when he last went in for a rival: with a button, or his man has thrown himself at the ball (see `insists`) */ private tried = -9;
   /** the challenge button went down for a ball of his own, as a shot or a pass: it has to be let go before it means a rival */ private stale = false; /** match time at which he made a shot into a sham: the button that goes down in the same step belongs to it */ private shamAt = -9;
+  /** the last of them */ private up: Asked = { at: -9, last: -9, k: '', man: null, turns: 0 };
   constructor(S: Sim, seat = 0, team: 0 | 1 = 0) { this.S = S; this.seat = seat; this.team = team; }
   clear() { this.buf = null; this.charging = ''; this.charge = 0; this.lean = 0; }
   /** a pass is on its way to this man: from now on he is the one we play, and the button that has sent it is used up */
@@ -129,8 +134,15 @@ export class Control {
   get onBall(): boolean { const S = this.S, b = S.ball; return (b.owner ?? b.target) === this.man || S.set?.taker === this.man; }
   /** the button that is held or was pressed early */
   get wants(): Want | '' { const q = this.buf; return q && !(q.leg && this.charging) ? q.kind : this.charging; }
-  /** what the buttons want from a ball in the air */
-  air() { const q = this.buf, since = this.S.now - this.pressAt; if (q) { const [mx, mz] = this.arrows(this.man, q); return { kind: q.kind, power: q.power, mx, mz, since }; } const { mx, mz } = this.points(this.charging); return this.charging ? { kind: this.charging as Want, power: this.charge, mx, mz, since } : null; }
+  /** A button goes down for the ball, whichever it is. While the same one still waits for the same ball it is only that press once more: hammering away does not find the right moment. Another button, or one he has called off before, counts from now on, but nobody changes his mind twice */
+  private ask(k: Want) {
+    const S = this.S, u = this.up, kept = !!this.buf && !this.buf.leg, more = u.last > S.turnedAt && S.now - u.last < LASTS && (kept || u.man === this.man);
+    this.up = more && kept && u.k === k ? { ...u, last: S.now } : { at: S.now, last: S.now, k, man: this.man, turns: more ? u.turns + 1 : 0 };
+  }
+  /** seconds since he has asked for this ball, that is how well he has timed it; AGES when it was no answer to it: pressed before he could see where it goes, or with one button after the other and back */
+  private asked(u?: Asked) { const S = this.S; return !u || u.turns > 1 || u.at - S.turnedAt < BLIND ? AGES : S.now - u.at; }
+  /** What the buttons want from a ball in the air. `since` = seconds since the shot went down: has he been ready for it? `timed` = since he has asked for it, with any of them */
+  air() { const q = this.buf, since = this.S.now - this.pressAt, timed = this.asked(q ? q.up /* not another button that has gone down since */ : this.up); if (q) { const [mx, mz] = this.arrows(this.man, q); return { kind: q.kind, power: q.power, mx, mz, since, timed }; } const { mx, mz } = this.points(this.charging); return this.charging ? { kind: this.charging as Want, power: this.charge, mx, mz, since, timed } : null; }
 
   // ------------------------------------------------------------------ whom the ball is for
   /** on a pad a pass that is held becomes a through ball; the keyboard has a key of its own for it */
@@ -377,10 +389,10 @@ export class Control {
     const duel = !set && (I.tackle.pressed || I.slide.pressed) && this.duels(p, I);
     if (own || incoming) {
       for (const k of ['shoot', 'lob', 'through', 'pass'] as const) {
-        const q = I[k]; if (S.set?.kind === 'penalty' && set && k !== 'shoot') continue; if (q.pressed && !this.charging && !duel && !(k === 'shoot' && this.shamAt === S.now) && (k !== 'lob' || own || b.target === p || this.strays || this.late || b.y > 0.8)) { this.charging = k; this.charge = 0; if (!goes) this.nudge = false; /* that shoulder was another press, on a key of its own: this one is for the ball */ if (k === 'shoot') this.pressAt = S.now; } if (this.charging !== k) continue;
+        const q = I[k]; if (S.set?.kind === 'penalty' && set && k !== 'shoot') continue; if (q.pressed && !this.charging && !duel && !(k === 'shoot' && this.shamAt === S.now) && (k !== 'lob' || own || b.target === p || this.strays || this.late || b.y > 0.8)) { this.charging = k; this.charge = 0; if (!goes) this.nudge = false; /* that shoulder was another press, on a key of its own: this one is for the ball */ if (k === 'shoot') this.pressAt = S.now; this.ask(k); } if (this.charging !== k) continue;
         if (q.down || k === 'shoot' || !this.charge) this.charge = clamp01(this.charge + dt / (k === 'pass' || k === 'through' ? 0.55 : 0.72)); /* let go: the bar stays where the ring has shown it */ if (q.down || q.pressed) { const a = own || k === 'shoot' || k === 'lob' ? this.hand : press(S, p, I.mx, I.mz, this.charge); this.aimed = [a.mx, a.mz]; } if (!(q.released || !q.down || (this.charge >= 1 && q.t > 1.15))) continue;
         const [mx, mz] = this.aimed; const pw = this.charge, kind = this.meaning(k, pw, I); this.charging = ''; this.charge = 0; const spent = this.nudge && q.t < TAP; this.nudge = false; if (spent) continue; this.fine = k !== 'shoot' ? 0 : pw >= SWEET[0] && pw <= SWEET[1] ? 1 : pw > 0.94 ? -1 : 0;
-        if (own && !p.kick && (p.state === 'move' || p.state === 'throw' || p.state === 'hold')) this.act(p, kind, pw, mx, mz); else if (kind === 'pass' || kind === 'through') this.buf = { kind, t: 1.1, power: pw, mx, mz, by: p, to: this.early(p, kind, pw, mx, mz), said: S.now }; else this.buf = { kind, t: 1.1, power: pw, mx, mz, by: p };
+        if (own && !p.kick && (p.state === 'move' || p.state === 'throw' || p.state === 'hold')) this.act(p, kind, pw, mx, mz); else if (kind === 'pass' || kind === 'through') this.buf = { kind, t: 1.1, power: pw, mx, mz, by: p, to: this.early(p, kind, pw, mx, mz), said: S.now, up: this.up }; else this.buf = { kind, t: 1.1, power: pw, mx, mz, by: p, up: this.up };
       }
       if (own) return;
     } else if (this.charging) { this.charging = ''; this.charge = 0; }
