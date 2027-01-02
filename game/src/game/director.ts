@@ -68,6 +68,8 @@ const COMES = { NEAR: [0.5, 0.9] as const, COST: 2.5 };
 const BRUSH = { SOON: 1.2, STEP: 0.05, NEAR: 1.4 };
 /** rad/s: nothing turns the picture faster than that round a man, neither he nor the edge of the ground */
 const SWING = 1.4;
+/** A scorer who stands there for the man behind him, and only then sets off home, turns round far faster than that. LOST = what a second costs until the lens has caught up with his face */
+const LOST = 4, /** the same for a lens at a while he still stands there, home = which way he is going to run */ lost = (a: number, home: number) => (LOST * over(wrapPi(a - home), SEEN)) / SWING;
 /** metres from the middle of the picture to its top where the scorer is: neither a leap nor a friend makes him smaller than that. A narrow window opens further by itself, widen() */
 const HALF = 2.25, /** metres from his middle to his fingers, in the first picture: where his arms really are in it depends on the screen */ ARMS = 0.95, /** metres above the grass: no lower does it look for the face of a man who lies there. The big word is at the bottom of this picture */ LIES = 0.75;
 /** How the lens goes with a scorer, from his run to where he stops: radians beside his face, metres above the grass, how far away (1 = from the soles to the raised hands he just fits in), and its opening */
@@ -492,7 +494,7 @@ export class Director {
     const past = Math.atan2(this.mid, r), hides = (a: number) => { const sx = Math.sin(a + past), sz = Math.cos(a + past); return Math.max(veil(sx, sz), brush(sx, sz)); };
     /** what it costs to stand o radians further round: men in front of him, close to the lens or in the corner of the picture, no view of his face, no room there */
     const [near, weight] = TURF.test(party.clip) ? [0.2, 2.5] : [0.4, 1], cost = (o: number) => {
-      const a = g + o, sx = Math.sin(a), sz = Math.cos(a); let n = VEIL.COST * hides(a) + COMES.COST * from.reduce((sum, [x, z, much]) => sum + much * (1 + x * sx + z * sz), 0) + 4 * Math.max(over(wrapPi(a - h.f), 1), over(a - looks, 1)) + (fits(h.x, h.z, a, r) ? 0 : 1) + (to ? 4 * Math.max(0, PASS.CLEAR - to * wrapPi(a - pass)) : 0);
+      const a = g + o, sx = Math.sin(a), sz = Math.cos(a); let n = VEIL.COST * hides(a) + COMES.COST * from.reduce((sum, [x, z, much]) => sum + much * (1 + x * sx + z * sz), 0) + 4 * Math.max(over(wrapPi(a - h.f), 1), over(a - looks, 1)) + (fits(h.x, h.z, a, r) ? 0 : 1) + (to ? 4 * Math.max(0, PASS.CLEAR - to * wrapPi(a - pass)) : 0) + (this.stays ? lost(a, party.heads) : 0);
       for (const [x, z, k] of spots) { // whoever is large in the foreground counts until all of him is out of the picture, also when its middle has moved over to the friend
         const on = x * sx + z * sz, by = x * sz - z * sx, off = Math.abs(by), beside = Math.abs(by - this.mid), d = r - on, half = (wide * d) / r; if (on < 0.2 || d < -1.7) continue;
         n += k * Math.max(d > 0 ? weight * smooth(near, near + 0.35, on) * (1 - smooth(0, 1.2, off - d * 0.05)) : 0, (1 - smooth(1.2, 2.1, hypot(d, off))) * smooth(-1, 0, d) /* whom it has already passed nobody sees */, d > 0 ? 1.4 * (1 - smooth(0.62, 0.78, hypot(d, beside) / r) /* at the side of a very wide window he is further from the lens, and not large */) * (1 - smooth(0.3 * half, 1.1 * half + 0.8, beside)) : 0);
@@ -528,7 +530,7 @@ export class Director {
   /** Which way it goes this time: never the last one of its kind, and of the others the first in which nobody stands in front of him, his face is seen from the start and the lens has no long way round when he turns to somebody.
    *  A goal of the last minutes has only one other way to choose: so if somebody is going to stand in the picture on it, it may end a little further round (SHIFTS) or come nearer than he is (NEARER), and it is still that way */
   private plan(party: Party) {
-    const { tone, friend, back } = party, { men, heads, turns, due, rest: [x, z], ways, settles } = party.outlook, h = men[this.heroId], looks = heads + clamp(due, -AHEAD, AHEAD), W = WAYS[tone], last = this.told.get(tone) ?? -1, tall = Math.max(2.2, this.top), aspect = this.w.cam.aspect, seen = men.map((_, i) => i !== this.heroId && !!this.A.a[i]?.view.root.visible);
+    const { tone, friend, back } = party, { men, heads, turns, due, stays, rest: [x, z], ways, settles } = party.outlook, h = men[this.heroId], looks = heads + clamp(due, -AHEAD, AHEAD), W = WAYS[tone], last = this.told.get(tone) ?? -1, tall = Math.max(2.2, this.top), aspect = this.w.cam.aspect, seen = men.map((_, i) => i !== this.heroId && !!this.A.a[i]?.view.root.visible);
     this.run.set(h.vx, 0, h.vz);
     /** moment by moment: who may get in the way at all, metres from the scorer, and how far round the lens has come by then */
     const about = ways.map((at) => { const [hx, hz] = at[this.heroId]; return at.flatMap(([px, pz], i) => (seen[i] && hypot(px - hx, pz - hz) < ABOUT ? [{ x: px - hx, z: pz - hz, pal: i === friend?.id }] : [])); }), came = MOMENTS.map((T) => { const q = ROUND * Math.max(0, T - settles - TRAILS); return 1 - (1 + q) * Math.exp(-q); });
@@ -552,9 +554,9 @@ export class Director {
         for (const s of back ? [own, -own] : [own] /* there his friends leave room for the lens */) for (const shift of SHIFTS) {
           const side = told.side[1] + shift; if (shift > 0 && side > BROAD) continue; const w: Way = { ...told, fov, side: [told.side[0], side] };
           // from his one side or the other; and if he is about to turn round to somebody, it may also wait where he is going to look
-          const end = turns + s * side, starts = [[s * w.side[0], 0], [-s * w.side[0], 0.3]]; if (turns) starts.push([heads + end - looks, 0.6]);
+          const end = turns + s * side, starts = [[s * w.side[0], 0], [-s * w.side[0], 0.3]]; if (turns) { const to = heads + end - looks; starts.push([stays ? clamp(to, -SEEN, SEEN) /* he stands there for a while: no further than his face is seen */ : to, 0.6]); }
           for (const [from, odd] of starts) {
-            let cost = 0.5 * ((i - last - 1 + W.length) % W.length) + 1.4 * (1 - near) + 0.5 * Math.abs(shift) + (s === own ? 0 : 0.2) + odd + over(heads + end - looks - from, 1) + 2 * over(wrapPi(looks + from - h.f), 1.2); if (cost >= least) continue;
+            let cost = 0.5 * ((i - last - 1 + W.length) % W.length) + 1.4 * (1 - near) + 0.5 * Math.abs(shift) + (s === own ? 0 : 0.2) + odd + over(heads + end - looks - from, 1) + 2 * over(wrapPi(looks + from - h.f), 1.2) + (stays ? lost(looks + from, heads + turns) : 0); if (cost >= least) continue;
             cost += 2 * shut(looks + from, heads + end, r * w.far[1]); if (cost < least) cost += crowd(w, looks + from, heads + end, least - cost); if (cost < least) { least = cost; this.way = w; this.from = from; this.heroSide = s; this.told.set(tone, i); }
           }
         }
