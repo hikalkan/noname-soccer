@@ -19,15 +19,17 @@ type Spot = [number, number, number?, number?];
 interface Picture { own: Spot[]; foes: Spot[]; man: number; swap?: Record<number, Spot>; fresh?: boolean; level?: number }
 /** The first ball: how it is played, to whom, how far back. The one after it: `z` = where that one leads to, + = still on the crowded wing, `kept` = one of his own gets it, `pong` = it goes straight back to the first man.
  *  `over` = seconds until somebody has it on the other wing, `lost` = until the others have it, `trail` = after every step one number for all that has happened, `shut` = the steps after which somebody is shut in on a wing, counted from the first ball on */
-interface Deed { kind: string; to: number; back: number; next: string; z: number; kept: boolean; pong: boolean; over: number; lost: number; up: number; trail: number[]; shut: number[] }
+interface Deed { /** src/game/switchplay.ts has chosen that first ball */ own: boolean; kind: string; to: number; back: number; next: string; z: number; kept: boolean; pong: boolean; over: number; lost: number; up: number; trail: number[]; shut: number[] }
 interface Job { kind: 'fan' | 'shape'; level: number; rival: number; seed: number; games: number; forms: [string, string] }
 interface Out { score: [number, number]; pts: [number, number]; shots: [number, number]; pass: number[]; ms: number; steps: number; games: number }
 interface Seen { sums: Sums; print: number }
 const merge = (a: Sums, b: Sums) => { for (const k in b) { const o = (a[k] ??= [0, 0]); o[0] += b[k][0]; o[1] += b[k][1]; } };
 
 if (!isMainThread) {
-  const { old, lab } = workerData as { old: boolean; lab: boolean }, BEFORE = 'data:text/javascript,export const outlet = () => null, onward = () => null, returns = () => 0, opens = () => 0;';
-  if (old) registerHooks({ resolve: (name, from, next) => (name === './switchplay.ts' ? { url: BEFORE, shortCircuit: true } : next(name, from)) });
+  const { old, lab } = workerData as { old: boolean; lab: boolean }, BEFORE = 'data:text/javascript,export const outlet = () => null, onward = () => null, away = () => null, returns = () => 0, runsOn = () => false, opens = () => ({ side: 0, runs: false });';
+  // in the laboratory the real one leaves a note when it has chosen the ball back: relief() in choices.ts plays one as well, with and without it, and that one says nothing about how often this is done
+  const NOTED = 'data:text/javascript,' + encodeURIComponent(`import * as R from '${new URL('../src/game/switchplay.ts?real', import.meta.url).href}'; const told = (globalThis.told = new WeakMap()); export const { onward, away, returns, runsOn, opens } = R, outlet = (S, p, near) => { const q = R.outlet(S, p, near); if (q) told.set(p, S.now); return q; };`);
+  if (old || lab) registerHooks({ resolve: (name, from, next) => (name === './switchplay.ts' ? { url: old ? BEFORE : NOTED, shortCircuit: true } : next(name, from)) });
   const { Sim } = await import('../src/game/sim.ts'), { aisle } = await import('../src/game/runs.ts');
   const mix = (h: number, s: Match) => Math.imul(h ^ s.rng.s ^ Math.round(s.ball.x * 1e4) ^ Math.imul(Math.round(s.ball.z * 1e4), 31), 0x01000193);
 
@@ -40,12 +42,12 @@ if (!isMainThread) {
     const man = (team: number, i: number) => s.ps[team * 11 + (s.dir[team] * wing < 0 ? i + 1 : i < 4 ? 4 - i : i < 8 ? 12 - i : 18 - i)];
     for (const g of [t, 1 - t]) put(s.gk(g), [g === t ? -47 : 47, 0]); P.own.forEach((q, i) => put(man(t, i), q)); P.foes.forEach((q, i) => put(man(1 - t, i), q)); for (const p of s.ps) p.think = s.rng.range(0, 0.3);
     const p = man(t, P.man), own = P.own.map((_, i) => man(t, i)), b = s.ball, x0 = p.x; s.putBall(p.x + Math.sin(p.face) * 0.5, p.z + Math.cos(p.face) * 0.5); b.lastTeam = t; s.gain(p); s.had = t; s.wonAt = P.fresh ? s.now : s.now - 9; s.events.length = 0;
-    const D: Deed = { kind: '', to: -1, back: 0, next: '', z: 0, kept: false, pong: false, over: 99, lost: 99, up: 0, trail: [], shut: [] }, eye = new Watch(); let to: Pl | null = null, by: Pl | null = null, print = 1;
+    const D: Deed = { own: false, kind: '', to: -1, back: 0, next: '', z: 0, kept: false, pong: false, over: 99, lost: 99, up: 0, trail: [], shut: [] }, eye = new Watch(); let to: Pl | null = null, by: Pl | null = null, print = 1;
     for (let T = 0; T < 8; T += DT) {
       s.step(DT, I); print = mix(print, s); D.trail.push(print); const o = b.owner;
       for (const e of s.events.splice(0)) {
         if (e.e !== 'kick' || e.p.team !== t) continue; const kind = b.shot ? 'shot' : e.kind;
-        if (!D.kind && e.p === p) { D.kind = kind; to = b.target; D.to = to ? own.indexOf(to) : -1; D.back = to ? (p.x - to.tx) * end : 0; for (const i in P.swap) put(man(1 - t, +i), P.swap[+i]); }
+        if (!D.kind && e.p === p) { D.kind = kind; D.own = s.now - ((globalThis as unknown as { told?: WeakMap<Pl, number> }).told?.get(p) ?? -9) < 0.8; to = b.target; D.to = to ? own.indexOf(to) : -1; D.back = to ? (p.x - to.tx) * end : 0; for (const i in P.swap) put(man(1 - t, +i), P.swap[+i]); }
         else if (D.kind && !D.next && e.p === to) { D.next = kind; by = e.p; D.z = (b.target ? b.target.z : b.z) * wing; D.pong = b.target === p; }
       }
       if (o?.team === t) { D.up = (o.x - x0) * end; if (o.z * wing < -9) D.over = Math.min(D.over, T); if (by && o !== by) D.kept = true; if (D.kind && eye.see(s, o)) D.shut.push(D.trail.length - 1); }
@@ -126,7 +128,7 @@ if (!isMainThread) {
     for (const [k, R] of [['eski', old], ['yeni', now]] as const) console.log(`    ${k}  geriye ${pc(all(R, round))}, öbür kanatta ${pc(all(R, over))}, 8 sn içinde kaptırdı ${pc(all(R, lost))}, ileri ${mean(R.flat().map((d) => d.up)).toFixed(1)} m; geri alan: kalabalıktan çıkardı ${pc(away(R).length / (second(R).length || 1))} (arkadaşta ${pc(part(away(R), (d) => d.kept))}), verene ${pc(part(second(R), (d) => d.pong))}, sonunda öbür kanatta ${pc(part(R.flat().filter(round), over))}   | ${deeds(R)}`);
   }
   const free = S('sıkışık, arkada adam boş, öbür yan boş'), held = S('aynısı, öbür yan tutulmuş'), shuts = S('top yoldayken öbür yan kapanıyor'), opened = S('top yoldayken öbür yan açılıyor'), hard = S('ZOR rakip'), mid = S('ORTA rakip'), to = (a: number, b: number) => `${pc(a)} > ${pc(b)}`;
-  const sides = free.now.map((a) => part(a, round)); check('sıkışınca arkadaki boş adamı görür', all(free.now, round) > all(free.old, round) + 0.2, to(all(free.old, round), all(free.now, round))); check('iki takım, iki yön ve iki kanatta da, ama her seferinde değil', Math.min(...sides) > 0.2 && Math.max(...sides) < 0.8, sides.map(pc).join(' / '));
+  const sides = free.now.map((a) => part(a, (d) => d.own)); check('without it nobody has noted a ball back', !all(free.old, (d) => d.own), pc(all(free.old, (d) => d.own))); check('sıkışınca arkadaki boş adamı görür', all(free.now, round) > all(free.old, round) + 0.2, to(all(free.old, round), all(free.now, round))); check('iki takım, iki yön ve iki kanatta da, ama her seferinde değil', Math.min(...sides) > 0.2 && Math.max(...sides) < 0.8, sides.map(pc).join(' / '));
   check('top öbür kanada ulaşır', all(free.now, over) > 0.13 && all(free.now, over) > 2.5 * all(free.old, over), to(all(free.old, over), all(free.now, over))); check('top daha az kaybedilir', all(free.now, lost) < all(free.old, lost), to(all(free.old, lost), all(free.now, lost)));
   check('öbür yan tutulmuşsa daha seyrek döner', all(held.now, round) < all(free.now, round) - 0.08, to(all(free.now, round), all(held.now, round))); check('kapanan yana körlemesine oynamaz: oynadığı top arkadaşta kalır', part(away(shuts.now), (d) => d.kept) > 0.75, `${pc(part(away(shuts.now), (d) => d.kept))}, ${away(shuts.now).length} top`);
   check('açılan yanı kapanandan çok kullanır', all(opened.now, over) > all(shuts.now, over), to(all(shuts.now, over), all(opened.now, over))); check('top gidip gelmez', part(second(free.now), (d) => d.pong) < 0.35, to(part(second(free.old), (d) => d.pong), part(second(free.now), (d) => d.pong)));

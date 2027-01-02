@@ -16,9 +16,9 @@ const merge = (a: Sums, b: Sums) => { for (const k in b) { const o = (a[k] ??= [
 
 if (!isMainThread) {
   const old = workerData as boolean, real = new URL('../src/game/switchplay.ts?real', import.meta.url).href;
-  const BEFORE = 'export const outlet = () => null, onward = () => null, returns = () => 0, opens = () => 0;';
+  const BEFORE = 'export const outlet = () => null, onward = () => null, away = () => null, returns = () => 0, runsOn = () => false, opens = () => ({ side: 0, runs: false });';
   /** the real one, and a note of who has just decided to play it */
-  const NOTED = `import * as R from '${real}'; const why = (globalThis.why = new Map()), note = (k, f) => (S, p, ...a) => { const r = f(S, p, ...a); if (r) why.set(p, [k, S.now]); return r; }; export const { returns, opens } = R, outlet = note('arkaya', R.outlet), onward = note('açığa', R.onward);`;
+  const NOTED = `import * as R from '${real}'; const why = (globalThis.why = new Map()), note = (k, f) => (S, p, ...a) => { const r = f(S, p, ...a); if (r) why.set(p, [k, S.now]); return r; }; export const { away, returns, runsOn, opens } = R, outlet = note('arkaya', R.outlet), onward = note('açığa', R.onward);`;
   registerHooks({ resolve: (name, from, next) => (name === './switchplay.ts' ? { url: 'data:text/javascript,' + encodeURIComponent(old ? BEFORE : NOTED), shortCircuit: true } : next(name, from)) });
   const { Sim } = await import('../src/game/sim.ts'), { aisle } = await import('../src/game/runs.ts'), why = ((globalThis as unknown as { why?: Map<Pl, [string, number]> }).why ??= new Map());
 
