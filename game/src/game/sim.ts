@@ -5,7 +5,7 @@ import { bootOut, passTarget, read, think } from './ai.ts';
 import { atOnce } from './choices.ts';
 import type { Control } from './control.ts';
 import { called, contest, front, gets, share, tracks, until, type Swing } from './contest.ts';
-import { CUSHION, meet, partAt, sendOn, since, sink, waitFor, within, type Soft } from './cushion.ts';
+import { CUSHION, meet, partAt, reaches, sendOn, since, sink, waitFor, within, type Soft } from './cushion.ts';
 import { Corner, CORNER } from './corner.ts';
 import { chase, check, dribble, follow, opens, rooted, type Carry } from './dribble.ts';
 import { attack, DIVE, dived, dives, skid } from './diving.ts';
@@ -956,7 +956,7 @@ export class Sim {
       }
       if (p.state === 'block' && !p.off && !p.slideHit && b.shot && p.team !== b.lastTeam && b.y < 1.5 && p.t > -0.05 && p.t < 0.62) { const d = hypot(b.x - p.x, b.z - p.z), wide = p.t > 0.08 ? 0.66 : 0.45; if (d < wide && d - 2 < bs) { bs = d - 2; bd = d; best = p; } continue; }
       const foe = p.team !== b.lastTeam; if (p.off || p.state !== 'move' || p.cool > 0 || b.y > 1.45 + (foe ? climb : 0) || (this.rules.flagged(p) && b.target !== p)) continue; const d = hypot(b.x - p.x, b.z - p.z), mine = b.target === p, me = !!this.who(p); if (past && !foe && !mine && !me) continue;
-      let r = mine ? 1.12 : foe ? clamp(1.05 - sp * 0.026, 0.46, 0.86) : 0.86; if (me && !mine) r += 0.12; if (foe && this.sinceKick < 0.18) r = 0.34; if (d > (b.y > 0.45 ? Math.min(r, CUSHION.MISSES[partAt(b.y)]) : r)) continue; if (d > (b.y > 0.45 ? within(b.y) : 0.52) && (p.x - b.x) * (b.vx - p.vx) + (p.z - b.z) * (b.vz - p.vz) > 0) continue; /* still on its way to him */ const s = d - (mine ? 0.5 : 0) - (me ? 0.15 : 0); if (s < bs) { bs = s; bd = d; best = p; }
+      let r = mine ? 1.12 : foe ? clamp(1.05 - sp * 0.026, 0.46, 0.86) : 0.86; if (me && !mine) r += 0.12; if (foe && this.sinceKick < 0.18) r = 0.34; if (d > (b.y > 0.45 ? Math.min(r, reaches(b.y, p.trap?.part)) : r)) continue; if (d > (b.y > 0.45 ? within(b.y) : 0.52) && (p.x - b.x) * (b.vx - p.vx) + (p.z - b.z) * (b.vz - p.vz) > 0) continue; /* still on its way to him */ const s = d - (mine ? 0.5 : 0) - (me ? 0.15 : 0); if (s < bs) { bs = s; bd = d; best = p; }
     }
     if (!best) return; const p = best, foe = b.lastTeam !== p.team || (this.stray && seen < REFLEX.FREE) /* nobody has played it to him */, mine = b.target === p;
     const m = foe && seen < REFLEX.FREE && (b.y > REFLEX.HIP || this.climbs(p) > REFLEX.HIP) && !R.chance(wits(seen)) ? impact(b, p) : null; if (m) { this.hits(p, m); return; }      // nobody kills a ball on his chest that he has not seen coming, and it does not climb through him either
@@ -1023,7 +1023,7 @@ export class Sim {
     for (const t of [0, 1]) {
       const p = b.target?.team === t ? b.target : this.inter[t]; if (p) recall(this, p); if (!p || !p.idx || p.state !== 'move' || p.cool > 0 || p.trap?.done) continue; const q = this.ghost(); let m = 9, T = 0, x = 0, y = 0, z = 0;
       for (let i = 1; i <= 15; i++) { this.fly(q, 1 / 60, false); const u = i / 60, d = hypot(q.x - p.x - p.vx * u, q.z - p.z - p.vz * u); if (d < m - 0.01 && q.y < 1.45) { m = d; T = u; x = q.x; y = q.y; z = q.z; } if (d < (q.y > 0.45 ? within(q.y) : 0.42) && q.y < 1.45) break; }
-      if (m > 0.95 || y > 1.45) { p.trap = null; continue; } const part = partAt(y, m, p.trap?.part, p.trap ? (T < 0.17 ? 0.2 : 0.05) : 0); if (y > 0.45) { const r = CUSHION.OUT[part], vx = q.vx - p.vx, vz = q.vz - p.vz, s = Math.min(1 / 60, since(x - p.x - p.vx * T, z - p.z - p.vz * T, vx, vz, r)); x -= vx * s; y -= q.vy * s; z -= vz * s; } /* where `meet` will have it */ const left = (x - p.x - p.vx * T) * Math.cos(p.face) - (z - p.z - p.vz * T) * Math.sin(p.face); p.trap = { part, left: p.trap ? p.trap.left : foot(p.left, left, FOOT.TRAP), dt: T, x, y, z, done: false };
+      if (m > 0.95 || y > 1.45) { p.trap = null; continue; } const part = p.trap?.part === 'chest' && T < 0.02 && m > CUSHION.MISSES.chest && y > 0.58 ? 'chest' /* it is past his chest already: no leg is up there for it in a single step */ : partAt(y, m, p.trap?.part, p.trap ? (T < 0.17 ? 0.2 : 0.05) : 0); if (y > 0.45) { const r = CUSHION.OUT[part], vx = q.vx - p.vx, vz = q.vz - p.vz, s = Math.min(1 / 60, since(x - p.x - p.vx * T, z - p.z - p.vz * T, vx, vz, r)); x -= vx * s; y -= q.vy * s; z -= vz * s; } /* where `meet` will have it */ const left = (x - p.x - p.vx * T) * Math.cos(p.face) - (z - p.z - p.vz * T) * Math.sin(p.face); p.trap = { part, left: p.trap ? p.trap.left : foot(p.left, left, FOOT.TRAP), dt: T, x, y, z, done: false };
       if (y > 0.58) { const v = hypot(b.vx, b.vz) || 1, k = CUSHION.OUT[p.trap.part] - 0.05; p.tx = x + (b.vx / v) * k; p.tz = z + (b.vz / v) * k; }      // get the whole body behind it
       if (y < 0.45 && T > 0.06 && T < 0.215 && this.rules.second !== p && (this.who(p) || !this.rescue.blind(t))) { // struck as it comes, if he is round far enough: a shot needs a longer swing than a pass. Nobody swings at a ball that has just come off a keeper before he has seen it
         const gx = this.goalX(p.team), dg = hypot(gx - p.x, p.z), c = this.who(p), w = c && c.air(), tick = (p.idx * 13 + Math.round((this.now - this.sinceKick) * 10)) % 10 /* by the moment it was played, so over a match nobody is keener than the next man */; let go = false;

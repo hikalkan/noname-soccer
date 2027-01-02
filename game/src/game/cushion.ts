@@ -34,6 +34,8 @@ export function partAt(y: number, d = 0, was?: Trap['part'], sure = 0): Trap['pa
 }
 /** a ball that high is with him as soon as it is so near to the middle of him, also while it still comes nearer */
 export const within = (y: number) => Math.max(0.36, CUSHION.OUT[partAt(y)]);
+/** m from the middle of him to one that high and flies past him which he still gets to. He takes it with what he has got ready for it (`was`), even if it has dropped as low as his thigh by then: that is no reason for his chest to get any further */
+export const reaches = (y: number, was?: Trap['part']) => Math.min(CUSHION.MISSES[partAt(y)], was ? CUSHION.MISSES[was] : Infinity);
 /** seconds since a ball that is at (x, z) now, seen from him, and moves at (vx, vz) was `r` from the middle of him; 0 = it is not that near yet */
 export function since(x: number, z: number, vx: number, vz: number, r: number): number { const v2 = vx * vx + vz * vz, on = x * vx + z * vz, c = x * x + z * z - r * r; return c < 0 && v2 > 1e-6 ? (on + Math.sqrt(on * on - v2 * c)) / v2 : 0; }
 
