@@ -1,7 +1,7 @@
 // node --experimental-transform-types tools/impactmix.ts [matches] - can you hear what has happened on the pitch? Colours, loudness and crowding of the contacts, without a browser
 // 1. what a kick sounds like follows the boot, the kind and the pace, and nobody takes a shoulder for a pass
 // 2. the real engine on an audio context made of cardboard: one contact is told once, small ones step back, the stands make room, levels and M still count
-// 3. whole matches through it: what the sim really hands over. Hard tackles are rare in them, so all that a match can say of one is asked for as well, as the game reads it and against the shots of these matches
+// 3. whole matches through it: what the sim really hands over. Hard tackles are rare in them, so all that a match can say of one is asked for as well, as the game reads it and against the shots of these matches. Sixteen matches have about one each; with fewer there may be none, and then it says so: nothing was measured, the sound is not to blame
 // 4. the stands: more of it when a goal is in the air, nothing else has changed. The rules of terrace.ts are checked in tools/terrace.ts
 import { hypot, smooth } from '../src/core/math.ts';
 import { F } from '../src/game/field.ts';
@@ -11,7 +11,7 @@ import { newInput, type Ev } from '../src/game/types.ts';
 import { meeting } from '../src/render/contact.ts';
 import { Terrace } from '../src/audio/terrace.ts';
 
-const T0 = Date.now(), DT = 1 / 60, GAMES = +(process.argv[2] ?? 4), f2 = (x: number) => x.toFixed(2), mean = (l: number[]) => l.reduce((s, x) => s + x, 0) / (l.length || 1), mid = (l: number[]) => [...l].sort((a, b) => a - b)[l.length >> 1] ?? 0, dB = (a: number, b: number) => 20 * Math.log10(a / b);
+const T0 = Date.now(), DT = 1 / 60, GAMES = +(process.argv[2] ?? 16), f2 = (x: number) => x.toFixed(2), mean = (l: number[]) => l.reduce((s, x) => s + x, 0) / (l.length || 1), mid = (l: number[]) => [...l].sort((a, b) => a - b)[l.length >> 1] ?? 0, dB = (a: number, b: number) => 20 * Math.log10(a / b);
 let bad = 0; const check = (name: string, ok: boolean, got: unknown = '') => { if (!ok) bad++; console.log(ok ? 'OK ' : 'BAD', name, got === '' ? '' : '-> ' + got); }, head = (t: string) => console.log('\n' + t);
 
 // ------------------------------------------------------------------ an audio context made of cardboard
@@ -76,7 +76,9 @@ head(`3. ${GAMES} MAÇ`);
     }
   }
   const last: Record<string, Heard> = {}; for (const h of log) { const o = last[h.kind]; if (o && h.t - o.t < 0.0699 && h.g < o.g * 0.8) twice++; last[h.kind] = h; }      // a louder one may follow a light one, an echo of it may not
-  const M = Object.fromEntries(Object.entries(G).map(([k, l]) => [k, mid(l)])); console.log('     ortancalar: ' + Object.entries(M).sort((a, b) => a[1] - b[1]).map(([k, g]) => `${k} ${f2(g)} (${G[k].length})`).join(', ')); check('gerçek olaylarda sıra doğru: dokunuş < pas < omuz < sert kayma, şut hepsinden önde', M['koşuda dokunuş'] < M.pas * 0.6 && M.pas < M.omuz * 0.85 && M.omuz < M['sert kayma'] && M.şut > M['sert kayma'] * 0.95, `omuz dokunuştan ${dB(M.omuz, M['koşuda dokunuş']).toFixed(1)} dB yukarıda`);
+  const M = Object.fromEntries(Object.entries(G).map(([k, l]) => [k, mid(l)])); console.log('     ortancalar: ' + Object.entries(M).sort((a, b) => a[1] - b[1]).map(([k, g]) => `${k} ${f2(g)} (${G[k].length})`).join(', '));
+  const need = ['koşuda dokunuş', 'pas', 'omuz', 'sert kayma', 'şut'], none = need.filter((k) => !G[k]?.length); check('sıralanacak her temastan örnek var', !none.length, need.map((k) => `${k} ${G[k]?.length ?? 0}`).join(', ') + (none.length ? `. ÖRNEK YOK: ${none.join(', ')}. ${GAMES} maç yetmedi, ses hatası değil: daha çok maçla çalıştır` : ''));
+  check('gerçek olaylarda sıra doğru: dokunuş < pas < omuz < sert kayma, şut hepsinden önde', M['koşuda dokunuş'] < M.pas * 0.6 && M.pas < M.omuz * 0.85 && M.omuz < M['sert kayma'] && M.şut > M['sert kayma'] * 0.95, none.length ? `ölçülemedi, örnek yok: ${none.join(', ')}` : `omuz dokunuştan ${dB(M.omuz, M['koşuda dokunuş']).toFixed(1)} dB yukarıda`);
   { // from the softest to the hardest `s` that sim.ts and shoulder.ts have for it
     const man = (o: object) => ({ id: 5, x: 0, z: 0, vx: 0, vz: 7, state: 'move', clip: '', blow: null, rub: { jx: 0, jz: 0 }, ...o }) as any, up = man({ id: 16, x: 1 }), down = man({ id: 16, x: 1, state: 'down', clip: 'fallside' }), slides = man({ state: 'slide', clip: 'slide' }), barges = man({ state: 'charge', clip: 'barge' });
     const all = (p: any, on: any, hard: boolean, from: number, to: number) => Array.from({ length: 21 }, (_, i) => { const { meet, k } = meeting({ e: 'tackle', p, on, hard, s: from + ((to - from) * i) / 20 }); return blow(MEET[meet], k).g; }), [slide, crash, firm, even] = [all(slides, down, true, 0.3, 1.2), all(barges, down, true, 0.32, 0.85), all(barges, up, false, 0.32, 0.85), all(barges, up, false, 0.24, 0.36)], shot = mid(aim), full = strike('shot', 42, { part: 'laces' }).g, row = (l: number[]) => `${f2(Math.min(...l))}-${f2(Math.max(...l))}`;

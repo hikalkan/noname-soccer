@@ -17,13 +17,15 @@ interface Pass { by: Pl; x: number; t: number }
 /** The saves of one keeper right behind each other: off his gloves to the next shot, or by way of the corner. time = by the clock of the match, that stands still until the corner is taken. n = how many shots he has stopped in this very attack, now and shot = the last of them. on = that attack has not stopped since: the ball is not dead, and none of his own side has had it */
 interface Run { team: number; time: number; n: number; now: number; shot: object | null; on: boolean }
 /** least = a sentence this long there always is, however little time there seems to be. later = how much time there is shows only when he begins: until then the ball is safe, or he waits for the right moment anyway */
-type Told = News & { least?: number; later?: boolean; /** and in front of a goal there is none that takes longer than the match leaves him */ wary?: boolean; /** no sentence longer than this while the ball is crowded(): there has to be one in every language */ knock?: number; /** it says how something has ended: still open when his time for it is up, it is left out and not guessed at */ firm?: boolean };
+type Told = News & { least?: number; later?: boolean; /** and in front of a goal there is none that takes longer than the match leaves him */ wary?: boolean; /** no sentence longer than this while the ball is crowded(): there has to be one in every language */ knock?: number; /** it says how something has ended: still open when his time for it is up, it is left out and not guessed at */ firm?: boolean; /** no sentence longer than this either, and that is asked again when he opens his mouth: seconds until something begins that he must not talk into */ spell?: () => number };
 const NONE: Told[] = [], DIVE = new Set(['low', 'mid', 'top', 'tip']), STRIKES = new Set<KickKind>(['shot', 'volley', 'bicycle', 'header', 'chip']), hypot = Math.hypot;
 /** metres: closer to the frame than this is by inches, and just wide. From here a shot is a big chance, and from here it is a long one */
 const INCHES = 0.6, NEAR = 1, BIG = 14, LONG = 23;/** seconds an attack stays one story, those a ball off the keeper or the frame stays a second one, and the sentence there always is for a save or a post, however close the next man is, and for a man alone with the keeper who is not shooting yet */
 const FRESH = 8, SECOND = 3, SHORT = 1.32;
 /** seconds the plainest word for the post takes, "Direk!" or "The post!", and metres from a loose ball at which a man is next to it */
 const KNOCK = 0.92, BESIDE = 2;
+/** and when he is about to meet it: so near they pass each other, metres, in so many seconds at most */
+const BRUSH = 0.6, SOON = 0.12;
 /** seconds a cross or a corner stays in the air, a header on its way included. With such a ball in his hands the keeper has to land and look up first: so long nobody can score, whatever threat() says of the men around him */
 const CROSS = 4, LANDING = 2.1;
 /** seconds of silence after which even a ball that rolls into his arms is worth a word */
@@ -52,6 +54,8 @@ const GLOVES = 0.25;
 const STUCK = 0.3, HEADLONG = 4;
 /** a free kick: as near to a man of the wall, seen from above, it is over him and not beside him, metres; the top of his head; and from so much spin on it is bent, m/s2: a driven one gets less (BEND in freekick.ts) */
 const ABOVE = 0.4, HEADS = 1.95, BENT = 2.5;
+/** What he says of the wall is over when the ball is struck. SET = the computer strikes it no sooner than so many seconds after they have been put there. Nobody knows what a person will do: as long as he has not touched a button there is time for one of the short ones, CALL seconds */
+const SET = 1.4, CALL = 1.2;
 /** seconds after which a card is an old one, with somebody standing at the dead ball or in play */
 const BOOKED = 2;
 /** they are only setting out: not true of a side whose attack is still going on, be it by a corner */
@@ -78,6 +82,8 @@ const burning = (S: Sim) => { const b = S.ball; return S.phase === 'play' && b.o
 const restless = (S: Sim) => burning(S) || (S.phase === 'play' && !S.ball.owner);
 /** it runs loose right between the posts and somebody is next to it, of either side: it only has to come off his boot or his knee and it is in. threat() knows nothing of that, it asks who can strike the ball and who runs it in */
 const crowded = (S: Sim) => { const b = S.ball; return S.phase === 'play' && !b.owner && Math.abs(b.x) > F.HX - F.SIXX && Math.abs(b.z) < F.GW && S.ps.some((p) => p.idx && !p.off && hypot(p.x - b.x, p.z - b.z) < BESIDE); };
+/** and in the next few frames he will have touched it, the way the two of them go now. A defender has no time to choose where it goes then: a save is none yet */
+const brushed = (S: Sim) => { const b = S.ball; return crowded(S) && b.y < 2.3 && S.ps.some((p) => { if (!p.idx || p.off || p.cool > 0) return false; const x = p.x - b.x, z = p.z - b.z, vx = p.vx - b.vx, vz = p.vz - b.vz, t = Math.min(SOON, Math.max(0, -(x * vx + z * vz) / (vx * vx + vz * vz || 1))); return hypot(x + vx * t, z + vz * t) < BRUSH; }); };
 /** outfield defenders between x and the goal this team attacks */
 const back = (S: Sim, team: number, x: number) => S.ps.filter((q) => q.team !== team && q.idx && !q.off && q.state !== 'down' && q.x * S.dir[team] > x).length;
 /** nobody but the keeper on the way from here to the goal this team attacks, w m to either side and more the further it is */
@@ -123,9 +129,9 @@ const ahead = (S: Sim, as: As) => until(threat(S, end(S)) - RULES[as].wait - 0.0
 /** nothing to guess any more: the ball is on its way to a goal, or the leg is going back for it. Who still swings at a ball the keeper has in his hands comes too late */
 const struck = (S: Sim) => coming(S) || (!(S.ball.owner && S.inHands(S.ball.owner)) && swung(S, end(S)) < 0.8);
 /** No sentence is longer than the match leaves time for, and that is asked again when he opens his mouth, if it is not at once: with a strike on its way he says nothing that is not over in time, and nothing at all about the shot before it. Only a goal, a break and the end are told whatever happens */
-const timed = ({ fit = Infinity, least = 0, later, wary, knock, firm, ...n }: Told, S: Sim): News => {
-  const t = S.now, { p, wait } = RULES[n.as]; if (p >= RULES.half.p) return n; const most = later ? fit : Math.min(fit, Math.max(least, ahead(S, n.as))), shot = n.about?.shot, past = () => !!shot && S.lastShot !== shot && coming(S), unsure = () => !!firm && !!n.about?.open();
-  return wait ? { ...n, get fit() { return S.now === t ? most : past() || unsure() ? 0 : Math.min(most, struck(S) || (wary && restless(S)) ? room(S) : knock && crowded(S) ? knock : Math.max(least, room(S))); } } : { ...n, fit: most };
+const timed = ({ fit = Infinity, least = 0, later, wary, knock, firm, spell = () => Infinity, ...n }: Told, S: Sim): News => {
+  const t = S.now, { p, wait } = RULES[n.as]; if (p >= RULES.half.p) return n; const most = later ? fit : Math.min(fit, spell(), Math.max(least, ahead(S, n.as))), shot = n.about?.shot, past = () => !!shot && S.lastShot !== shot && coming(S), unsure = () => !!firm && !!n.about?.open();
+  return wait ? { ...n, get fit() { return S.now === t ? most : past() || unsure() ? 0 : Math.min(most, spell(), struck(S) || (wary && restless(S)) ? room(S) : knock && crowded(S) ? knock : Math.max(least, room(S))); } } : { ...n, fit: most };
 };
 /** metres from a loose ball to the next man of this side who is on his feet */
 const nearest = (S: Sim, team: number) => { const b = S.ball; let m = Infinity; for (const p of S.ps) if (p.team === team && !p.off && p.state !== 'down') { const l = hypot(p.x - b.x, p.z - b.z); if (l < m) m = l; } return m; };
@@ -149,14 +155,14 @@ export class Story {
   private side = -1; private from = 0; private since = 0; private box = false; private third = false; private swift = false; private passed = { team: -1, t: -9, /** a cross or a corner */ high: false }; private mess: number[] = []; /** the last kick-off, and when he last had news of a side coming forward */ private began = 0; private came = -9; /** passes the match had counted for this side before it won the ball */ private linked = 0;
   /** the passes since then that nobody has got a foot to: n = what the match had counted before the first of them, t = since when. One story: whether he has praised it already only the commentator knows (News.moot), an offer he had no silence for was no praise */ private move = { n: 0, t: 0 };
   /** when the keeper or the frame last sent a shot back, whose it was until one of the others has the ball at his feet, the goals he has told, and what he tells of the clock since the last kick-off: one story */ private back = -9; private again = -1; private goals = 0; private clock = {}; /** the yellow cards of the last whistle that had any, and when it was */ private yellow = { t: -9, n: 0 };
-  /** the last save, with those right before it by the same keeper */ private run: Run | null = null;
+  /** the last save, with those right before it by the same keeper */ private run: Run | null = null; /** the shot a keeper has just beaten away, what there was to tell of it, and whether it has hit the frame since. Forgotten with the next touch of anybody else */ private glove: { gk: Pl; shot: object; news: Told; rang: boolean } | null = null;
   /** the last two passes, one right behind the other, and whether the last of them has come to somebody already */ private give: Pass | null = null; private take: Pass | null = null; private met = false;
   /** by side: how many of its shots the frame has kept out in this match, and the last of them. It is remembered to the end, however long that takes */ private wood: { n: number; shot: object | null }[] = [{ n: 0, shot: null }, { n: 0, shot: null }];
   /** The last minute had been called before this kick-off, so a goal has fallen since. Then the added time is news again, however the match stands, and he may still be telling that goal when it begins */ private afresh = false;
 
   hear(e: Ev, S: Sim): News[] { return this.news(e, S).map((n) => timed(n, S)); }
   private news(e: Ev, S: Sim): Told[] {
-    const b = S.ball; switch (e.e) {
+    const b = S.ball; if (b.last !== this.glove?.gk) this.glove = null; switch (e.e) {
       case 'phase': return this.phase(e.p, S);
       case 'kick': return this.kick(e.kind, e.p, e.power, e.hot, S);
       case 'touch': if (b.owner === e.p) return this.carry(e.p, S); this.turned(); return this.loose(S);
@@ -167,7 +173,7 @@ export class Story {
       case 'steal': return this.steal(e.p, S);
       case 'block': { const s = this.shot, near = S.shotFrom < 26; this.turned(); this.loose(S); return near ? [{ as: 'block', lines: ['blocked'], later: true, about: { shot: S.lastShot, open: () => room(S) < 0.75, gone: () => S.phase === 'goal' || coming(S) /* it only took a touch */ }, story: s?.story }] : NONE; }
       case 'save': return this.save(e, S);
-      case 'post': { const bar = e.bar ?? (Math.abs(b.y - F.GH) < Math.abs(Math.abs(b.z) - F.GW)) /* the ball has already left the frame: only a guess, for an event that does not say */, live = S.so ? S.so.stage === 'flight' : S.phase === 'play' || !S.phaseT, again = live && this.knocked(S), lines: Kind[] = [bar ? 'bar' : 'post']; if (again) lines.push('wood_again'); this.rebound(S); return live ? [{ as: 'post', lines, best: again ? WOODEN : undefined, ease: again /* the shot has just been called, but if nobody gets to the ball there is time for it */, least: bar ? 1.6 : SHORT, knock: bar ? undefined /* nobody has recorded a short word for the bar */ : KNOCK, about: this.ball(S), story: this.shot?.story }] : NONE; }      // a dead ball may come back against it
+      case 'post': { const bar = e.bar ?? (Math.abs(b.y - F.GH) < Math.abs(Math.abs(b.z) - F.GW)) /* the ball has already left the frame: only a guess, for an event that does not say */, live = S.so ? S.so.stage === 'flight' : S.phase === 'play' || !S.phaseT, again = live && this.knocked(S), lines: Kind[] = [bar ? 'bar' : 'post']; if (again) lines.push('wood_again'); this.rebound(S); if (this.glove && this.glove.shot === S.lastShot) this.glove.rang = true; return live ? [{ as: 'post', lines, best: again ? WOODEN : undefined, ease: again /* the shot has just been called, but if nobody gets to the ball there is time for it */, least: bar ? 1.6 : SHORT, knock: bar ? undefined /* nobody has recorded a short word for the bar */ : KNOCK, about: this.ball(S), story: this.shot?.story }] : NONE; }      // a dead ball may come back against it
       case 'miss': return this.miss(e, S);
       case 'goal': return this.goal(e, S);
       case 'so': return this.spot(e, S);
@@ -279,7 +285,7 @@ export class Story {
 
   // ---- the ball leaves somebody's foot
   private kick(kind: KickKind, p: Pl, power: number, hot: boolean, S: Sim): Told[] {
-    this.played[p.team] = S.now; const set = this.set, first = !S.time, pass = !set && (kind === 'pass' || kind === 'through' || (kind === 'lob' && !!S.ball.target)); this.set = null; this.give = this.take; this.take = pass ? { by: p, x: p.x * S.dir[p.team], t: S.now } : null; this.met = false; this.held(p.team); if (S.so) return NONE; if (set?.kind === 'kickoff' || !set) { if (first && S.period === 1) return [{ as: 'kickoff', lines: ['kickoff'] }]; if (first && S.period === 2) return [{ as: 'kickoff', lines: ['second_half'] }]; }
+    this.played[p.team] = S.now; this.glove = null; const set = this.set, first = !S.time, pass = !set && (kind === 'pass' || kind === 'through' || (kind === 'lob' && !!S.ball.target)); this.set = null; this.give = this.take; this.take = pass ? { by: p, x: p.x * S.dir[p.team], t: S.now } : null; this.met = false; this.held(p.team); if (S.so) return NONE; if (set?.kind === 'kickoff' || !set) { if (first && S.period === 1) return [{ as: 'kickoff', lines: ['kickoff'] }]; if (first && S.period === 2) return [{ as: 'kickoff', lines: ['second_half'] }]; }
     const b = S.ball, t = p.team; if (b.shot?.by === p) return this.shoot(kind, p, power, hot, set, S); this.shot = this.nicked = null;
     const x = b.x * S.dir[t], own = this.live(S, 1 - t); if (this.side !== t) { this.won(S, t); this.swift = true; } if ((kind === 'clear' || kind === 'header') && x < -F.HX + 24 && own) { this.attack = null; const end: Told = { as: 'stop', lines: ['clearance'], later: true, about: { shot: null, open: () => room(S) < 1.25 /* it is not away yet */, gone: () => S.phase !== 'play' || !!b.shot || b.owner?.team === 1 - t || swung(S, 1 - t, true) < 1 || struck(S) /* it comes straight back */ }, story: own }, late = decisive(S), cross = this.passed.team !== t && this.crossed(S); return [{ ...end, sequel: !late }, ...(cross && !late ? [{ ...end, as: 'cut' as const, fit: 1.7, moot: true }] : []) /* a cross was a danger, even if he has told nothing of it */]; } if (own) this.attack = null;
     this.passed = { team: t, t: S.now, high: kind === 'cross' || set?.kind === 'corner' || (kind === 'header' && this.crossed(S)) }; const q = b.target; if (!q?.idx || q.team !== t || kind === 'throwin' || kind === 'gkthrow' || kind === 'gkkick') return NONE;
@@ -303,10 +309,10 @@ export class Story {
   /** a cross or a corner is still in the air, or has only just come down */
   private crossed(S: Sim) { return this.passed.high && S.now - this.passed.t < CROSS; }
   private save(e: Extract<Ev, { e: 'save' }>, S: Sim): Told[] {
-    if (S.so) return NONE; const s = this.shot, on = !!this.run?.on, a = s?.story ?? this.live(S, 1 - e.gk.team), about = this.ball(S), dive = DIVE.has(e.kind), out = !e.caught, reflex = !!e.by && S.shotFrom < BIG, great = s?.story.big || reflex, late = decisive(S); if (out) this.rebound(S); this.loose(S); if (e.caught) { this.attack = null; this.won(S, e.gk.team); this.swift = false; }
+    this.glove = null; if (S.so) return NONE; const s = this.shot, on = !!this.run?.on, a = s?.story ?? this.live(S, 1 - e.gk.team), loose = this.ball(S), about: About = { ...loose, open: () => loose.open() || brushed(S) }, dive = DIVE.has(e.kind), out = !e.caught, reflex = !!e.by && S.shotFrom < BIG, great = s?.story.big || reflex, late = decisive(S); if (out) this.rebound(S); this.loose(S); if (e.caught) { this.attack = null; this.won(S, e.gk.team); this.swift = false; }
     const last = this.run?.team === e.gk.team && S.time - this.run.time < FRESH ? this.run : null;      // he has only just made another one
     const twice = !!last && on && !!e.by && last.n === 1 && last.shot !== S.lastShot && S.now - last.now < DOUBLE;      // and that was another shot of this very attack: a corner in between makes it a new one, and a ball that touches him twice is one save
-    const kept = (n: Pick<Told, 'lines' | 'best' | 'never' | 'facts' | 'least'>): Told[] => { const run: Run = (this.run = last ?? { team: e.gk.team, time: 0, n: 0, now: -9, shot: null, on: false }); if (!on) run.n = 0; if (e.by && run.shot !== S.lastShot) { run.n++; run.shot = S.lastShot; } run.time = S.time; run.now = S.now; run.on = out; return [{ as: 'save', least: SHORT, later: e.caught, about, story: a, run, ...n }]; };
+    const kept = (n: Pick<Told, 'lines' | 'best' | 'never' | 'facts' | 'least'>): Told[] => { const run: Run = (this.run = last ?? { team: e.gk.team, time: 0, n: 0, now: -9, shot: null, on: false }); if (!on) run.n = 0; if (e.by && run.shot !== S.lastShot) { run.n++; run.shot = S.lastShot; } run.time = S.time; run.now = S.now; run.on = out; const news: Told = { as: 'save', least: SHORT, later: e.caught, about, story: a, run, ...n }; if (out && e.by && S.lastShot) this.glove = { gk: e.gk, shot: S.lastShot, news, rang: false }; return [news]; };
     if (s?.pen && e.by) return kept({ lines: ['pen_saved'], least: 1.7 });
     if (e.kind === 'smother') return kept({ lines: last ? ['save_big', 'save'] /* with the other man right at the ball there is only one short word in the first of them, and he may just have used it */ : ['save_big'], best: last ? AGAIN : undefined });
     const up = e.kind === 'claim' || e.kind === 'high';
@@ -343,6 +349,12 @@ export class Story {
     return e.how === 'goal' ? [e.last ? { as: 'goal', lines: ['goal'], best: ROARS, facts: ['scorer'] } : scored] : e.how === 'save' ? [{ as: 'spot', lines: ['pen_saved'] }] : e.how === 'post' ? NONE : [{ as: 'spot', lines: ['pen_missed'], facts: facts({ off: 1, wide: e.how === 'wide' }) }];
   }
 
+  /** Off his gloves, off the frame and out: the corner says it was his. Before that nobody knew: it could have dropped in, or come back for the next shot. He gets the words of his save, but for those that name the corner: it did not go there off his hand alone. Woodwork without him never gets here, nor does a ball somebody else has touched since */
+  private credit(S: Sim): Told[] {
+    const q = this.glove; this.glove = null; if (!q?.rang || q.shot !== S.lastShot) return NONE;
+    return [{ ...q.news, as: 'post', credit: true, never: [...RESCUED, ...CORNERED], about: { shot: q.shot, open: () => false, gone: () => S.phase === 'play' } }];
+  }
+
   // ---- the ball is dead
   private reset() { this.attack = this.shot = this.nicked = null; this.give = this.take = null; this.side = -1; this.box = this.third = false; this.mess.length = 0; if (this.run) this.run.on = false; }
   /** A yellow card. Every one of a whistle is told, but not behind a penalty: there one sentence does for all of them */
@@ -351,7 +363,7 @@ export class Story {
     return [{ as: 'card', lines: ['yellow_card'], later: true, about: { shot: null, open: () => struck(S) || room(S) < 1.7 /* they have played on */, gone: () => p.off || ((S.phase === 'setpiece' || S.phase === 'play') && S.phaseT > BOOKED) } }];
   }
   private whistle(kind: SetKind, team: number, foul: boolean, S: Sim): Told[] {
-    if (S.so) return NONE; const s = S.set; if (kind === 'penalty') return [{ as: 'penalty', lines: ['penalty'], least: 1.3, fit: S.shown ? 1.5 /* a card comes right behind it */ : undefined }]; if (kind === 'corner') return [{ as: decisive(S) ? 'push' : 'restart', lines: ['corner'], known: CORNERED, about: { shot: null, open: () => false, gone: () => S.phase === 'play' }, story: (this.flag = { team, t: S.now, big: false }) }]; if (kind !== 'freekick' || !s || s.why === 'offside') return NONE; const d = hypot(S.goalX(team) - s.x, s.z);
+    if (S.so) return NONE; const s = S.set; if (kind === 'penalty') return [{ as: 'penalty', lines: ['penalty'], least: 1.3, fit: S.shown ? 1.5 /* a card comes right behind it */ : undefined }]; if (kind === 'corner') return [...this.credit(S), { as: decisive(S) ? 'push' : 'restart', lines: ['corner'], known: CORNERED, about: { shot: null, open: () => false, gone: () => S.phase === 'play' }, story: (this.flag = { team, t: S.now, big: false }) }]; if (kind !== 'freekick' || !s || s.why === 'offside') return NONE; const d = hypot(S.goalX(team) - s.x, s.z);
     return menacing(s, d) ? [{ as: 'restart', lines: ['free_kick_danger'], facts: facts({ range: d < 26, edge: d < 21 }) }] : foul && s.x * S.dir[team] > 0 ? [{ as: 'talk', lines: ['free_kick'], facts: ['foul'] }] : NONE;
   }
   private phase(p: string, S: Sim): Told[] {
@@ -360,7 +372,7 @@ export class Story {
     if (p === 'setpiece' && s) {
       this.set = { kind: s.kind, indirect: s.indirect, near: s.kind === 'freekick' && menacing(s, hypot(S.goalX(s.team) - s.x, s.z)), wall: s.wall }; const so = S.so, wait = { shot: null, open: () => false, gone: () => S.phase !== 'setpiece' };
       const n = so ? so.kicks[0].length + so.kicks[1].length : 0; if (s.kind === 'penalty') return !n || n >= 7 /* from here on one kick can decide it */ ? [{ as: 'restart', lines: ['penalty_up'], later: true, about: { ...wait, gone: () => wait.gone() || S.phaseT > 1 /* the run-up is near */ } }] : NONE;
-      return s.kind === 'freekick' && s.wall ? [{ as: 'restart', lines: ['wall'], about: wait }] : NONE;
+      const spell = () => (s.taker.kick || S.who(s.taker)?.charging ? 0 : S.manned(s.team) ? CALL : SET - Math.max(S.phaseT, RULES.wall.wait)); return s.kind === 'freekick' && s.wall ? [{ as: 'wall', lines: ['wall'], about: wait, spell }] : NONE;
     }
     if (p === 'half' && S.next === 'second') return [{ as: 'half', lines: ['half_time'], then: [score(S)] }]; if (p === 'half' && S.next === 'extra2') return [{ as: 'half', lines: ['extra_time_half'], then: [score(S)] }];
     return p === 'full' ? [this.over(S)] : NONE;
