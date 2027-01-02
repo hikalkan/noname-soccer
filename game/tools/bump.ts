@@ -6,6 +6,7 @@
 // 4. whoever jogs, walks or stands keeps his feet, whatever leans on him
 // 5. a person's man and the computer's give way by the same rule
 // 6. short matches: it happens, it is rare, and it is no foul
+// 7. whoever gives way with his own shoulder in the air: one contact, told where it happens
 // Every limit is checked; the exit code is 1 when one of them is broken.
 import { Sim } from '../src/game/sim.ts';
 import { read } from '../src/game/ai.ts';
@@ -83,5 +84,15 @@ console.log('\n6. Kısa maçlar (bilgisayar bilgisayara)');
     s.setPhase('kickoff'); for (let t = 0; t < 14000 && s.phase !== 'full' && !s.so; t++) { s.step(DT, I); s.events.length = 0; if (s.phase === 'goal' && s.phaseT > 0.6) s.afterGoal(s.lastGoal === 0 ? 1 : 0); if (s.phase === 'half') s.nextHalf(); }
   }
   const all = n.step + n.stagger + n.fall; check('olur ama seyrektir, düşen ve faul daha da seyrek', all > 0 && all < 5 * N && n.fall <= 0.5 * N && n.foul <= 0.2 * N && !n.again, `${N} maçta ${all}: adım ${n.step}, sendeler ${n.stagger}, düşer ${n.fall}, faul ${n.foul}, art arda ${n.again}`);
+}
+console.log('\n7. Omuz havadayken dengesini veren');
+{
+  // y has thrown his shoulder at w and gives way under his weight in the same moment. Either the shoulder still lands and that is the one contact, or the two part: then it is told while they are beside each other, not when y is through with it
+  const part = (side: 1 | -1, turn: 1 | -1, away: boolean) => {
+    const s = new Sim({ half: 600, difficulty: 0.76, seed: 77, human: false }, [0.8, 0.8]), w = s.ps[7], y = s.ps[18], K = s.clinch as any, told: { t: number; d: number }[] = []; s.phase = 'play'; s.set = null; s.now = 20; s.dir = [turn, -turn]; for (const p of s.ps) { s.resetPl(p); p.off = p !== w && p !== y; }
+    Object.assign(w, { x: 0, z: 0, vx: 3.2 * turn, face: (Math.PI / 2) * turn, think: 9 }); Object.assign(y, { x: 0, z: 0.92 * side, vx: 3.2 * turn, face: (Math.PI / 2) * turn, think: 9 }); s.putBall(2 * turn, 3 * side); read(s); K.charge(y, w); const thrown = y.state === 'charge'; if (away) Object.assign(y, { vx: 3.1 * turn, vz: 3.4 * side }); s.events.length = 0; K.give(w, y, 0, side, 0.5); if (!away) { y.vx = w.vx; y.vz = -2 * side; }
+    for (let t = 1; y.state === 'charge' && t <= 40; t++) { s.step(DT, newInput()); for (const e of s.events) if (e.e === 'tackle') told.push({ t: t * DT, d: hyp(e.p.x - e.on.x, e.p.z - e.on.z) }); s.events.length = 0; } return { thrown, told };
+  }, all = (away: boolean) => SIDES.flatMap((side) => SIDES.map((turn) => part(side, turn, away))), gone = all(true), hit = all(false), far = Math.max(...gone.flatMap((r) => r.told.map((e) => e.d))), late = Math.max(...gone.flatMap((r) => r.told.map((e) => e.t)));
+  check('ayrılırlarsa temas yan yanayken duyulur, bir kez', gone.every((r) => r.thrown && r.told.length === 1) && far < 1.3 && late < 0.15, `${sec(late)} sonra, ${far.toFixed(2)} m`); check('omuz yine de değerse tek temastır', hit.every((r) => r.thrown && r.told.length === 1), hit.map((r) => r.told.length).join(' / '));
 }
 console.log(`\n${broken ? `${broken} sınır aşıldı` : 'hepsi sınırların içinde'}, ${((Date.now() - started) / 1000).toFixed(0)} s`); if (broken) process.exit(1);

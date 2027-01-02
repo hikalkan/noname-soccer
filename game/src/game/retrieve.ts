@@ -22,6 +22,8 @@ export const FETCH = {
 };
 /** he goes his own way to it for the last moments, s, and stands still that long before his hands are there: nobody bends down with one foot in the air */
 const OWN = 0.72, STAND = 0.15, /** so long after it he goes back to the line, s, and as fast as that on the average, m/s; at a trot when it is far */ BACK = 0.12, PACE = 1.35;
+/** The simulation does not know of the ball out there. m/s: from here on it has him slide past his place at the line, and then its way is no longer one to the ball; and on his way there nobody is drawn faster than that, whatever is added to his run */
+const PAST = 3, HURRY = 11, /** how soon he has turned to it then, 1/s, and how fast his feet turn him at most, rad/s */ ROUND_SOON = 12, ROUND_TOP = 10, /** so near to the ball, m, he makes way for it until he bends down, so fast at most, m/s, and how quickly he gathers that pace, m/s2 */ BESIDE = 0.65, ASIDE = 4, SHIFT = 40;
 /** the simulation never begins a throw-in sooner after the ball was out, s */
 const SOON = 0.567, /** no rolling ball loses more than that, m/s2: long grass, and the last resort */ GRASS = [4.5, 6.5, 9, 11], MUD = 14, /** then he even goes that far for it, m, and still further when it lies on his way and he need not run faster than that, m/s */ FAR = 3, ALONG = 4.2, RUN = 8.5, /** what is left of its pace when it bounces in there, and in the last resort */ GRAB = 0.6, STUCK = 0.25, /** one that is to leave the picture, and one that has come far enough */ SLICK = 1.2, STOP = 12;
 /** another one stays behind his back no longer than that after he has got hold of it, s, and that long before the computer throws he turns round with it in any case, s */
@@ -36,19 +38,19 @@ const _v = new Vector3();
 export class Retrieve {
   set: SetPiece | null = null; p: Pl | null = null; /** seconds until his hands are on the ball, below 0 = since then. One picture shows the very moment, 0, however few there are in a second */ left = Infinity; /** how long before that picture it was, s: the next one makes up for it */ private over = 0;
   /** where they get to it */ at = new Vector3(); /** the way he faces then */ f = 0; /** how far he is from where the simulation has him, m, and how much faster, m/s */ x = 0; z = 0; vx = 0; vz = 0;
-  /** it is the ball that has gone out */ own = true; /** it lies on his way: he runs straight to it and not to the line first */ private direct = false; /** the other one lies where nobody sees it before he has it */ private hidden = false; /** and with it he keeps his back to the lens until the first one is out of sight */ private waits = false;
+  /** it is the ball that has gone out */ own = true; /** it lies on his way: he runs straight to it and not to the line first */ private direct = false; /** the simulation has him slide past his place: he goes on to it from there, and that is the way he faces meanwhile, null = not yet */ private past = false; private h: number | null = null; /** how fast he makes way for it, m/s */ private aside = 0; /** the other one lies where nobody sees it before he has it */ private hidden = false; /** and with it he keeps his back to the lens until the first one is out of sight */ private waits = false;
   private way = new Float32Array((N + 1) * 3); private t0 = 0; private run = 1; /** the other one was tossed that long before he catches it, s, 0 = not yet, and that far away, m */ private toss = 0; private from = 0;
   /** the moment of its own way the ball is at, s: the same as in the match until he bends down, then it keeps the date with his hands, `due` */ private now = 0; private due = 0; /** how far ahead he runs, m: he has to brake for it earlier than the simulation does */ private ahead = 0;
   /** where he is and how fast, on his own way to the ball and back */ private q = { x: 0, z: 0, vx: 0, vz: 0, on: false }; /** seconds he needs back to the line, -1 = not on his way yet, 0 = he throws it from where he is; and how far from it he stays, m */ private home = -1; private hx = 0; private hz = 0;
   /** the first ball while the other one is in the air or in his hands already, and where it was in the last picture, which `at` tells before that as well. It goes on as it was planned, so it neither jumps nor changes its pace */ readonly stray = { on: false, at: new Vector3() };
 
-  clear() { this.set = this.p = null; this.left = Infinity; this.x = this.z = this.vx = this.vz = this.toss = this.due = this.over = 0; this.q.on = this.rushed = this.hidden = this.waits = this.direct = this.stray.on = false; this.home = -1; }
+  clear() { this.set = this.p = null; this.left = Infinity; this.x = this.z = this.vx = this.vz = this.toss = this.due = this.over = this.aside = 0; this.q.on = this.rushed = this.hidden = this.waits = this.direct = this.past = this.stray.on = false; this.h = null; this.home = -1; }
   /** he throws it straight from the turf: there is no time to swing it behind his head */ rushed = false;
   /** he goes his own way: the small corrections of the simulation mean nothing to him */
   get alone() { return this.q.on; }
   /** how far he turns from the way the simulation has him face: to the ball for the last moments, and on a way of his own he faces where he runs */
   turn(face: number) {
-    const l = this.left, k = smooth(0.55, 0.15, l), q = this.q; if (!this.direct || !q.on || l <= 0) return wrapPi(this.f - face) * k;
+    const l = this.left, k = smooth(0.55, 0.15, l), q = this.q; if (this.past && l > 0) return wrapPi((this.h ??= face) - face); if (!this.direct || !q.on || l <= 0) return wrapPi(this.f - face) * k;
     const way = Math.atan2(q.vx, q.vz); return wrapPi(way + wrapPi(this.f - way) * k - face) * smooth(0, 0.2, this.run - l);
   }
   /** 0 = upright, 1 = down at the turf; a ball that bounces is taken higher */
@@ -75,8 +77,8 @@ export class Retrieve {
       const x0 = H.x, z0 = H.z, dx = X + clamp(x0 - X, -0.6, 0.6) - x0, dz = Z + sg * FETCH.ARM - z0, L = hypot(dx, dz), v = hypot(H.vx, H.vz), a = n * 3, back = (u: number) => { this.roll(S, { ...H, vx: (dx / L) * u, vz: (dz / L) * u }, met, S.fric(), L); return hypot(W[a] - x0, W[a + 2] - z0) > L - 0.1; };
       this.roll(S, S.ghost(), 0, S.fric()); if (dx * H.vx + dz * H.vz > 0.5 * L * v && back(Math.min(9, 1.3 * v))) { let lo = 0.5, hi = Math.min(9, 1.3 * v); for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (back(m)) hi = m; else lo = m; } back(hi); return; }
     }
-    /** it comes to rest on his way: straight from where he is and as he runs, he gets there without a sprint. The fastest moment of the way `go` takes */
-    const passes = () => { const dx = W[n * 3] - p.x, dz = W[n * 3 + 2] - p.z, D = hypot(dx, dz) || 1; return (1.5 * Math.max(0, D - FETCH.ARM)) / (T - STAND) - (0.25 * (p.vx * dx + p.vz * dz)) / D < RUN; };
+    /** it comes to rest on his way: straight from where he is and as he runs, he gets there without a sprint */
+    const passes = () => this.easy(W[n * 3] - p.x, W[n * 3 + 2] - p.z, FETCH.ARM, p.vx, p.vz, T - STAND);
     const gone = () => { this.roll(S, S.ghost(), 0, SLICK, Infinity, false); }; gone(); const a = Math.max(0, n - (sg < 0 ? 2 : Math.round((TOSS.LEAST + TOSS.EARLY) / STEP))) * 3; if (W[a + 1] < 1.2 && Math.abs(W[a + 2]) < F.HZ + (sg < 0 ? 5.3 : 4.5)) { if (stops([MUD], ALONG)) { this.direct = passes(); if (this.direct) { this.run = T; return; } if (off() <= FAR) return; } gone(); }      // everybody would still see it when he gets another one, behind the far boards or below the picture it is not yet: then he runs after it
     this.own = false; this.sample(this.stray.at, this.t0);
   }
@@ -115,14 +117,21 @@ export class Retrieve {
     if (l > FETCH.BEND) { this.now = t; this.due = t + l; } else this.now += (this.due - this.now) * (dt > 0 ? dt / (l + dt) : 0);
     if (this.own) this.sample(this.at, this.due); else this.at.set(X, 0, Z);
     const out = sg > 0 ? 0 : Math.PI; if (l > 0.45) { // to it by the shortest way, but his heels stay behind the line: one that lies right there he takes from the side. One that nobody is to see he has straight behind him, seen from the lens
-      const back = !this.own && sg < 0, dx = back ? X - cam.position.x : this.at.x - x - this.x, dz = back ? Z - cam.position.z : this.at.z - z - this.z, w = this.own ? 1.1 : 0.5, a = wrapPi((hypot(dx, dz) > 0.7 ? Math.atan2(dx, dz) : this.f) - out), least = this.own ? Math.acos(clamp((this.at.z * sg - F.HZ - 0.22) / FETCH.ARM, 0, 1)) : 0; this.f = out + (a < 0 ? -1 : 1) * clamp(Math.abs(a), least, Math.max(w, least));
+      const back = !this.own && sg < 0, dx = back ? X - cam.position.x : this.at.x - x - this.x, dz = back ? Z - cam.position.z : this.at.z - z - this.z, w = this.past ? Math.PI /* he may have run past the ball as well: he takes it from where he is and does not run through it */ : this.own ? 1.1 : 0.5, a = wrapPi((hypot(dx, dz) > (this.past ? 0.2 : 0.7) ? Math.atan2(dx, dz) : this.f) - out), least = this.own ? Math.acos(clamp((this.at.z * sg - F.HZ - 0.22) / FETCH.ARM, 0, 1)) : 0; this.f = out + (a < 0 ? -1 : 1) * clamp(Math.abs(a), least, Math.max(w, least));
     }
     if (!this.own) { this.at.set(X + Math.sin(this.f) * FETCH.ARM, this.hidden ? F.BALL : TOSS.AT, Z + Math.cos(this.f) * FETCH.ARM); if (!this.toss && l < TOSS.MOST) this.other(dt, cam, X, Z, t); }
     const gx = this.at.x - Math.sin(this.f) * FETCH.ARM, gz = this.at.z - Math.cos(this.f) * FETCH.ARM;
-    if (l > OWN && !q.on && !this.direct) { const e = smooth(this.run, 0.5, l), a = (this.ahead * e) / (hypot(X - x, Z - z) + 0.1), ox = (gx - X) * e + (X - x) * a, oz = (gz - Z) * e + (Z - z) * a; if (dt > 0) { this.vx = (ox - this.x) / dt; this.vz = (oz - this.z) / dt; } this.x = ox; this.z = oz; return; }
+    // his run has carried him past his place, after a lunge for one: from now on the simulation leads him back there and away from the ball. He goes on to it from where he is
+    if (l > OWN && !q.on && this.own && hypot(vx, vz) > PAST && (X - x) * vx + (Z - z) * vz < 0 && this.easy(gx - x - this.x, gz - z - this.z, 0, vx + this.vx, vz + this.vz, l - STAND)) this.past = true;
+    if (this.past && this.h !== null) this.h += clamp(wrapPi(this.f - this.h) * (1 - Math.exp(-ROUND_SOON * dt)), -ROUND_TOP * dt, ROUND_TOP * dt);
+    if (l > OWN && !q.on && !this.direct && !this.past) { const e = smooth(this.run, 0.5, l), a = (this.ahead * e) / (hypot(X - x, Z - z) + 0.1), ox = (gx - X) * e + (X - x) * a, oz = (gz - Z) * e + (Z - z) * a; if (dt > 0) { const ux = vx + (ox - this.x) / dt, uz = vz + (oz - this.z) / dt, k = Math.min(1, Math.max(HURRY, hypot(vx, vz)) / (hypot(ux, uz) || 1)); this.vx = ux * k - vx; this.vz = uz * k - vz; this.x += this.vx * dt; this.z += this.vz * dt; } return; }
     if (!q.on) { q.on = true; q.x = x + this.x - vx * dt; q.z = z + this.z - vz * dt; q.vx = vx + this.vx; q.vz = vz + this.vz; }
-    this.go(dt, gx, gz, Math.max(l - STAND, Math.min(l, 0.1))); him();
+    this.go(dt, gx, gz, Math.max(l - STAND, Math.min(l, 0.1))); if (this.past) this.clears(dt); him();
   }
+  /** it rolls out right beside him as he slides on: he gets his feet out of its way, no faster than a step to the side */
+  private clears(dt: number) { const q = this.q, b = this.sample(_v, this.now), dx = q.x - b.x, dz = q.z - b.z, d = hypot(dx, dz) || 1; this.aside += clamp(clamp(12 * (BESIDE - d), 0, ASIDE) * smooth(0.25, 0.45, this.left) - this.aside, -SHIFT * dt, SHIFT * dt); const k = (this.aside * dt) / d; q.x += dx * k; q.z += dz * k; }
+  /** as he runs now he is (dx, dz) further on in T seconds, or `near` m short of it, without a sprint: the fastest moment of the way `go` takes */
+  private easy(dx: number, dz: number, near: number, vx: number, vz: number, T: number) { const D = hypot(dx, dz) || 1; return (1.5 * Math.max(0, D - near)) / T - (0.25 * (vx * dx + vz * dz)) / D < RUN; }
   /** on from where he is and as he runs, so that he stands at (x, z) in `T` seconds */
   private go(dt: number, x: number, z: number, T: number) {
     const q = this.q, u = T > 1e-4 ? Math.min(1, dt / T) : 1, a = 1 + u * u * (2 * u - 3), b = u * (1 - u) * (1 - u) * T, c = T > 1e-4 ? (6 * u * (1 - u)) / T : 0, d = (1 - u) * (1 - 3 * u), ex = q.x - x, ez = q.z - z;

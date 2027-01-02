@@ -23,7 +23,7 @@ import type { Ev, Pl } from './types.ts';
 export const RUB = {
   /** metres from middle to middle: they feel each other from here .. and part there */ MEET: 1.12, PART: 1.36,
   /** shoulders touch; an outstretched arm keeps him further away; whoever lunges for the ball gets closer */ GAP: 0.80, ARM: 0.95, LUNGE: 0.70, /** from here on the palm of that arm can be on him; further away it is only held out, and nobody feels it */ PALM: 1.1,
-  /** half a step of run-up for a shoulder, and where it lands: nobody is hit from further away */ REACH: 1.5, HIT: 1.02,
+  /** half a step of run-up for a shoulder, and where it lands: nobody is hit from further away */ REACH: 1.5, HIT: 1.02, /** s after he has thrown it: from here on it can land, and from there on it is spent */ FROM: 0.07, SPENDS: 0.32,
   /** only around the ball */ BALL: 6.5,
   /** m/s: slower than this nobody throws his weight about */ RUN: 2.4,
   /** m/s: so fast a man can be walked off his line */ DRIFT: 1.9,
@@ -156,7 +156,7 @@ export class Shoulders {
     const S = this.S, P = S.ps, b = S.ball, B = this.best, fade = Math.exp(-dt * 6.5), corner = S.phase === 'setpiece' && S.set?.kind === 'corner' && S.set.ready; B.fill(0); this.want.fill(0); if (S.phase === 'setpiece' || S.phase === 'kickoff') this.out.fill(0); if (S.phase === 'kickoff') this.wind.fill(1);
     for (const p of P) { const r = p.rub; this.breathe(p, dt); if (lunging(p)) this.threw[p.id] = S.now; /* as long as that leg is out he stands on the other one */ r.px = r.pz = 0; r.jx *= fade; r.jz *= fade; if (!this.stray(p, dt)) r.grip = Math.min(1, r.grip + dt * 3.2); r.poise = Math.min(1, r.poise + dt * (r.press > 0.25 ? 0.2 : 0.7)); if (this.out[p.id]) this.recover(p, dt); }
     // a shoulder is meant for one man: it lands on him or on nobody, whoever has the ball by then, and only now that both have made their step
-    if (S.phase === 'play') for (const p of P) { const q = p.prey; if (!q || p.state !== 'charge' || !p.clip.startsWith('barge')) continue; this.squares(p, dt); if (!p.slideHit && p.t > 0.07 && p.t < 0.32 && !q.off && !q.leap && (q.state === 'move' || q.state === 'kick' || q.state === 'charge') && hypot(q.x - p.x, q.z - p.z) < RUB.HIT) this.barge(p, q); }
+    if (S.phase === 'play') for (const p of P) { const q = p.prey; if (!q || p.state !== 'charge' || !p.clip.startsWith('barge')) continue; this.squares(p, dt); if (!p.slideHit && p.t > RUB.FROM && p.t < RUB.SPENDS && !q.off && !q.leap && (q.state === 'move' || q.state === 'kick' || q.state === 'charge') && hypot(q.x - p.x, q.z - p.z) < RUB.HIT) this.barge(p, q); }
     if ((S.phase === 'play' && !S.so) || corner) for (let i = 1; i < 11; i++) {
       const a = P[i]; if (!upright(a) || (!corner && hypot(a.x - b.x, a.z - b.z) > RUB.BALL + RUB.PART)) continue;
       for (let j = 12; j < 22; j++) if (upright(P[j])) { if (corner) this.jostle(a, P[j], dt); else this.pair(a, P[j], dt); }
@@ -234,10 +234,12 @@ export class Shoulders {
   /** One contact is heard and felt once, from whoever settles it. A shoulder one of them has thrown at the other tells of itself when it lands (`barge`), and bodies that meet or give way on it are part of it; so are two who go up for the same loose ball when one of them gets it (contest.ts). Until then the word is kept back, and it is said after all if nothing comes of it */
   private say(a: Pl, q: Pl, e: Ev) { const w = this.told(a, q); if (!w) this.S.emit(e); else if (w === 'soon') { this.drop(a, q); this.held.push({ a, q, e }); } }
   private told(a: Pl, q: Pl): 'soon' | 'done' | '' {
-    const p = [a, q].find((m) => m.state === 'charge' && m.prey === (m === a ? q : a) && m.clip.startsWith('barge')); if (p) return p.slideHit ? 'done' : 'soon';
+    const p = [a, q].find((m) => m.state === 'charge' && m.prey === (m === a ? q : a) && m.clip.startsWith('barge')); if (p) return p.slideHit ? 'done' : this.lands(p, p === a ? q : a) ? 'soon' : '';
     if (a.state !== 'kick' || q.state !== 'kick') return ''; if (this.S.now - this.heardAt[this.two(a, q)] < 0.1) return 'done';
     const up = (m: Pl) => inAir(m.kick!.kind) && !m.kick!.done && m.t < m.kick!.at; return !this.S.ball.owner && up(a) && up(q) ? 'soon' : '';      // once one of them has struck there is nothing left to win
   }
+  /** The shoulder p has thrown may still get to q. Not so once it is spent, or the two are further apart than it reaches and come no nearer: then what was kept back is said there and then, and not when they have long parted */
+  private lands(p: Pl, q: Pl) { const dx = q.x - p.x, dz = q.z - p.z; return p.t < RUB.SPENDS && (hypot(dx, dz) < RUB.HIT || (p.vx - q.vx) * dx + (p.vz - q.vz) * dz > 0); }
   private two(a: Pl, q: Pl) { return a.team ? q.idx * 11 + a.idx : a.idx * 11 + q.idx; }
   /** these two have just been told of: whatever was kept back about them is part of it */
   heard(a: Pl, q: Pl) { this.heardAt[this.two(a, q)] = this.S.now; this.drop(a, q); }
