@@ -32,7 +32,7 @@ import { boards, stand } from './perimeter.ts';
 import { brake, Rescue } from './rescue.ts';
 import { LAW, Rules } from './rules.ts';
 import { laid, LYING } from './scramble.ts';
-import { soGoal, soStep } from './shootout.ts';
+import { fromSpot, soGoal, soStep } from './shootout.ts';
 import type { Slot } from './shape.ts';
 import { RUB, Shoulders } from './shoulder.ts';
 import { Spark } from './spark.ts';
@@ -707,7 +707,7 @@ export class Sim {
       case 'hold': { const [wx, wz] = walks(this, p); this.steer(p, wx * 3.4, wz * 3.4, 12, 14, 14, dt); this.turn(p, hypot(p.wx, p.wz) > 0.3 ? Math.atan2(p.wx + this.dir[p.team] * 1.2, p.wz) : this.dir[p.team] > 0 ? Math.PI / 2 : -Math.PI / 2, 5, 4, dt); break; }
       case 'throw': { if (!this.set) this.setState(p, 'move', ''); break; }
       case 'trick': [ax, az] = tread(this, p, dt); acc = 44; break;
-      case 'emote': { this.steer(p, p.wx * 6, p.wz * 6, 12, 14, 16, dt); if (hypot(p.wx, p.wz) > 0.1) this.turn(p, Math.atan2(p.wx, p.wz), 8, 8, dt); break; }
+      case 'emote': { if (this.so) fromSpot(this, p); this.steer(p, p.wx * 6, p.wz * 6, 12, 14, 16, dt); if (hypot(p.wx, p.wz) > 0.1) this.turn(p, Math.atan2(p.wx, p.wz), 8, 8, dt); break; }
     }
     if (acc > 0) { const dx = ax - p.vx, dz = az - p.vz, l = hypot(dx, dz), m = acc * dt; if (l <= m) { p.vx = ax; p.vz = az; } else { p.vx += (dx / l) * m; p.vz += (dz / l) * m; } }
     const v = hypot(p.vx, p.vz); p.x += p.vx * dt; p.z += p.vz * dt; const back = v > 0.4 && (p.vx * Math.sin(p.face) + p.vz * Math.cos(p.face)) / v < -0.35; p.ph = cycle(p.ph + ((v * dt) / (stride(v) * BIG)) * (back ? -1 : 1));

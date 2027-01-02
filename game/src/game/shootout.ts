@@ -1,4 +1,4 @@
-import { hypot } from '../core/math.ts';
+import { hypot, smooth } from '../core/math.ts';
 import * as Math from '../core/simmath.ts';
 import { F } from './field.ts';
 import { duelOn, refSpot } from './penalty.ts';
@@ -35,7 +35,28 @@ function place(S: Sim) {
 export function soGoal(S: Sim, ok: boolean) {
   const so = S.so!; if (so.stage !== 'flight') return; const t = so.turn, k = S.pk!, by = k.taker, b = S.ball, K = so.kicks; K[t].push(ok); so.stage = 'after'; so.t = 0; const g = K.map((k) => k.filter(Boolean).length), left = K.map((k) => Math.max(0, 5 - k.length)); so.how = ok ? 'goal' : so.how || (b.y > F.GH - 0.1 && Math.abs(b.z) < F.GW + 0.6 ? 'over' : 'wide');
   if (K[0].length <= 5 && K[1].length <= 5) { if (g[0] > g[1] + left[1]) so.won = 0; else if (g[1] > g[0] + left[0]) so.won = 1; } if (so.won < 0 && K[0].length === K[1].length && K[0].length >= 5 && g[0] !== g[1]) so.won = g[0] > g[1] ? 0 : 1;
-  S.emit({ e: 'so', team: t, by, gk: k.gk, ok, how: so.how, why: k.why, fine: k.fine, last: so.won >= 0 }); if (by.state !== 'down') { S.setState(by, 'emote', ok ? (so.won === t ? 'kneeslide' : 'fistpump') : 'handshead'); by.wx = by.wz = 0; }
+  S.emit({ e: 'so', team: t, by, gk: k.gk, ok, how: so.how, why: k.why, fine: k.fine, last: so.won >= 0 });
+  if (by.state !== 'down') {
+    // Turn through the side of the strike. Choose it once, before a rebound.
+    const left = Math.abs(b.z) < 0.25 ? by.left : b.z * so.end < 0;
+    const gesture = (so.won === t ? 'wings' : 'fistpump') + (left ? '_M' : '');
+    S.setState(by, 'emote', ok ? gesture : 'handshead');
+    by.wx = by.wz = 0;
+    if (ok) by.aim = left ? Math.PI : 0; // the heading halfway round the turn, relative to the positive end
+  }
 }
+/** After the net takes the shot, step round the side of the shot towards the
+ * centre circle. Give a winner the space to break into a run. */
+export function fromSpot(S: Sim, p: Pl) {
+  const so = S.so!;
+  if (so.stage !== 'after' || so.how !== 'goal' || p !== S.pk?.taker) return;
+  const t = so.t, won = so.won === p.team, side = p.aim === 0 ? 1 : -1;
+  const arc = smooth(0.12, 0.95, t) * Math.PI;
+  const pace = smooth(0.12, 0.4, t) * (0.24 + (won ? 0.79 : 0.06) * smooth(0.66, 1.36, t));
+  p.lookBall = t < 0.26;
+  p.wx = so.end * pace * Math.cos(arc);
+  p.wz = so.end * side * pace * Math.sin(arc);
+}
+
 /** past the first five every pair can end it */
 export const sudden = (so: { kicks: boolean[][]; won: number }) => { const [a, b] = so.kicks.map((k) => k.length); return Math.max(a, b) > 5 || (so.won < 0 && a + b === 10); };

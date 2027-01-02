@@ -739,7 +739,20 @@ export class Director {
         const a = this.A.a[this.faceId], I = a.view.rig.idx, sd = this.faceSide, g = a.f + sd * (0.52 - Math.min(0.26, t * 0.2)), R = 1.14 - Math.min(0.24, t * 0.22); this.A.joint(a, I.head, c, 0, 0.07, 0.03); P.set(c.x + Math.sin(g) * R, c.y - 0.13, c.z + Math.cos(g) * R); L.set(c.x + Math.cos(g) * sd * 0.11, c.y + 0.02, c.z - Math.sin(g) * sd * 0.11); this.fov = 31; dof = [R, 0.45, 3.4]; hw = hh = 7; break;
       }
       case 'react': { // from the belt up, wherever his head is
-        const a = this.A.a[this.heroId], hp = a.view.root.position, g = a.f + this.heroSide * (0.55 - Math.min(0.2, t * 0.08)), r = 2.7 - Math.min(0.55, t * 0.28); this.A.joint(a, a.view.rig.idx.head, c); const y = this.snap ? c.y : Math.max(damp(L.y + 0.16, c.y, 5, dt), c.y - 0.27), k = this.snap ? 1 : 1 - Math.exp(-dt * 8); P.lerp(V3(hp.x + Math.sin(g) * r, Math.max(0.45, y * 0.86), hp.z + Math.cos(g) * r), k); clear(P); L.x = lerp(L.x, c.x, k); L.z = lerp(L.z, c.z, k); L.y = y - 0.16; this.fov = 34; dof = [r, 0.9, 3.4]; hw = hh = 8; break;
+        const a = this.A.a[this.heroId], hp = a.view.root.position, g = a.f + this.heroSide * (0.55 - Math.min(0.2, t * 0.08));
+        // Keep the tracking shot relative to the runner. Smoothing his whole
+        // stride puts a sprinting winner in front of the plane of focus.
+        const runner = S.so?.stage === 'after' && S.so.how === 'goal' && S.pk?.taker.id === this.heroId ? S.pk.taker : null;
+        const r = 2.7 - Math.min(0.55, t * 0.28) + (runner && S.so?.won === runner.team ? 0.6 : 0);
+        if (runner && !this.snap) {
+          const dx = runner.vx * dt * clock, dz = runner.vz * dt * clock;
+          P.x += dx; P.z += dz; L.x += dx; L.z += dz;
+        }
+        this.A.joint(a, a.view.rig.idx.head, c);
+        const y = this.snap ? c.y : Math.max(damp(L.y + 0.16, c.y, 5, dt), c.y - 0.27), k = this.snap ? 1 : 1 - Math.exp(-dt * 8);
+        P.lerp(V3(hp.x + Math.sin(g) * r, Math.max(0.45, y * 0.86), hp.z + Math.cos(g) * r), k); clear(P);
+        L.x = lerp(L.x, c.x, k); L.z = lerp(L.z, c.z, k); L.y = y - 0.16;
+        this.fov = 34; dof = [runner ? P.distanceTo(c) : r, 0.9, 3.4]; hw = hh = 8; break;
       }
       case 'row': { // two men chest to chest, seen from the side
         const a = this.A.a[this.heroId].view.root.position, q = this.A.a[this.byId].view.root.position, dx = q.x - a.x, dz = q.z - a.z, l = hypot(dx, dz) || 1, s = dx > 0 ? 1 : -1, k = this.snap ? 1 : 1 - Math.exp(-dt * 5), r = 3.7 - Math.min(0.5, t * 0.3); P.lerp(V3((a.x + q.x) / 2 - (dz / l) * s * r + 0.5, 1.28, (a.z + q.z) / 2 + (dx / l) * s * r), k); L.lerp(V3((a.x + q.x) / 2, 1.34, (a.z + q.z) / 2), k); this.fov = 33; dof = [r, 1.1, 3.6]; c.copy(L); hw = hh = 9; break;

@@ -141,7 +141,17 @@ export class Actors {
   /** after a goal: whom everybody looks at and where his hand goes (highlight.ts). null = no goal is being told */ party: { wits(id: number): Wits | null } | null = null;
   /** Eyes on a face, an arm out towards somebody or a hand on his shoulder: all of it goes to where his bones are, on his feet or on his knees. A hand on a shoulder takes the trunk along a little, a hand that points does not */
   private heart(p: Pl, C: Cue, k: number) {
-    const w = this.party?.wits(p.id); if (!w || p.state !== 'emote') return; const q = w.to && this.a[w.to.id], I = q?.view.rig.idx, m = this.was[p.id], x = lerp(m.x, p.x, k), z = lerp(m.z, p.z, k);
+    if (p.state !== 'emote') return;
+    const S = this.sim, so = S.so;
+    if (so?.stage === 'after' && so.how === 'goal' && p === S.pk?.taker && !p.lookBall) {
+      // Follow the turn with the eyes, then pick out the team at halfway.
+      const a = p.face + (p.aim === 0 ? -1 : 1) * 0.6 * smooth(1.08, 0.6, so.t);
+      C.look.set(p.x + Math.sin(a) * 9, 1.6, p.z + Math.cos(a) * 9);
+      C.look.lerp(_v.set(0, 1.6, p.team ? 4 : -4), smooth(0.8, 1.24, so.t));
+      if (C.clip.startsWith('fistpump') && C.t >= CLIPS[C.clip].dur) C.clip = '';
+      return;
+    }
+    const w = this.party?.wits(p.id); if (!w) return; const q = w.to && this.a[w.to.id], I = q?.view.rig.idx, m = this.was[p.id], x = lerp(m.x, p.x, k), z = lerp(m.z, p.z, k);
     if (q) this.joint(q, I!.head, C.look, 0, 0.08, 0); else if (w.ahead) C.look.set(x + Math.sin(p.face) * 7, w.ahead, z + Math.cos(p.face) * 7); C.gaze = Math.max(C.gaze, w.gaze); if (!q || w.up <= 0 || C.hit) return;
     const l = this.joint(q, I!.armL, _v), r = this.joint(q, I!.armR, _w), at = hypot(l.x - x, l.z - z) < hypot(r.x - x, r.z - z) ? l : r, up = smooth(0, 1, w.up); if (w.on) { C.hit = { part: 'hands', one: w.one, x: at.x, y: at.y + 0.09 + w.pat, z: at.z, dt: lerp(0.3, 0.02, up), dx: 0, dz: 0, keep: true }; return; }
     const own = this.a[p.id], o = own.view.root.position, s = this.joint(own, own.view.rig.idx[w.one ? 'armR' : 'armL'], _v), sx = x + s.x - o.x, sz = z + s.z - o.z, dx = C.look.x - sx, dy = C.look.y - 0.25 - s.y, dz = C.look.z - sz, d = GUN / (hypot(dx, dy, dz) || 1); C.hit = { part: 'hands', one: w.one, x: sx + dx * d, y: s.y + dy * d, z: sz + dz * d, dt: -0.3 * (1 - up), dx: 0, dz: 0, keep: true };

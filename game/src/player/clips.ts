@@ -29,9 +29,6 @@ function clip(name: string, keys: [number, PoseKeys][], o: Opt = {}): Clip {
 /** one fall, two ways back onto his feet: `name` and `name + 2`, see `fallen` */
 const falls = (name: string, keys: [number, PoseKeys][], o: Opt, ...ways: { up: [number, PoseKeys][]; press: Press[]; plant: Plant[] }[]): Clip[] => ways.map((w, i) => clip(name + (i ? i + 1 : ''), [...keys, ...w.up], { base: RUNISH, free: true, lean: 0, ...o, press: [...(o.press ?? []), ...w.press], plant: w.plant }));
 
-/** the plant windows of a loop: time runs on through all of its rounds, so they are written down for as many as he does */
-const rounds = (n: number, dur: number, P: Plant[]): Plant[] => Array.from({ length: n }, (_, i) => P.map(([foot, from, to, heel, out]): Plant => [foot, from + i * dur, to + i * dur, heel, out])).flat();
-
 export function sampleClip(c: Clip, time: number, out: Pose): Pose {
   const { t, k } = c, n = t.length;
   if (c.loop) { time %= c.dur; if (time < 0) time += c.dur; }
@@ -883,14 +880,17 @@ const RAW: Clip[] = [
     [1.55, { arA: 60, foFL: 108, foFR: 94, arFL: 47, arFR: 53, spF: -4 }], [1.80, { foFL: 130, foFR: 124, arFL: 37, arFR: 39, spF: 6 }], [2.05, { foFL: 96, foFR: 106, arFL: 52, arFR: 48, spF: -4 }], [2.40, { foF: 126, arFL: 40, arFR: 42, spF: 4 }],
     [3.00, { arA: 104, foF: 20, arF: 0, haF: -12, fi: FLAT, spF: -12, chF: -14, nkF: -10 }],
   ], { base: RUNISH, joy: true }),
+  // One sharp pull towards the ribs. Keep the other arm loose and let the
+  // feet carry on under the gesture, including on the way back from the spot.
   clip('fistpump', [
-    [0, { ...STAND, arFR: 60, arAR: 30, foFR: 120, arFL: 40, arAL: 30, foFL: 110, haF: -6, fi: FIST }],
-    [0.18, { thF: 52, shF: 80, ftF: -26, pitch: 14, arFR: -22, foFR: 88, arFL: -20, foFL: 80, spF: 14 }],
-    [0.36, { thF: -8, shF: 18, ftF: 34, thFL: 52, shFL: 92, pitch: -8, arFR: 168, arAR: 16, foFR: 24, haFR: 4, arFL: 20, arAL: 30, foFL: 90, spF: -10, chF: -10, hdF: -16, lift: 0.52 }],
-    [0.60, { thF: 10, shF: 22, ftF: 18, lift: 0.10 }],
-    [0.72, { thF: 46, shF: 76, ftF: -28, pitch: 10, arFR: 70, foFR: 120, lift: 0, spF: 10, chF: 4 }],
-    [0.95, { ...STAND, pitch: 0, arFR: 60, arAR: 30, foFR: 120, arFL: 40, arAL: 30, foFL: 110, haF: -6 }],
-  ], { loop: true, joy: true, base: STAND, plant: rounds(2, 0.95, [[0, 0, 0.21, 40], [1, 0, 0.21, 40], [0, 0.66, 0.95], [1, 0.66, 0.95]]) }),      // off both boots, and down on both: he gathers himself over them, they do not slip under him
+    [0, { ...STAND, arFR: 8, foFR: 43, arFL: -7, foFL: 36, fiR: 24, haFR: 1 }],
+    [0.21, { arFR: 34, arAR: 20, foFR: 96, clUR: 4, clFR: 4, chT: 7, chF: 0, spF: 1, hdF: -6, arFL: -14, arAL: 18, foFL: 44, fiR: FIST }],
+    [0.36, { arFR: -21, arAR: 22, foFR: 99, clUR: -3, clFR: -7, chT: -11, chF: 9, spF: 6, hdF: 6, arFL: 15, foFL: 52 }],
+    [0.53, { arFR: -13, foFR: 102, chT: -8, chF: 7, spF: 4, hdF: -2, clUR: -1, clFR: -4, arFL: 7 }],
+    [0.92, { arFR: 4, arAR: 16, foFR: 84, chT: -3, chF: 0, spF: 2, hdF: -6, clUR: 0, clFR: -1, arFL: -10, foFL: 32 }],
+    [1.21, { arFR: 8, foFR: 62, fiR: 68, chT: 1, clFR: 0, arFL: -6, hdF: -4 }],
+    [1.57, { ...STAND, fiR: 15, arFR: 2, foFR: 36, arFL: 9, foFL: 35, chT: 0, haFR: 6 }],
+  ], { base: STAND, up: 1, joy: true }),
   // He draws breath over his fists and lets it out with his whole body, gathers himself again, and this one goes to somebody on his right, fist in the air. Then he has to breathe, and opens his arms.
   // Here and in 'hug' and 'clapup' a knee gives exactly as much as keeps the boot under it where it is
   clip('roar', [
