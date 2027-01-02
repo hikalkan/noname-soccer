@@ -59,8 +59,8 @@ const match = (dev: Dev, seed: number, B: Binds, also: (k: string) => readonly s
     C.poll(DT); S.step(DT, C.I); C.used(); S.events.length = 0; for (const v of [S.ball.x, S.ball.y, S.ball.z, S.ctrl.x, S.ctrl.z, S.charge, S.score[0], S.score[1]]) H = Math.imul(H ^ Math.round(v * 1e6), 16777619) >>> 0; if (S.phase === 'goal' && S.phaseT > 0.6) S.afterGoal(S.lastGoal === 0 ? 1 : 0); if (S.phase === 'half') S.nextHalf();
   } return H.toString(16) + (S.phase === 'full' ? '' : '!');
 };
-/** Verified against the unmodified controls and the previous release on the same simulation. */
-const BEFORE: Record<Dev, readonly string[]> = { kb: ['506ea60e', 'faa6508e', '8453701f', '9c2df870', 'd858cf48', '6212986a'], pad: ['a857b046', '8f084940', 'fbf9be4c', '8926fd41', 'fce287c5', '3aa9d724'] };
+/** Renewed for the football of 2.2.0: the key code of 2.1.0 (input.ts, binds.ts, parts.ts) gives the same ones on it. */
+const BEFORE: Record<Dev, readonly string[]> = { kb: ['8f1b4560', 'b0b5a43e', 'c0da7e06', 'f6eb4318', '5b88dc3d', 'fb53a9ef'], pad: ['4536989d', 'df43a10d', 'ef5eed04', '771bf3cd', '5c6c0c9d', 'ca973300'] };
 {
   const fresh = new Binds();
   check('P1 and P2 start with Classic, keyboard stays Modern', fresh.fresh('kb') && fresh.fresh('pad') && fresh.fresh('pad', 1) && same(fresh.keyMap, KEYS) && [0, 1].every((n) => same(fresh.split('pad', n), CLASSIC) && !fresh.fit(n).hold && same(fresh.fit(n), fresh.fit(0))));

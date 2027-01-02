@@ -185,7 +185,16 @@ head('3. AYNI TAKIM');
   const S = new Sim({ half: 60, difficulty: 0.76, seed: 77, human: true, seats: [0, 0] }, [0.8, 0.8]), R = new Rng(5), I = [newInput(), newInput()], [a, b] = S.people.all; S.setPhase('kickoff'); let same = 0, robbed = 0, changes = 0;
   for (let i = 0; i < 60 * 100 && S.phase !== 'full'; i++) { const was = [a.man, b.man], o = S.ball.owner; I.forEach((J, n) => { J.mx = Math.sin(i * 0.05 + n * 2); J.mz = Math.cos(i * 0.031 + n); for (const k of BTNS) hold(J, k, k === 'change' ? i % 14 < 3 : R.chance(0.04) || (J[k].down && R.chance(0.8))); }); S.step(DT, I); const E = S.events.splice(0); usher(S); if (a.man === b.man) same++; if (a.man !== was[0] || b.man !== was[1]) changes++; if (S.phase === 'play' && o && was.includes(o) && S.ball.owner === o && !E.length && S.who(o) !== S.people.all[was.indexOf(o)]) robbed++; }
   check('ikisi aynı anda düğmelere asılınca da çakışma yok, toplu adam kimsenin elinden alınmaz', same === 0 && robbed === 0 && changes > 50, `${changes} değişim`);
-  a.auto = b.auto = false; S.phase = 'play'; S.set = null; Object.assign(S.ball, { x: 0, z: 0, y: 0.125, vx: 0, vy: 0, vz: 0, target: null }); const foe = S.ps[19]; foe.state = 'move'; S.gain(foe); const men = [a.man, b.man]; for (const p of S.ps) p.cool = 9; for (let i = 0; i < 90 && S.phase === 'play'; i++) S.step(DT, [newInput(), newInput()]); check('elle seçim: auto kapalıyken oyun kimseyi kendiliğinden değiştirmez', a.man === men[0] && b.man === men[1]);
+}
+{ // The setting for it, in scenes of their own and not in whatever a match has left behind: two men up front, a rival with the ball in front of the own goal, nobody near enough to take it. Left to the game somebody is called back; by hand both stay who they are until one of them presses, and then he alone gets the man he was promised
+  const N = 12; let called = 0, stayed = 0, chosen = 0;
+  for (let g = 0; g < N; g++) for (const auto of [true, false]) {
+    const S = new Sim({ half: 600, difficulty: 0.76, seed: 640 + g, human: true, seats: [0, 0] }, [0.8, 0.8]), d = S.dir[0], C = S.people.all, I = [newInput(), newInput()], foe = S.ps[19]; S.setPhase('play'); S.set = null; S.now = 20;
+    for (const p of S.ps) { S.resetPl(p); Object.assign(p, { off: false, think: 9, cool: 9, x: -S.dir[p.team] * (p.idx ? 8 + (p.idx % 4) * 8 : 50), z: p.idx ? (p.idx - 5.5) * 5 : 0 }); } C.forEach((c, i) => { c.auto = auto; c.man = S.ps[9 + i]; Object.assign(c.man, { x: d * 40, z: i ? 12 : -12 }); }); Object.assign(foe, { x: -d * 22, z: g - 6 }); S.putBall(foe.x - d * 0.5, foe.z); S.gain(foe);
+    const men = C.map((c) => c.man), same = () => C.every((c, i) => c.man === men[i]), run = (n: number) => { for (let i = 0; i < n; i++) S.step(DT, I); }; run(45); if (auto) { if (!same()) called++; continue; } if (!same()) continue; stayed++;
+    const k = g % 2, want = C[k].next; hold(I[k], 'change', true); run(1); hold(I[k], 'change', false); if (want && want !== men[k] && C[k].man === want) { men[k] = want; run(1); hold(I[k], 'change', false); run(45); if (same()) chosen++; }
+  }
+  check('manual switching: the game moves nobody by itself, the button still does, for both people', called === N && stayed === N && chosen === N, `${called}/${N} called back with auto on, ${stayed}/${N} stayed with it off, ${chosen}/${N} chosen by hand`);
 }
 
 // ------------------------------------------------------------------
