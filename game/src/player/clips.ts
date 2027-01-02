@@ -224,16 +224,17 @@ const SET: PoseKeys = { thF: 50, shF: 84, ftF: -32, thA: 15, thT: 14, pitch: 22,
  * eyes are on the ball (`follow` in body.ts), a drawn turn on top of that takes it past its end. Along the turf he is down before his head is round, there it helps a little.
  *
  * VAIN_MID and VAIN_TOP also carry the saves that one glove makes (`tipped` below). What belongs to the man who never gets there alone is in VAIN_LOW, LOST_MID and LOST_TOP: when the ball is through he does not take that arm back, it stays
- * long as he falls (`hands` in body.ts holds it there first) and comes down past his head. The other arm never goes back to his hip, and never up to his throat either: its elbow is out and its forearm turned in across his lower ribs
- * (arT about -70, in the air still more, see LOST_MID), so it is not parallel to one that reaches straight ahead. From there the whole arm swings over in front of his ribs, nearly all of that is arA: the elbow opens as the hand looks for the turf, fingers spread, the
- * shoulder blade comes round with it (clF), the palm is down when his weight gets there, and then the elbow gives. The shoulder that reaches is up at his ear, the other one is down
+ * long as he falls (`hands` in body.ts holds it there first) and comes down past his head. The other arm never goes back to his hip, and never up to his throat either. In the air it strains against the one that reaches: out from his side, so that
+ * there is air between glove and shirt for whoever stands in front of him, and never still, see LOST_MID. On the way down its forearm is turned in across his lower ribs (arT about -70), so it is not parallel to one that reaches straight ahead.
+ * From there the whole arm swings over in front of his ribs, nearly all of that is arA: the elbow opens as the hand looks for the turf, fingers spread, the shoulder blade comes round with it (clF), the palm is down when his weight gets there,
+ * and then the elbow gives. The shoulder that reaches is up at his ear, the other one is down. What that arm looks like, on his skin as well, is measured in tools/freearm.ts
  */
-/** along the turf: the lower glove skims it, the upper arm is out in front of his ribs to break the fall, its hand comes down just after him */
+/** along the turf: the lower glove skims it, the upper arm is thrown up in front of him with the leap, stays above his ribs until the ball is by him and breaks the fall, its hand comes down just after him */
 const VAIN_LOW: [number, PoseKeys][] = [
   [0, { ...SET }],
   [0.12, { pitch: 28, roll: 16, thFL: 62, shFL: 98, thAL: 22, thFR: 34, shFR: 50, thAR: 20, ftFR: 12, spS: 2, chS: -2, arFL: 44, arAL: 36, arTL: -26, foFL: 50, foTL: 4, arFR: 44, arAR: 32, arTR: -30, foFR: 66, foTR: 26, hdF: -14, lift: -0.08 }],
-  [0.24, { pitch: 20, roll: 48, thFL: 46, shFL: 74, thAL: 14, thFR: 50, shFR: 78, thAR: 16, ftFR: 26, spF: 4, chF: 1, spS: 4, chS: 2, chT: -2, clUL: 9, arFL: 100, arAL: 34, arTL: -24, foFL: 38, foTL: -26, haFL: -20, arFR: 44, arAR: 28, arTR: -48, foFR: 64, foTR: 4, lift: -0.16 }],
-  [0.36, { pitch: 11, roll: 80, thFL: -12, shFL: 20, ftFL: 40, thAL: 3, thFR: 76, shFR: 100, thAR: 14, ftFR: 28, spF: -2, chF: -4, spS: 6, chS: 5, spT: -3, chT: -5, clUL: 18, clUR: -3, arFL: 154, arAL: 14, foFL: 12, foTL: -46, haFL: -28, fiL: -24, arFR: 38, arAR: 24, arTR: -58, foFR: 66, foTR: -2, haFR: -18, lift: 0.01 }],
+  [0.24, { pitch: 20, roll: 48, thFL: 46, shFL: 74, thAL: 14, thFR: 50, shFR: 78, thAR: 16, ftFR: 26, spF: 4, chF: 1, spS: 4, chS: 2, chT: -2, clUL: 9, arFL: 100, arAL: 34, arTL: -24, foFL: 38, foTL: -26, haFL: -20, arFR: 74, arAR: 39, arTR: -35, foFR: 51, foTR: 0, haFR: -19, fiR: -10, lift: -0.16 }],
+  [0.36, { pitch: 11, roll: 80, thFL: -12, shFL: 20, ftFL: 40, thAL: 3, thFR: 76, shFR: 100, thAR: 14, ftFR: 28, spF: -2, chF: -4, spS: 6, chS: 5, spT: -3, chT: -5, clUL: 18, clUR: -3, arFL: 154, arAL: 14, foFL: 12, foTL: -46, haFL: -28, fiL: -24, arFR: 45, arAR: 28, arTR: -19, foFR: 61, foTR: -38, haFR: -18, fiR: -16, lift: 0.01 }],
   [0.45, { roll: 88, lift: 0, thFL: 4, shFL: 42, thFR: 58, shFR: 80, thAR: 8, spF: 4, chF: 0, spS: 0, chS: 0, chT: -6, hdF: -8, clUL: 13, clUR: 0, clFR: 5, arFL: 147, arAL: 13, arTL: -42, foFL: 20, foTL: -64, haFL: -14, fiL: -12, arFR: 48, arAR: -2, arTR: -62, foFR: 52, foTR: 4, haFR: -40, fiR: -14 }],
   [0.54, { thFL: 34, shFL: 68, thFR: 66, shFR: 84, thAR: 0, spF: 8, chF: 3, spT: -1, chT: -2, clUL: 4, clFR: 12, arFL: 134, arAL: 12, arTL: -56, foFL: 33, foTL: -76, haFL: 0, fiL: 0, arFR: 50, arAR: -18, arTR: -64, foFR: 54, foTR: 8, haFR: -56, fiR: -24, hdT: -10 }],
 ];
@@ -260,22 +261,23 @@ const VAIN_TOP: [number, PoseKeys][] = [
   [0.95, { roll: 90, lift: 0, thFR: 60, shFR: 86, thAR: -6, spF: 10, chF: 4, spS: 0, chS: 0, nkS: -6, clU: 0, arFR: 67, arAR: 9, arTR: -10, foFR: 40, arFL: 104, arAL: 8, arTL: -56, foFL: 32, haFL: -8 }],
 ];
 /** the two of them when he never gets there, by the time of the key. In the air the last of the stretch comes after the ball: shoulder and wrist go on, and the leg that has pushed him off trails on behind him.
- *  A ball that is still in front of him then has that arm reach straight ahead (`strain` in body.ts). So around the ball the elbow of the other one is up and its forearm hangs from there towards his hips, arT about -110: pointing ahead as well
- *  the two would be side by side. The hand stays about as far from his hip as with a low elbow, and foT turns back what the palm would turn along with that. A ball his shoulders have flown past takes that arm further round still: see HANGS in body.ts */
+ *  The other arm flies up in front of him with the leap and is pulled out and down beside him as the ball comes, its elbow opening, then it goes on round into the brace. Up there, where only the upper glove reaches, there is room below the lower
+ *  arm: it is thrown out as wide as it gets, against the one over his head. It must not stand up from his shoulder in the middle flight, where it is the upper one, nor hang towards his hips: from the front that is a hand on his shorts.
+ *  A ball that is still in front of him has the long arm reach straight ahead (`strain` in body.ts), and pointing ahead as well the two would be side by side: after a middle ball this one goes out to his side then, see SPREADS in body.ts, after a high one its forearm sinks, see HANGS */
 const LOST_MID: Record<number, PoseKeys> = {
   0.14: { arFR: 44, arAR: 34, arTR: -36 },
-  0.28: { clUL: 9, clFL: 3, arFR: 46, arAR: 32, arTR: -52, foFR: 62, foTR: 4 },
-  0.43: { clUL: 18, clUR: -3, clFL: 6, arFL: 160, foFL: 8, arFR: 70, arAR: 28, arTR: -112, foFR: 59, foTR: 30, haFR: -14 },
-  0.55: { thFL: -15, shFL: 18, spS: 4, chS: 3, clUL: 20, arFL: 156, arAL: 15, arTL: -28, foFL: 13, foTL: -50, haFL: -14, fiL: -14, arFR: 66, arAR: 23, arTR: -98, foFR: 57, foTR: 20, haFR: -18 },
-  0.65: { thFL: -6, shFL: 32, clUL: 13, arFL: 147, arAL: 14, foFL: 32, haFL: -8, fiL: -6, clFR: 3, arFR: 58, arAR: 4, arTR: -70, foFR: 48, foTR: 2, haFR: -28 },
+  0.28: { clUL: 9, clFL: 3, arFR: 76, arAR: 33, arTR: -54, foFR: 57, foTR: 9, haFR: -22 },
+  0.43: { clUL: 18, clUR: -3, clFL: 6, arFL: 160, foFL: 8, arFR: 36, arAR: 26, arTR: -38, foFR: 45, foTR: -4, haFR: -19, fiR: -16 },
+  0.55: { thFL: -15, shFL: 18, spS: 4, chS: 3, clUL: 20, arFL: 156, arAL: 15, arTL: -28, foFL: 13, foTL: -50, haFL: -14, fiL: -14, arFR: 48, arAR: 15, arTR: -38, foFR: 44, foTR: -15, haFR: -18 },
+  0.65: { thFL: -6, shFL: 32, clUL: 13, arFL: 147, arAL: 14, foFL: 32, haFL: -8, fiL: -6, clFR: 3, arFR: 45, arAR: 6, arTR: -38, foFR: 41, foTR: 2, haFR: -22 },
   0.75: { thFL: 10, shFL: 46, spT: -2, chT: -4, clUL: 6, clFL: 0, arFL: 138, arAL: 13, foFL: 33, haFL: -2, fiL: 0, clFR: 8, arFR: 55, arAR: -18, arTR: -66, foFR: 37, foTR: 6, haFR: -46, fiR: -14 },
   0.81: { thFL: 16, shFL: 52, spT: -1, chT: -2, nkS: 0, arFL: 131, arAL: 13, foFL: 28, foTL: -78, haFL: 4, clFR: 12, arFR: 52, arAR: -24, arTR: -64, foFR: 47, foTR: 8, haFR: -56, fiR: -24 },
 }, /** up there it is the upper glove that stays long, then folds and drops past his face to the same spot in front of his ribs; the lower arm is down first */ LOST_TOP: Record<number, PoseKeys> = {
-  0.29: { arFL: 30 },
-  0.47: { clUR: 19, clUL: -2, arFL: 62, arAL: 50, arTL: -112, foFL: 57, foTL: -38 },
-  0.62: { thFL: -18, shFL: 24, clUR: 20, arFR: 158, arAR: 16, foFR: 14, haFR: -14, fiR: -14, arFL: 68, arAL: 44, arTL: -98, foTL: -48 },
-  0.75: { thFL: -6, shFL: 38, clUR: 10, arFR: 112, arAR: 10, arTR: -40, foFR: 52, foTR: -14, haFR: -22, clFR: 3, arFL: 76 },
-  0.88: { spT: -2, chT: -4, clUR: 3, clFR: 8, arFR: 60, arAR: -8, arTR: -58, foFR: 48, foTR: 4, haFR: -44, fiR: -14, arFL: 102 },
+  0.29: { arAL: 39, arTL: -53, foFL: 66, foTL: -34, haFL: -21 },
+  0.47: { clUR: 19, clUL: -2, arFL: -11, arAL: 78, arTL: -30, foFL: 46, foTL: -42, haFL: -11, fiL: -16 },
+  0.62: { thFL: -18, shFL: 24, clUR: 20, arFR: 158, arAR: 16, foFR: 14, haFR: -14, fiR: -14, arFL: 33, arAL: 63, arTL: -38, foFL: 42, foTL: -73, haFL: -14 },
+  0.75: { thFL: -6, shFL: 38, clUR: 10, arFR: 112, arAR: 10, arTR: -40, foFR: 52, foTR: -14, haFR: -22, clFR: 3, arFL: 70, arAL: 34, fiL: -8 },
+  0.88: { spT: -2, chT: -4, clUR: 3, clFR: 8, arFR: 60, arAR: -8, arTR: -58, foFR: 48, foTR: 4, haFR: -44, fiR: -14, arFL: 102, fiL: 0 },
   0.95: { spT: -1, chT: -2, nkS: 0, clFR: 12, arFR: 52, arAR: -28, arTR: -64, foFR: 47, foTR: 8, haFR: -56, fiR: -24, arFL: 114, arAL: 12, foFL: 28, haFL: 2 },
 };
 /** the flight `keys` with what is different in it */

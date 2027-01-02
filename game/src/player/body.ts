@@ -71,11 +71,17 @@ const REFLEX = { EASY: 0.17, SHORT: 0.12 }, /** m of air between his face and a 
 const LONG = { ARM: 0.98, BESIDE: 0.17, AHEAD: 0.12, FAR: 0.70, HOLDS: 0.08, LETS: 0.26 };
 /** A low ball his shoulders have all but flown past has that arm reach straight out in front of him, right where the forearm that balances him points as well. Then that one sinks from its elbow and hangs in front of his chest, ready for the turf.
  *  NEAR = how much the two point the same way, as a cosine, from which on it does so, and at which it does all of it; DOWN = how far it sinks, as a share of its length. TURNED = degrees its upper arm is turned in (arT in clips.ts) from which on,
- *  and with all of it: only below an elbow that is up like that there is room for it, along the turf there is none. ABOVE = one that points that much less down than the arm that reaches is left alone, it would have to sink past it */
-const HANGS = { NEAR: [Math.cos(40 * DEG), Math.cos(20 * DEG)], DOWN: 0.9, TURNED: [-50, -90], ABOVE: -0.3 } as const;
+ *  and with all of it: only below an elbow that is up like that there is room for it, along the turf there is none. Both of them first for any other flight, then for one over his head (LOFTY): up there is room sooner, and the arm that reaches gets there within three pictures, so this one begins earlier and follows it SOON, 1/s, without a jump. ABOVE = one that points that much less down than the arm that reaches is left alone, it would have to sink past it */
+const HANGS = { NEAR: [[Math.cos(40 * DEG), Math.cos(20 * DEG)], [Math.cos(60 * DEG), Math.cos(25 * DEG)]], DOWN: 0.9, TURNED: [[-50, -90], [-30, -38]], ABOVE: -0.3, SOON: 21 } as const;
+/** the vain flights in which it is the upper glove that reaches */
+const LOFTY = /^gk_topn(_M)?$/;
 /** No two of those flights are quite the same: how high the ball is says how far the arm that balances him is up and out and how far its elbow is bent, and how far his upper knee is drawn up, degrees more or less.
  *  It is not left to chance, so a replay and every screen show the same. `FADES` = s of the clip after the ball in which that goes again: he lands as it is drawn */
 const VARIES = { ARM: 8, OUT: 4, ELBOW: -5, THIGH: 7, KNEE: -6, FADES: 0.16 };
+/** A middle ball that is still in front of him when it is there has the long arm reach straight ahead, and the other one, drawn in front of him too, would lie beside it. He sees that from his leap on: that arm goes out to his side instead, its elbow
+ *  behind him, and comes round into the brace like any other. AHEAD = the share of the way from his shoulders to the ball that leads ahead, from which on it does so and at which it does all of it; COMES, GOES = seconds into the clip; TURNED = only an arm that is drawn turned in like that (arT in clips.ts) is led out, another one goes its own way; SOON = how
+ *  quickly it follows when that share changes on the way, 1/s. ARM = that arm at the ball, degrees, and how fast it goes on, degrees a second: it pulls back and gets longer all the time, it does not hang there */
+const SPREADS = { CLIP: /^gk_midn(_M)?$/, AHEAD: [0.52, 0.68], COMES: [0.14, 0.4], GOES: [0.56, 0.76], TURNED: [-33, -37], SOON: 14, ARM: [['arF', -8, -115], ['arA', 41, 0], ['arT', -30, 0], ['foF', 40, -25], ['foT', -12, 0]] } as const;
 /** m his hip and his shoulder are thicker, in shorts and shirt, than the balls they are measured with: lying on his side after such a flight he lies on top of the turf, not in it */
 const PADDED = 0.03;
 /** And the legs of those shorts are wider than any of these balls, see `hem`: AT = the share of the way from hip to knee at which one ends, THICK = m from the bone to the cloth there, SINKS = m of it the grass may take,
@@ -264,7 +270,7 @@ export class Body {
 
     // ---- the pose he would like to have
     const fly = !!full?.free && !full.name.startsWith('slide') /* there the turf carries him and the leg does it */ && C.hit?.part.length === 1 /* overhead: nothing but the flight brings the boot to the ball */;
-    if (full) { sampleClip(full, this.clock(dt, full, C.t), out); if (full.joy) this.glee(full, C.t, out); if (C.hit?.long) this.varies(full, C.t, C.hit.one!, C.hit.y, out); const ear = C.hit?.ear ?? 0; if (ear) aside(out, ear); if (C.hit && C.hit.part.length < 2) this.strike(full, C, out); const up = fly || C.hit?.part === 'head' ? this.leap(full, C.hit!.part, C.hit!.y / sy, ear) : full.lone === 'upper' && C.hit?.one !== undefined ? this.loft(full, C.hit.one, C.hit.y / sy) : C.rise, l = Math.max(0, out[CH.lift]); if (fly) this.swing.y += (up - 1) * (l - AT_HIT[CH.lift]); if (l) out[CH.lift] = l * up; if (C.track) { const h = C.hit?.bring ? HOLLOW * smooth(-0.2, 0, C.hit.dt) /* he bends over what he takes in */ : HOLLOW; for (const c of TRUNK) if (out[c] < 0) out[c] *= h; } } else locomotion(out, this.ph, this.vs, time + this.seed, { carry: this.carry, guard: this.guard, keeper: C.keeper, side, back, drive, brake, ...this.st });
+    if (full) { sampleClip(full, this.clock(dt, full, C.t), out); if (full.joy) this.glee(full, C.t, out); if (C.hit?.long) { this.varies(full, C.t, C.hit.one!, C.hit.y, out); if (SPREADS.CLIP.test(full.name)) this.spreads(dt, full, C, sf, cf, sx, sy, out); } const ear = C.hit?.ear ?? 0; if (ear) aside(out, ear); if (C.hit && C.hit.part.length < 2) this.strike(full, C, out); const up = fly || C.hit?.part === 'head' ? this.leap(full, C.hit!.part, C.hit!.y / sy, ear) : full.lone === 'upper' && C.hit?.one !== undefined ? this.loft(full, C.hit.one, C.hit.y / sy) : C.rise, l = Math.max(0, out[CH.lift]); if (fly) this.swing.y += (up - 1) * (l - AT_HIT[CH.lift]); if (l) out[CH.lift] = l * up; if (C.track) { const h = C.hit?.bring ? HOLLOW * smooth(-0.2, 0, C.hit.dt) /* he bends over what he takes in */ : HOLLOW; for (const c of TRUNK) if (out[c] < 0) out[c] *= h; } } else locomotion(out, this.ph, this.vs, time + this.seed, { carry: this.carry, guard: this.guard, keeper: C.keeper, side, back, drive, brake, ...this.st });
     if (full?.name.startsWith('fallside')) { const a = full.name.endsWith('_M') ? CH.arAL : CH.arAR; out[a] = Math.min(out[a], 100 - 1.25 * Math.abs(out[CH.roll])); }      // thrown on his side: the upper arm comes down in front of him, it does not fly over his head and into the other man
     const tight = !full && C.keeper ? this.tighten(v, out) : 0;
     if (!full) { const w = this.hipYaw / DEG; out[CH.yaw] += w; out[CH.spT] -= w * 0.42; out[CH.chT] -= w * 0.42; out[CH.nkT] -= w * 0.1; }
@@ -340,6 +346,12 @@ export class Body {
     const w = Math.sin(y * 12) * smooth(0.1, c.hit, t) * (1 - smooth(c.hit, c.hit + VARIES.FADES, t)); if (!w) return; const arm = SIDE[1 - one], leg = c.name.endsWith('_M') ? 'L' : 'R';
     out[CH['arF' + arm]] += VARIES.ARM * w; out[CH['arA' + arm]] += VARIES.OUT * w; out[CH['foF' + arm]] += VARIES.ELBOW * w; out[CH['thF' + leg]] += VARIES.THIGH * w; out[CH['shF' + leg]] += VARIES.KNEE * w;
   }
+  /** Flight `c` after a middle ball that stays in front of him: the arm that does not reach goes out to his side, see SPREADS. Where his shoulders will be when the ball is there is known from the drawn pose, where he will be from the match */
+  private spreads(dt: number, c: Clip, C: Cue, sf: number, cf: number, sx: number, sy: number, out: Pose) {
+    const H = C.hit!, { wp, idx } = this.ghost(c), l = wp[idx.armL], r = wp[idx.armR], dx = H.x - C.x, dz = H.z - C.z, x = (dx * cf - dz * sf) / sx - (l.x + r.x) / 2, y = H.y / sy - (l.y + r.y) / 2 - AT_HIT[CH.lift] * (C.rise - 1), z = (dx * sf + dz * cf) / sx - (l.z + r.z) / 2, asks = smooth(...SPREADS.AHEAD, z / (Math.hypot(x, y, z) || 1));
+    this.spread = this.fresh || C.clip !== this.clip ? asks : damp(this.spread, asks, SPREADS.SOON, dt); const n = SIDE[1 - H.one!], k = this.spread * smooth(...SPREADS.COMES, C.t) * (1 - smooth(...SPREADS.GOES, C.t)) * smooth(...SPREADS.TURNED, out[CH['arT' + n]]); for (const [q, v, pulls] of SPREADS.ARM) { const i = CH[q + n]; out[i] += (v + pulls * (C.t - c.hit) - out[i]) * k; }
+  }
+  /** how much of that he does, 0..1 */ private spread = 0;
   /** What his body carries along - his lean, the rival at his side, a blow, a trunk that has gone to a ball at his chest - is still where it was on the pitch when he faces another way by `a` in the next
    *  picture. He only sees it from there: the way he faces may turn, stop or turn back in a single step, his weight does not go round with it */
   private about(a: number) {
@@ -802,7 +814,7 @@ export class Body {
       if (!in_) B.z = least(B.z, S.z + 0.2); /* he still runs bent forwards: where he will take it is behind his shoulders just now, his arms go up in front of him all the same */ let go = this.inFace(B, sx, sy, PITCH.BALL + ROOM); for (const m of SD) for (const g of GLOVE.AT) go = Math.max(go, this.inFace(_a.set(B.x + m * g[0], B.y + g[1], B.z + g[2]), sx, sy, GLOVE.THICK)); B.z += go;
       this.embrace(B.sub(S), S, w, own, in_ ? (CARRY * dt) / sx : Infinity); return;
     }
-    if (H.long && H.one !== undefined) { const n = SIDE[H.one]; rig.reach(I['arm' + n], I['fore' + n], I['hand' + n], this.strain(H.one, B, S), ELBOW[H.one], w); this.hangs(H.one, w); return; }
+    if (H.long && H.one !== undefined) { const n = SIDE[H.one]; rig.reach(I['arm' + n], I['fore' + n], I['hand' + n], this.strain(H.one, B, S), ELBOW[H.one], w); this.hangs(dt, H.one, w); return; }
     if (H.one !== undefined && CLIPS[C.clip]?.lone) { this.turnsAway(H.one, B, w, sx, sy, CLIPS[C.clip].lone === 'upper'); return; }
     const d = new THREE.Vector3().subVectors(B, S).normalize(), across =new THREE.Vector3().subVectors(rig.wp[I.armL], rig.wp[I.armR]); across.addScaledVector(d, -across.dot(d)).normalize();
     const put = () => { for (const s of [0, 1]) { const n = SIDE[s]; if (H.one !== undefined && H.one !== s) continue; const to = _a.copy(B).addScaledVector(d, -0.145).addScaledVector(across, H.one === undefined ? SD[s] * 0.075 : 0); if (!H.keep) this.closeUp(s, B, to, sx); rig.reach(I['arm' + n], I['fore' + n], I['hand' + n], to, ELBOW[s], w); } }; put();
@@ -814,13 +826,14 @@ export class Body {
     o.z = Math.max(o.z, LONG.AHEAD); o.setLength(arm); const beside = o.dot(out); if (beside < LONG.BESIDE) o.addScaledVector(out, LONG.BESIDE - beside); return o.add(S).sub(A).setLength(arm).add(A);
   }
   /** The forearm of the other arm where arm `one` reaches the way it points itself, see HANGS. `w` = how far that one is there. Shoulder and elbow stay where they are: the upper arm turns about itself and the elbow bends, nothing else does.
-   *  It only looks at this picture and keeps nothing for the next one */
-  private hangs(one: 0 | 1, w: number) {
-    const rig = this.view.rig, I = rig.idx, P = rig.wp, Q = rig.wq, m = SIDE[one], n = SIDE[1 - one], a = I['arm' + n], b = I['fore' + n], turned = smooth(...HANGS.TURNED, this.pose[CH['arT' + n]]); if (!turned) return;
-    const R = _a.subVectors(P[I['hand' + m]], P[I['fore' + m]]).normalize(), F = _b.subVectors(P[I['hand' + n]], P[b]).normalize(), same = R.dot(F), below = R.y * same - F.y /* how much further down than R it points */, k = HANGS.DOWN * w * w * turned * smooth(...HANGS.NEAR, same) * smooth(HANGS.ABOVE, 0, below); if (k < 1e-3) return;
+   *  It only looks at this picture, but for a ball over his head it knows how far that forearm had sunk in the last one, see `sinks` */
+  private hangs(dt: number, one: 0 | 1, w: number) {
+    const rig = this.view.rig, I = rig.idx, P = rig.wp, Q = rig.wq, m = SIDE[one], n = SIDE[1 - one], a = I['arm' + n], b = I['fore' + n], high = LOFTY.test(this.clip) ? 1 : 0, [some, all] = HANGS.TURNED[high], turned = smooth(some, all, this.pose[CH['arT' + n]]);
+    const R = _a.subVectors(P[I['hand' + m]], P[I['fore' + m]]).normalize(), F = _b.subVectors(P[I['hand' + n]], P[b]).normalize(), same = R.dot(F), below = R.y * same - F.y /* how much further down than R it points */, asks = HANGS.DOWN * w * w * turned * smooth(...HANGS.NEAR[high], same) * smooth(HANGS.ABOVE, 0, below), k = (this.sinks = high && !this.fresh ? damp(this.sinks, asks, HANGS.SOON, dt) : asks); if (k < 1e-3) return;
     const to = _c.copy(F).addScaledVector(R, k * R.y); to.y -= k; to.normalize();      // straight down, but for what of that would only lead along R
     const U = _d.subVectors(P[b], P[a]).normalize(); _q.setFromAxisAngle(U, Math.atan2(_a.crossVectors(F, to).dot(U), F.dot(to) - F.dot(U) * to.dot(U))); Q[a].premultiply(_q); Q[b].premultiply(_q); F.applyQuaternion(_q); Q[b].premultiply(_q.setFromUnitVectors(F, to)); rig.local(a); rig.local(b); rig.fk(a);
   }
+  /** how far that forearm has sunk, as a share of its length */ private sinks = 0;
   /** Glove `s` alone turns away a ball at `B`: straight there from his shoulder. The hand is bent back and turns with the arm, so a few looks until the palm lies on the leather, neither short of it nor in it.
    *  An `upper` arm that would have to fold for a ball that near stays long instead, see LEAST: look by look its glove slides round the ball to the side it lies on already, and not into it. Last of all its finger tips go on to the leather, see PADS */
   private turnsAway(s: number, B: THREE.Vector3, w: number, sx: number, sy: number, upper: boolean) {
