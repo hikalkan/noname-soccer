@@ -500,6 +500,7 @@ node --experimental-transform-types tools/plant.ts
 node --experimental-transform-types tools/cutball.ts
 node --experimental-transform-types tools/glide.ts
 node --experimental-transform-types tools/stride.ts
+node --experimental-transform-types tools/trapclock.ts
 node --experimental-transform-types tools/thanks.ts
 node --experimental-transform-types tools/skillmove.ts
 node --experimental-transform-types tools/sprintprobe.ts
