@@ -24,7 +24,8 @@ const ROUND = {
   /** the man behind: seconds in hand on the way to him, how much later than the ball the first of them is there, how near and how far off he is, and never this near to their own goal */ SURE: 0.12, TIME: 0.05, NEAR: 5, BEHIND: 24, HOME: 20,
   /** at least so far behind him: whoever stands beside him stands in the same crowd. For somebody well inside, OVER metres from him, a step is enough, but never square: whoever picks that one off is away */ OUT: 4, STEP: 1,
   /** along the grass to the open side: at least so far across, to somebody out of the crowd, no further than this, and not far back again */ OVER: 10, MIDDLE: 5, FAR: 32, BACK: -6, /** with nobody free out there the grass alone is worth this much: by the time he has carried it over they are there */ CARRY: 0.4,
-  /** through the air over there: time for him to take it down before one of them is at him. With less he can only head it away, and to nobody */ DOWN: 0.3,
+  /** through the air over there: time for him to take it down before one of them is at him. With less he can only head it away, and to nobody. And a really long one, from here to there, metres, hangs so long that they all get across meanwhile: for that one it takes so much */ DOWN: 0.3, LONG: [26, 34], HANGS: 0.5,
+  /** a ball into somebody's run out of the crowd, seconds in hand along the grass: with less it is a gamble, and a safe one back or beside him has as much in it */ INTO: 0.4,
   /** what the man behind has to see over there: from here on it is worth going back to him, and up to there he does it the gladder. And from where on that one plays it over there at all */ WORTH: [0.2, 0.6], LEAST: 0.35,
   /** and however plain it is, he does it no more often than this: the other times he looks for something else out there, and they never know */ OFTEN: 0.75,
   /** this far up the pitch he takes them on: a gamble forward costs him nothing there */ UP: 18,
@@ -146,11 +147,25 @@ export function onward(S: Sim, p: Pl, near: number): { to: Pl; kind: 'lob' | 'pa
   const T = relay(S, p); if (!T || stride(S, p, T.side)) return null; const up = forward(S, p, T.side); if (up) return { to: up, kind: 'pass' };
   const on = across(S, p, T.side, ROUND.DOWN); return on && on.worth > lerp(ROUND.LEAST, ROUND.PLAIN, smooth(ROUND.CLOSE[0], ROUND.CLOSE[1], near)) ? on : null;
 }
-/** Out on the wing, or with a ball that has just come out of there, he has the grass up the pitch to himself: nobody sends it all the way across then. KOLAY and a side somebody plays for never ask */
-export function runsOn(S: Sim, p: Pl, near: number) { if (!sees(S, p)) return false; const T = relay(S, p); return T ? stride(S, p, T.side) > 0 : Math.abs(p.z) >= ROUND.WIDE && lane(S, p, near, Math.sign(p.z)); }
-/** What a pass to him is worth less, in the coin of bestPass(): when it goes back to where the ball has just come from, and when it is a gamble forward, on the way round or out of there while somebody behind him sees one */
-export function returns(S: Sim, p: Pl, q: Pl) {
-  const T = relay(S, p), J = traps.get(S)?.[p.team], wary = T ? 1 : J?.by === p && J.at === S.now ? J.way : 0, risk = wary && (q.x - p.x) * S.dir[p.team] > 0 ? wary * ROUND.GAMBLE * smooth(ROUND.SAFE, ROUND.HARDLY, inHand(S, p, q)) : 0; return T ? -risk - ROUND.RETURN * smooth(2, 10, q.z * T.side) - (q === T.by ? ROUND.AGAIN : 0) : -risk;
+/** seconds `q` has to have on the other wing before a ball over there is more than a clearance: none for a short one, see LONG */
+const hangs = (S: Sim, q: Pl) => ROUND.HANGS * smooth(ROUND.LONG[0], ROUND.LONG[1], hypot(q.x - S.ball.x, q.z - S.ball.z));
+/** Really shut in, in a crowd out there or with a ball that has just come out of one (`T`), and seen the way outlet() sees it: nobody in front of him shows himself and his own way up the pitch is shut. Never on a quick attack: that one is played on */
+const shut = (S: Sim, p: Pl, near: number, T: Turn | null) => p.ownT >= ROUND.HAS && S.now - S.wonAt >= ROUND.SETTLED && (!!T || caught(S, p)) && !shown(S, p) && !open(S, p, near);
+/** Nobody sends it all the way across (`over`) when he has the grass up the pitch to himself, out on the wing or with a ball that has just come out of there. Nor when he is shut in and the one over there has no time to take it down. KOLAY and a side somebody plays for never ask */
+export function runsOn(S: Sim, p: Pl, near: number, over: { to: Pl; hand: number } | null = null) {
+  if (!sees(S, p)) return false; const T = relay(S, p); if (over && over.hand < hangs(S, over.to) && shut(S, p, near, T)) return true;
+  return T ? stride(S, p, T.side) > 0 : Math.abs(p.z) >= ROUND.WIDE && lane(S, p, near, Math.sign(p.z));
+}
+/** A ball into somebody's run that is none of his business while he is shut in. In a crowd: along the grass with hardly anything in hand, they all stand between him and the place it is meant for.
+ *  And to whoever has just got it out of there it is one over their heads from the middle of the pitch: they have all turned round by then, and it hardly ever arrives */
+function hasty(S: Sim, p: Pl, q: Pl, T: Turn | null) {
+  if ((T && Math.abs(p.z) >= ROUND.WIDE) || !shut(S, p, S.space(p.x, p.z, 1 - p.team), T)) return false;
+  const r = S.runInto(p, q, 0.7); return T ? r.air : !r.air && r.m - turned(p, q, 1.5) < ROUND.INTO;
+}
+/** What a pass to him is worth less, in the coin of bestPass(): when it goes back to where the ball has just come from, and when it is a gamble forward, on the way round or out of there while somebody behind him sees one. `into` = it is meant for his run, and then only the gamble counts */
+export function returns(S: Sim, p: Pl, q: Pl, into = false) {
+  const T = relay(S, p); if (into) return sees(S, p) && hasty(S, p, q, T) ? -ROUND.GAMBLE : 0;
+  const J = traps.get(S)?.[p.team], wary = T ? 1 : J?.by === p && J.at === S.now ? J.way : 0, risk = wary && (q.x - p.x) * S.dir[p.team] > 0 ? wary * ROUND.GAMBLE * smooth(ROUND.SAFE, ROUND.HARDLY, inHand(S, p, q)) : 0; return T ? -risk - ROUND.RETURN * smooth(2, 10, q.z * T.side) - (q === T.by ? ROUND.AGAIN : 0) : -risk;
 }
 /** on the way round he takes it away from there while he looks, as far as there is grass: -1..1 across the pitch, 0 = he runs as always, and so he does with the way up the pitch open. `runs` = that is his, and he takes it before they have closed it */
 export function opens(S: Sim, p: Pl): { side: number; runs: boolean } { const T = relay(S, p), k = T ? stride(S, p, T.side) : 0; return { side: !T || k === 1 ? 0 : -T.side * (k ? 0.8 : grass(S, p, T.side)), runs: k > 0 }; }
