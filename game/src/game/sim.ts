@@ -18,7 +18,7 @@ import { answer, bend, build, corner, keeps, letsBy, meets, part, RANGE, room, s
 import { BIG, stride } from './gait.ts';
 import { bowled, manner } from './guardthrow.ts';
 import { off, type V } from './glove.ts';
-import { roundThrower } from './goaround.ts';
+import { roundThrower, sprintPast } from './goaround.ts';
 import { Gust } from './gust.ts';
 import { aftermath, flight, keeperTouch, walks } from './keeper.ts';
 import { LAST, LastAttack } from './lastattack.ts';
@@ -365,7 +365,7 @@ export class Sim {
     else if (this.phase === 'setpiece') this.waiting(dt);
     if (this.so) soStep(this, dt);
     const woke = this.rescue.wakes(); if (woke || this.tick % 5 === 0 || this.sinceKick < dt * 1.5) { read(this); this.readAt = this.now; this.rescue.read(); }
-    this.corner.step(); this.raid.step(); think(this); if (this.thrower) roundThrower(this, this.thrower); if (this.cfg.human) this.hands(dt, input); this.rescue.step(); this.dummy.step(); if (this.phase === 'play') { follow(this); waitFor(this); attack(this); } if (this.pk) duel(this, dt); this.clinch.guide(dt); const first = contest(this, dt); this.clinch.settle(dt);
+    this.corner.step(); this.raid.step(); think(this); if (this.thrower) roundThrower(this, this.thrower); if (this.cfg.human) this.hands(dt, input); if (this.thrower) sprintPast(this, this.thrower); this.rescue.step(); this.dummy.step(); if (this.phase === 'play') { follow(this); waitFor(this); attack(this); } if (this.pk) duel(this, dt); this.clinch.guide(dt); const first = contest(this, dt); this.clinch.settle(dt);
     for (let i = 0; i < this.ps.length; i++) { const p = this.ps[i], s = this.stood[i]; s.off = p.off; s.state = p.state; s.x = p.x; s.z = p.z; } if (first) this.move(first, dt);
     for (const p of this.ps) if (p === first) continue; else if (!p.off) this.move(p, dt); else if (p.leave) this.walkOff(p, dt);
     for (const t of [0, 1]) aftermath(this, this.gk(t), dt);
