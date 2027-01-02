@@ -16,7 +16,8 @@ import type { Ball, Pl } from './types.ts';
 export const DUEL = {
   /** from the middle of the body to a ball that is met in the air, and how low and how high that is */ REACH: 1.15, LOW: 0.25, HIGH: 3,
   /** no further than a neck, a trunk or a leg stretches from where he meant to meet it */ STRETCH: 0.5,
-  /** a forehead that would be there so much later still gets in the way of the first one, from as near as that. A boot does not wait for it */ LATE: 0.09, NEAR: 1.8,
+  /** a forehead that would be there so much later still gets in the way of the first one, from as near as that. A boot in the air does not wait for it */ LATE: 0.09, NEAR: 1.8,
+  /** unless it is no more than this behind, seconds: a cross flies hardly further meanwhile than it is wide, and his head is already next to it. A boot as far behind is still on its way up, for that one nobody waits */ ONCE: 0.02,
   /** he hangs in the air and still gets nearer, m/s */ DRIFT: 7.5,
   /** closer together than that they bump into each other */ TOUCH: 1.25,
   /** from the middle of a keeper to a ball in his gloves, at full stretch */ ARMS: 1.5,
@@ -91,6 +92,6 @@ export function contest(S: Sim, dt: number): Pl | null {
   }
   if (!now.length) return null; const g = gloves(S, dt), here = g?.here ? g : null, held = g?.sure ? g.t - dt : Infinity; if (now.length + soon.length + (here ? 1 : 0) < 2) return null; const best = (a: Claim[]) => { for (const c of a) c.w = claim(S, c); return a.reduce((m, c) => (c.w > m.w ? c : m)); }, first = best(now);
   if (here?.sure && (first.p.team === here.p.team /* he has called for it: his own men leave it to him */ || worth(S, here.p, here.t, here.far) > first.w)) { for (const c of now) c.k.done = true; return here.p; }      // out of his hands nobody has beaten anybody: they all come down with nothing
-  const up = first.k.kind === 'header' && !here ? soon.filter((c) => c.t < held /* later it is in the keeper's hands */ && c.p.team !== first.p.team && hypot(c.p.x - first.p.x, c.p.z - first.p.z) < DUEL.NEAR) : [], last = up.length ? best(up) : first;      // two foreheads, one ball: the stronger, better timed jump gets it
-  if (last.w > first.w) { for (const c of now) beaten(S, last, c); return null; } for (const c of [...now, ...up]) if (c !== first) beaten(S, first, c); return here && first.p;
+  const head = first.k.kind === 'header', up = inAir(first.k.kind) && !here ? soon.filter((c) => (head || c.t < DUEL.ONCE) && c.t < held /* later it is in the keeper's hands */ && c.p.team !== first.p.team && hypot(c.p.x - first.p.x, c.p.z - first.p.z) < DUEL.NEAR) : [], last = up.length ? best(up) : first;      // two foreheads, or a boot with a forehead right behind it, and one ball: the stronger, better timed jump gets it
+  if (last.w > first.w) { for (const c of now) beaten(S, last, c); return null; } for (const c of head ? [...now, ...up] : now /* a forehead behind a boot stays where it is, and the strike may still come off it */) if (c !== first) beaten(S, first, c); return here && first.p;
 }
