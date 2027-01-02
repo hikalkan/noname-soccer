@@ -22,6 +22,15 @@ const BOARDS = [{ end: false, at: F.HZ + 5.2, from: 0, to: 54 }, { end: true, at
 const WALL = 1.45, STAND: Side = [[0, 0], [0, WALL], [20, WALL + 9.75]];
 /** the outline of that wall: straight sides, and corners R metres round X, Z */
 const RING = { X: 46, Z: 27, R: 13.1 };
+/** Whole sphere below the sight line over the front
+ * wall of the near stand. Its corners curve inwards, so using the straight
+ * part is conservative. Only the match camera behind this wall qualifies. */
+export function behindWall(eye: Spot, ball: Spot, radius: number) {
+  const front = RING.Z + RING.R, h = eye.y - WALL, d = eye.z - front;
+  if (d <= 0 || h <= 0 || ball.z < F.HZ || ball.y >= WALL) return false;
+  return (WALL - ball.y) * d - (front - ball.z) * h > radius * hypot(d, h);
+}
+
 /** the way of the ball is looked at in pieces of this many metres. Nothing out here is so thin that it gets past it in one */
 const PIECE = 0.1;
 

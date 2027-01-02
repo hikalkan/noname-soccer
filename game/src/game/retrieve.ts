@@ -1,7 +1,8 @@
 import { Vector3, type PerspectiveCamera } from 'three';
 import { clamp, hypot, lerp, smooth, wrapPi } from '../core/math.ts';
 import { F } from './field.ts';
-import { boards, stand } from './perimeter.ts';
+import { FOV } from './follow.ts';
+import { behindWall, boards, stand } from './perimeter.ts';
 import { G, type Sim } from './sim.ts';
 import type { Pl, SetPiece } from './types.ts';
 
@@ -35,6 +36,8 @@ const TOSS = { AT: 1.15, FROM: 0.3, MOST: 0.65, LEAST: 0.2, FAST: 16.5, EARLY: 0
 const ASLANT = [0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85], APART = 1.3, /** so many times the shortest way it may be from there. It takes no longer for it, so it is that much faster as well */ DETOUR = 1.25;
 /** so much of the grass round it, m, has something of a ball: the ball itself, and in the last light its shadow as well */
 const BARE = 1.1 * F.BALL, SHADE = 0.5;
+/** Grow caps the radius at 2.1x, lifting the centre by up to another 1.1 radii. */
+const HULL = (2.1 + 1.1) * F.BALL;
 type Free = ReturnType<Sim['ghost']>;
 const _v = new Vector3();
 
@@ -146,13 +149,19 @@ export class Retrieve {
     const unseen = this.aim(cam, 0, 1.5, 6), o = this.stray.at, gone = (u: number) => this.away(cam, this.sample(_v, u), BARE), lost = this.away(cam, _v.copy(o), BARE), out = gone(t), due = Math.max(TOSS.LEAST, this.from / TOSS.FAST); this.sample(o, t);
     if (this.left > due && !(lost && out)) return;      // the first one has until then to leave the picture, and has to be missing from one before the other comes
     const open = Z > 0 && !lost && !out; if (open && dt > 0 && this.left > due - dt && gone(t + dt)) return;      // it is on the very edge: the other one waits for a single picture, and nobody needs two of them
+    // A tall view can see the entire apron. Start the toss in the blind
+    // strip at the wall, keeping the catch and release times unchanged.
+    const covered = unseen || (Z > 0 && cam.fov > FOV && this.aim(cam, 0, this.from, 7));
     this.toss = this.left; this.stray.on = open && this.outside(cam, t);      // it has not made it. Over there the lit boards stand in its way, over here the lens looks over them and they are not drawn
-    if (this.stray.on) this.dodge(cam, t, unseen);      // when it is tossed is settled by now, only from where is not
+    if (this.stray.on) this.dodge(cam, t, covered);      // when it is tossed is settled by now, only from where is not
   }
   /** it is to come from that far beside the shortest way, and from as near as the picture allows, but no nearer than `from` and no further than `most`, m. Returns whether nobody sees it there */
   private aim(cam: PerspectiveCamera, slant: number, from: number, most: number) {
+    // On tall screens an oblique toss can enter from the left or right.
+    // Clear the side plane with the enlarged ball, not just its centre.
+    const r = cam.fov > FOV ? HULL : BARE;
     const s = Math.sin(slant), c = Math.cos(slant) * Math.sign(this.at.z); this.slant = slant; this.from = from;
-    while (!this.away(cam, _v.set(this.at.x + s * this.from, TOSS.FROM, this.at.z + c * this.from), BARE)) { if (this.from >= most) return false; this.from += 0.1; } return true;
+    while (!this.away(cam, _v.set(this.at.x + s * this.from, TOSS.FROM, this.at.z + c * this.from), r)) { if (this.from >= most) return false; this.from += 0.1; } return true;
   }
   /** If the first one rolls where it would come in: as little beside that as keeps them apart, rather on the side the first one does not roll to; if nothing does, where they stay furthest apart. Never from inside the picture when the shortest way begins outside, `unseen` */
   private dodge(cam: PerspectiveCamera, t: number, unseen: boolean) {
@@ -167,7 +176,12 @@ export class Retrieve {
     return d;
   }
   /** nothing within r metres of `v` is in the picture: it lies that far outside one of the planes that bound it. `v` is used up */
-  private away(cam: PerspectiveCamera, v: Vector3, r: number) { const e = cam.projectionMatrix.elements, w = e[0], h = e[5]; v.applyMatrix4(cam.matrixWorldInverse); return Math.abs(v.x) * w + v.z > r * hypot(w, 1) || Math.abs(v.y) * h + v.z > r * hypot(h, 1); }
+  private away(cam: PerspectiveCamera, v: Vector3, r: number) {
+    // With the regular match lens the frame edge sets the hand-off.
+    // When the lens opens up on narrow screens, the wall can come first.
+    if (cam.fov > FOV && behindWall(cam.position, v, HULL)) return true;
+    const e = cam.projectionMatrix.elements, w = e[0], h = e[5]; v.applyMatrix4(cam.matrixWorldInverse); return Math.abs(v.x) * w + v.z > r * hypot(w, 1) || Math.abs(v.y) * h + v.z > r * hypot(h, 1);
+  }
   /** the picture of moment `t` had something of the first one: it was neither outside nor down behind the boards over there */
   private sighted(cam: PerspectiveCamera, t: number) { const v = this.sample(_v, t); return (v.z > -F.HZ - BEHIND || v.y + F.BALL > 0.98) && !this.away(cam, v, SHADE); }
   /** from moment `t` on it does not come back over the line before it has left the picture. What it does later, off the stand in the corner for one, nobody sees */

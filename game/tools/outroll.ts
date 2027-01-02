@@ -4,7 +4,7 @@ import { registerHooks } from 'node:module';
 import * as THREE from 'three';
 import { Rng } from '../src/core/math.ts';
 import { F } from '../src/game/field.ts';
-import { Follow, FOV } from '../src/game/follow.ts';
+import { Follow, FOV, widen } from '../src/game/follow.ts';
 import { Retrieve } from '../src/game/retrieve.ts';
 import { Sim } from '../src/game/sim.ts';
 import { newInput } from '../src/game/types.ts';
@@ -84,17 +84,26 @@ W.document = { createElement: () => ({ getContext: () => ({ fillRect() {} }) }) 
 registerHooks({ resolve: (s, c, next) => (s.endsWith('/player/view.ts') ? { url: 'stub:view', shortCircuit: true } : next(s, c)), load: (u, c, next) => (u === 'stub:view' ? { format: 'module', shortCircuit: true, source: 'export const HAIRS = []; export class PlayerView { constructor(kit, look) { return globalThis.__view(look); } }' } : next(u, c)) });
 const { Actors } = await import('../src/game/actors.ts'), TEAM: any = { name: 'X', skin: Array(11).fill(0), boots: Array(7).fill('#fff'), players: Array(11).fill(''), kit: {}, gk: {} };
 
-interface Case { vz: number; vx: number; y: number; /** seconds after he has come to the line until somebody presses the button, below 0 = too early, null = the computer throws */ press: number | null; hz: number; zoom: number; aspect: number; wet: number }
+/** The visible sphere is raised as well as enlarged. Test it against the
+ * plane through the camera and the lip of the near stand, independently
+ * of Retrieve's conservative margin. The far boards are already in whole. */
+function overWall(ball: THREE.Vector3, lens: Lens) {
+  if (!whole(ball, lens)) return false;
+  const { y, z } = lens.cam.position, d = z - 40.1, h = y - 1.45;
+  return d <= 0 || (orb.center.y - 1.45) * d + (40.1 - orb.center.z) * h + orb.radius * Math.hypot(h, d) >= 0;
+}
+interface Case { vz: number; vx: number; y: number; /** seconds after he has come to the line until somebody presses the button, below 0 = too early, null = the computer throws */ press: number | null; hz: number; zoom: number; aspect: number; wet: number; fullView?: boolean }
 type Stage = { A: any; s: Sim; l: Lens; draw: (dt: number) => void };
 /** `poke` is called in the third picture with two balls and ends it */
 function play(c: Case, poke?: (g: Stage) => void) {
   R = new Rng(40); const human = c.press !== null, s = new Sim({ half: 600, difficulty: 0.76, seed: 4005, human, seats: human ? [1] : undefined }, [0.8, 0.8]), A: any = new Actors(s, TEAM, TEAM), I = newInput(), l = lens(c.aspect), X = 10;
+  if (c.fullView) { l.cam.fov *= widen(c.aspect); l.cam.updateProjectionMatrix(); }
   s.wet = c.wet; s.setPhase('play'); s.set = null; for (const p of s.ps) { const [x, z] = s.anchor(p, X, 31, p.team === 1); p.x = x; p.z = z; p.vx = p.vz = 0; } Object.assign(s.ps[15], { x: X + Math.sign(c.vx) * -1.2, z: 30.5 }); /* he is at the line at once: the first ball has the least time */ s.putBall(X, 31.9); Object.assign(s.ball, { y: c.y, vx: c.vx, vz: c.vz, last: s.ps[5], lastTeam: 0 }); s.sinceKick = 0; A.sync(true);
   const k = A.blob.geometry.attributes.k.array as Float32Array, M = A.blob.instanceMatrix.array as Float32Array, end = k.length - 1, /** how fast it turns in the air or just down, and on the grass how far that is from rolling, rad/s */ turn: number[] = [], slip: number[] = []; let w: Watch | null = null, acc = 0, ready = -9, fine = true, back = 0, after = 0, down = 0;
   const draw = (dt: number) => { A.update(dt, Math.min(1, acc / DT), l.cam, 0, 900); A.contacts(); A.record(); shoot(l, dt, s, A.ball, c.zoom); };
   for (let i = 0; i < 8 * c.hz && after < 1; i++) {
     for (acc += 1 / c.hz; acc >= DT - 1e-9;) { acc -= DT; A.prev(); const b = I.pass, on = human && ready >= c.press! && ready < c.press! + 0.05; b.pressed = on && !b.down; b.released = !on && b.down; b.down = on; b.t = on ? b.t + DT : 0; s.step(DT, I); if (ready > -9) ready += DT; if (after) after += DT;
-      for (const e of s.events) if (e.e === 'phase') { if (e.p === 'dead' && !w) { w = new Watch(1, s.now); ready = -s.eta(s.set!.taker, s.set!.x, s.set!.z + 0.32, 0.32); } if (e.p === 'setpiece') { A.ease(); ready = 0; } if (e.p === 'play' && w) after = DT; } s.events.length = 0; }
+      for (const e of s.events) if (e.e === 'phase') { if (e.p === 'dead' && !w) { w = new Watch(1, s.now, c.fullView ? overWall : seen); ready = -s.eta(s.set!.taker, s.set!.x, s.set!.z + 0.32, 0.32); } if (e.p === 'setpiece') { A.ease(); ready = 0; } if (e.p === 'play' && w) after = DT; } s.events.length = 0; }
     const q0 = A.strayQ.clone(), o0 = A.stray?.clone(); draw(1 / c.hz); if (!w) continue; const o: THREE.Vector3 | null = A.stray; w.see(1 / c.hz, A.ball, o, A.thrower.has, s.phase === 'play', A.a[s.set?.taker.id ?? 0], l);
     if (o) { if (!(k[end] > 0.3 && hyp(M[end * 16 + 12] - o.x, M[end * 16 + 14] - o.z) < 1e-4 && M[end * 16] > 0.1)) fine = false; if (o0) { const v = q0.angleTo(A.strayQ) * c.hz; down = o.y < 0.13 ? down + 1 / c.hz : 0; if (down > 0.15) slip.push(Math.abs(v - Math.min(42, (hyp(o.x - o0.x, o.z - o0.z) * c.hz) / F.BALL))); else turn.push(v); } if (++back === 3 && poke) { poke({ A, s, l, draw }); break; } } else if (k[end] || M[end * 16]) fine = false;
   }
@@ -121,5 +130,17 @@ function play(c: Case, poke?: (g: Stage) => void) {
   ok('nobody sees that one appear', !aside.some((q) => q.t.pops), `${aside.filter((q) => q.t.pops).length} of ${aside.length} begin inside the picture`);
   for (const [name, s] of [['right', 1], ['left', -1]] as const) { const c = side(s).find((q) => q.c.hz === 60 && q.t.n > 3)?.c; let still = false, left = true; if (c) play(c, ({ A, draw }) => { const a = A.ball.clone(), b = A.stray.clone(); for (let i = 0; i < 90; i++) draw(0); still = !!A.stray && A.ball.distanceTo(a) < 1e-9 && A.stray.distanceTo(b) < 1e-9; A.sync(true); left = !!A.stray; }); ok(`from the ${name}: both wait in a pause, none after a reset`, still && !left, c ? `vx ${c.vx}, vz ${c.vz}` : 'no such scene'); } }
 { const a = buildBall(), b = a.clone(); showBall(a, new V3(0, F.BALL, 0), 9); const f = a.userData.faint.value; showBall(b, new V3(3, F.BALL, 33), 40); ok('ekran kartına yük değildir', a.geometry === b.geometry && a.material === b.material && b.castShadow && a.userData.faint.value === f && f > 0, 'aynı geometri ve malzeme, asıl topun görünüşüne dokunmaz'); }
+
+{
+  const cases: Tale[] = [];
+  for (const aspect of [9 / 16, 1, 4 / 3]) for (const zoom of [1, 2]) {
+    for (const [vz, vx, y, hz] of [[13, 0.9, 0.5, 30], [16, 3, 1.6, 144], [9.5, -0.9, 1.6, 75], [10.5, -1.5, 1.6, 60], [21, 3, 1.6, 144], [25, -6.5, 1.6, 30]]) {
+      cases.push(play({ aspect, zoom, vz, vx, y, hz, press: hz === 30 ? null : 0, wet: +(hz !== 30), fullView: true }).t);
+    }
+  }
+  const two = cases.filter(t => t.n), lost = cases.filter(t => t.gone || t.cut || t.pops);
+  ok('Tall match view hides both ends of each exchange', two.length >= 12 && !lost.length, two.length + ' exchanges, ' + lost.length + ' visible switches');
+  ok('No return from the wall into play', two.every(t => t.near > 1 && t.out > F.BALL && !t.live && t.time < 1), 'longest carry ' + Math.max(...two.map(t => t.time)).toFixed(2) + ' s');
+}
 
 console.log(bad ? `\n${bad} HATA` : '\nhepsi sınırların içinde'); process.exitCode = bad ? 1 : 0;
