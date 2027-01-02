@@ -1,13 +1,13 @@
 // node --experimental-transform-types tools/framing.mjs - açık oyunda kamera, topun görünen boyu, kenar ipucu ve paneller; aynı tohumla hep aynı sonuç, 5 sn. ÖNCE = Tur 13'ten önceki kamerayla aynı düzenekte ölçülen değerler
 import { readFileSync } from 'node:fs';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { Mesh, PerspectiveCamera, Vector3 } from 'three';
 import { damp, hypot, Rng } from '../src/core/math.ts';
 import { Director } from '../src/game/director.ts';
 import { F } from '../src/game/field.ts';
 import { Sim } from '../src/game/sim.ts';
 import { STYLES } from '../src/game/styles.ts';
 import { BTNS, newInput } from '../src/game/types.ts';
-import { grow } from '../src/render/ball.ts';
+import { faint, grow, showBall, trim } from '../src/render/ball.ts';
 import { apart, Dodge, onPage, pin } from '../src/ui/rim.ts';
 
 const T0 = Date.now(), DT = 1 / 60, H = 810, GAMES = 8, VIEWS = [['yakın 16:9', 0, 16 / 9], ['orta 16:9', 1, 16 / 9], ['geniş 16:9', 2, 16 / 9], ['yakın 4:3', 0, 4 / 3]];
@@ -88,6 +88,13 @@ console.log('\n2. DURUMLAR  topa yakın adamımız resmin dışında, ‰, önce
 console.log('\n3. AKIŞ'); check('30 ve 60 kare/sn aynı yolu izler', at(extra.drift, 0.99) < 0.6 && at(extra.drift, 1) < 1.5, `yüzde 99'u ${at(extra.drift, 0.99).toFixed(2)} m içinde, en çok ${at(extra.drift, 1).toFixed(2)} m`);
 check('serbest vuruş kamerasından dönüş sıçramaz, top resimde kalır', extra.back > 3 && extra.jump < 0.15 && extra.lost === 0, `${extra.back} dönüş, ilk karede en çok ${(extra.jump * 100).toFixed(0)} cm`);
 console.log('\n4. TOP'); { const s = [...Array(60)].map((_, i) => 40 - i * 0.6), seen = s.map((p) => p * grow(p)); check('uzaklaştıkça hep küçülür, 10 pikselin altına inmez', seen.every((x, i) => (!i || x < seen[i - 1]) && (s[i] < 4.8 || x >= 10)), `8 px → ${(8 * grow(8)).toFixed(1)}, 12 px → ${(12 * grow(12)).toFixed(1)}`); check('yakında büyütülmez', grow(20) < 1.02 && grow(Infinity) === 1 && extra.big <= 2.1, `en uzakta ${extra.big.toFixed(2)} kat`); }
+{ // the live wide view draws the grown ball a tenth smaller: everything above is measured before that
+  const PX = [0.5, 2, 4.7, 4.8, 5, 8, 9, 10, 12, 16, 20, 40, 200, Infinity], AT = [F.BALL, 0.6, 7.5].map((y, i) => new Vector3(4 - i * 9, y, i * 11 - 6)), near = (a, b) => Math.abs(a - b) < 1e-12;
+  const draw = (at, px, ...part) => { const m = new Mesh(), to = at.clone(); m.userData.faint = { value: 0 }; const r = showBall(m, to, px, ...part); return { r, m, ok: to.equals(at) && m.scale.x === r && m.scale.y === r && m.scale.z === r && m.position.x === at.x && m.position.z === at.z && near(m.position.y - r, at.y - F.BALL) && m.userData.faint.value === faint(px) * 0.75 }; };
+  const all = (f) => AT.every((at) => PX.every((px) => f(at, px, F.BALL * grow(px)))), capped = PX.filter((px) => grow(px) === 2.1).length;
+  check('live wide view: exactly 0.90 of the grown ball at every size, the cap too', trim(true, 2) === 0.9 && capped > 1 && capped < PX.length && all((at, px, old) => { const d = draw(at, px, trim(true, 2)); return d.ok && near(d.r / old, 0.9); }), `${PX.length} sizes, ${capped} at the cap, ${AT.length} heights`);
+  check('close, medium, panoramic, every other lens and replays: full size', [0, 1, 3].every((z) => trim(true, z) === 1) && [0, 1, 2, 3].every((z) => trim(false, z) === 1) && all((at, px, old) => [draw(at, px), draw(at, px, trim(true, 1)), draw(at, px, trim(false, 2))].every((d) => d.ok && d.r === old)));
+}
 console.log('\n5. KENAR İPUCU VE PANELLER'); check('ipucu resmin içinde durur ve adamı gösterir, kameranın arkasındakini de', extra.pins > 1000 && extra.wrong === 0, `${extra.pins} kare`); { const a = pin(-50, 300, 1440, H), q = apart(pin(-80, 310, 1440, H), [a], H); check('iki ipucu üst üste binmez', Math.abs(q.y - a.y) >= H * 0.04, `${Math.round(Math.abs(q.y - a.y))} px ara`); }
 { const d = new Dodge(), strip = [[460, 752, 980, 787]]; let flips = 0, last = false, first = -1; for (let i = 0; i < 240; i++) { const y = i < 120 ? (i % 6 < 3 ? 738 : 744) : 600, on = d.step(DT, strip, [[700, y - 60, 720, y]], H * 0.015)[0]; if (on !== last) flips++; last = on; if (on && first < 0) first = i; } check('tuş şeridi adam gelince solar, sınırda titremez, gidince döner', flips === 2 && !last && first < 6, `${flips} geçiş`); }
 console.log(`\n${bad ? bad + ' HATA' : 'HEPSİ GEÇTİ'} · ${((Date.now() - T0) / 1000).toFixed(0)} sn`); process.exitCode = bad ? 1 : 0;

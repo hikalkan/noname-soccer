@@ -6,8 +6,10 @@ import { F } from '../game/field.ts';
 export const grow = (px: number) => Math.min(2.1, (1 + (10 / px) ** 4) ** 0.25);
 /** 0 = every panel can be told apart, 1 = so small that the dark ones would only turn it grey */
 export const faint = (px: number) => smooth(15, 8, px);
-/** puts the drawn ball where the real one is, dressed for its size on the screen; a larger one still stands on the grass. Returns its radius */
-export function showBall(m: THREE.Mesh, at: THREE.Vector3, px: number) { const r = F.BALL * grow(px); m.scale.setScalar(r); m.position.set(at.x, at.y + r - F.BALL, at.z); (m.userData.faint as THREE.IUniform<number>).value = faint(px) * 0.75; return r; }
+/** What is left of the grown ball in this picture: a tenth less in the live wide view (zoom 2), all of it from everywhere else. live = the match camera, no replay */
+export const trim = (live: boolean, zoom: number) => (live && zoom === 2 ? 0.9 : 1);
+/** puts the drawn ball where the real one is, dressed for its size on the screen; a larger or a trimmed one still stands on the grass. Returns its radius */
+export function showBall(m: THREE.Mesh, at: THREE.Vector3, px: number, part = 1) { const r = F.BALL * grow(px) * part; m.scale.setScalar(r); m.position.set(at.x, at.y + r - F.BALL, at.z); (m.userData.faint as THREE.IUniform<number>).value = faint(px) * 0.75; return r; }
 
 /** match ball: real 32 panel geometry with inflated panels, own lightning graphic painted per vertex */
 export function buildBall(): THREE.Mesh {

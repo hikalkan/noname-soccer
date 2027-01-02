@@ -9,7 +9,7 @@ import { playerUniforms } from './player/view.ts';
 import { TEAMS } from './player/kit.ts';
 import { colours, dress } from './player/wardrobe.ts';
 import { breath, World } from './render/world.ts';
-import { faint, showBall } from './render/ball.ts';
+import { faint, showBall, trim } from './render/ball.ts';
 import { Contacts, FEEL, meeting, type Contact } from './render/contact.ts';
 import { ringLength, ringPoint } from './render/stadium.ts';
 import { flank } from './render/tifo.ts';
@@ -686,7 +686,7 @@ class Game {
       const o = S.ball.owner, through = this.breakaway.step(S, dt, !this.seq && !drill); D.chance = this.breakaway.level; if (o && through) { this.heat = 1; const good = this.ours(o.team); this.pop(good ? words().oneOnOne : words().danger, o, good ? '#ffe066' : '#ff6a5a'); good ? snd.roar(0.3) : snd.ooh(0.5); }
     }
     // ---- ball, trail, nets
-    { const far = D.mode === 'play' && !replaying, size = (at: THREE.Vector3) => (far ? (F.BALL * innerHeight * w.cam.projectionMatrix.elements[5]) / at.distanceTo(w.cam.position) : Infinity), px = size(A.ball), r = showBall(w.ball, A.ball, px), out = A.stray; if ((w.stray.visible = !!out)) { showBall(w.stray, out!, size(out!)); w.stray.quaternion.copy(A.strayQ); } w.fx.setSpot(far, A.ball.x, A.ball.y - F.BALL, A.ball.z, r, faint(px)); }
+    { const far = D.mode === 'play' && !replaying, size = (at: THREE.Vector3) => (far ? (F.BALL * innerHeight * w.cam.projectionMatrix.elements[5]) / at.distanceTo(w.cam.position) : Infinity), px = size(A.ball), part = trim(far, D.zoom), r = showBall(w.ball, A.ball, px, part), out = A.stray; if ((w.stray.visible = !!out)) { showBall(w.stray, out!, size(out!), part); w.stray.quaternion.copy(A.strayQ); } w.fx.setSpot(far, A.ball.x, A.ball.y - F.BALL, A.ball.z, r, faint(px)); }
     w.ball.quaternion.copy(A.ballQ); const v = V3(S.ball.vx, S.ball.vy, S.ball.vz); if (taped) { v.copy(A.ball).sub(this.w1).divideScalar(Math.max(dt * rate, 1e-3)); if (v.length() > 60) v.set(0, 0, 0); } this.w1.copy(A.ball);
     // the wake begins behind the ball as it is drawn; in a replay it is told once more as it was, from the strike on
     if (dt > 0) { const q = this.rp ? this.seq : null, h = q?.show, fine = film ? film.sent && film.clip.kick?.fine : q && h ? q.fine && h.takes[h.n].from + h.frame >= q.strike.hit : S.ball.shot?.fine; w.fx.feedTrail(w.ball.position, w.ball.scale.x, film || q || (!S.ball.owner && this.still < 0) ? v : null, hot > 0 || (!film && !q /* the gust is behind the ball of the match, not behind one that is shown again */ && this.gusty && S.ball.last === this.gusty) ? 'storm' : fine ? 'fine' : 'plain', dt, w.cam, !!(film || q)); } for (const g of w.goals) g.update(Math.min(1 / 30, taped ? dt * rate : sdt), A.ball, v);
