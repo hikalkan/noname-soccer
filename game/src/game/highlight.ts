@@ -741,10 +741,12 @@ function view(S: Sim, h: Pl, team: number, ux: number, uz: number, to: number) {
 }
 /** What kind of moment it is for the lens (director.ts). behind = there is still something to catch up, late = the last minutes, and they have won it or saved it, far = struck from a long way out, level = they had been behind, pair = there is somebody to thank */
 export type Tone = 'behind' | 'late' | 'far' | 'level' | 'pair' | 'plain';
+/** radians: so near to half a turn nobody can say beforehand which way round somebody goes */
+const EITHER = 0.3;
 /** What the lens chooses its way by: players and officials by their number, which way the scorer runs, where he will be when he has stopped, how far he is going to turn round to the man he thanks, radians, and how much of that the lens knows already (Party.due).
- *  stays = he stands there first (Party.stays): then heads is where he looks, and turns how far it is from there to his way home.
+ *  stays = he stands there first (Party.stays): then heads is where he looks, and turns how far it is from there to his way home. either = that is so nearly half a turn that he may as well go round the other way.
  *  ways = where everybody will be at MOMENTS, by the same numbers, and settles = in how many seconds his run is over: with these the lens can look through its whole way before it takes it */
-export interface Outlook { men: { x: number; z: number; vx: number; vz: number; f: number }[]; heads: number; rest: [number, number]; turns: number; due: number; stays: boolean; ways: [number, number][][]; settles: number }
+export interface Outlook { men: { x: number; z: number; vx: number; vz: number; f: number }[]; heads: number; rest: [number, number]; turns: number; due: number; stays: boolean; either: boolean; ways: [number, number][][]; settles: number }
 /** seconds from now, as long as the lens is on him */
 export const MOMENTS = [0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4, 2.7, 3] as const;
 /** Seconds of the match: just before the lens comes on (Show). At which step it does depends on the screen, this one is the same on all of them: what is chosen for good must not hang on a step more or less */
@@ -802,9 +804,9 @@ export class Party {
     const left = (T: number) => (h.state === 'emote' && !this.halts /* he has stopped for somebody and looks at him */ ? Math.sign(a) * Math.max(Math.abs(a) * Math.exp(-8 * T), Math.abs(a) - 8 * T) : a); men[h.id].f = heads + left(0.035);
     // to the man behind him he turns round the short way: when he has landed from his leap, or as soon as he stops for him (lead), from where he looks by then
     let turns = 0, stop = false; if (q && !LOW.test(clip)) { const T = leaps ? 0.4 : Math.max(0, THANKS.STOP - this.t) + (RUN - THANKS.BRAKE) / BRAKES /* until then both of them run on */, [x, z] = this.soon(T), to = wrapPi(Math.atan2(q.x + q.vx * T - x, q.z + q.vz * T - z) - heads), f = leaps ? 0 : left(Math.max(0, THANKS.STOP - this.t)), b = wrapPi(to - f); this.spin = 0; if (Math.abs(to) > THANKS.BEGIN) { turns = f + b - Math.sign(b) * (leaps ? THANKS.SIDE : THANKS.FRONT); this.spin = Math.sign(b); stop = !leaps && !this.back; } }
-    if (stays) { const b = away(h, this.pal!.p), f = Math.sign(b) * Math.max(0, Math.abs(b) - THANKS.FRONT) /* so far he comes round to him (regard) */; turns = f + wrapPi(this.heads - heads - f); }
+    let either = false; if (stays) { const b = away(h, this.pal!.p), f = Math.sign(b) * Math.max(0, Math.abs(b) - THANKS.FRONT) /* so far he comes round to him (regard) */, home = wrapPi(this.heads - heads - f); turns = f + home; either = Math.abs(home) > Math.PI - EITHER; }
     const settles = this.back ? Math.max(0, (this.pal ? 1.2 : 0.5) - this.t) : stop ? Math.max(0, THANKS.STOP - this.t) : this.onward / RUN;
-    return { men, heads, rest: stop ? this.will(2, true) : this.soon(2), turns, due: this.due, stays, ways: MOMENTS.map((T) => this.foresee(T, heads + turns * smooth(0.5, 1.4, T), stop)), settles };
+    return { men, heads, rest: stop ? this.will(2, true) : this.soon(2), turns, due: this.due, stays, either, ways: MOMENTS.map((T) => this.foresee(T, heads + turns * smooth(0.5, 1.4, T), stop)), settles };
   }
   /** Where the scorer will be in T seconds, whatever this goal means to him. stop = he stops for the man behind him as soon as he may (lead) */
   private will(T: number, stop: boolean): [number, number] {
