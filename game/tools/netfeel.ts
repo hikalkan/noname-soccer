@@ -90,7 +90,7 @@ console.log('1. Kaleye giren top             cep   çevresi  yarı derinlik     
   type One = (typeof all)[0]; const most = (g: (x: One) => number, L = all) => Math.max(...L.map(g)), least = (g: (x: One) => number, L = all) => Math.min(...L.map(g)), out = (x: One) => x.f.way.clone().normalize().dot(OUT[x.face]);
   const miss = (x: One) => Math.min(...x.p.at.map((q) => new THREE.Vector3(q[0] - F.HX, q[1], q[2])).filter((q) => q.x > x.f.from.x - 0.01).map((q) => q.distanceTo(x.f.at))), body = all.slice(0, 3).map((x) => x.f.body);
   ok('top değmeden ağ kıpırdamaz', most((x) => x.f.quiet) < 1e-4, `en çok ${cm(most((x) => x.f.quiet))}`); ok('cebin dibi topun geldiği yerde', most(miss) < 0.35, `en uzağı ${cm(most(miss))}`); ok('vurulan yüzden dışarı açılır', least(out) > 0.8, `en az ${least(out).toFixed(2)}`);
-  ok('sert şutta derin cep, hiçbirinde bir metreyi aşmaz', all[2].f.depth > 0.68 && least((x) => x.f.depth) > 0.09 && least((x) => x.f.depth, all.slice(1)) > 0.16 && most((x) => x.f.depth) < 1, `${cm(least((x) => x.f.depth))} - ${cm(most((x) => x.f.depth))}`); ok('sert şut ağı daha çok götürür', body[1] > body[0] * 1.2 && body[2] > body[1] * 1.2, body.map(cm).join(' < '));
+  ok('hard strike carries the back over a metre, soft shot stays shallow', all[2].f.depth > 1.05 && all[0].f.depth < 0.2 && least((x) => x.f.depth) > 0.09 && least((x) => x.f.depth, all.slice(1)) > 0.16 && most((x) => x.f.depth) < 1.30, `${cm(least((x) => x.f.depth))} - ${cm(most((x) => x.f.depth))}`); ok('sert şut ağı daha çok götürür', body[1] > body[0] * 1.2 && body[2] > body[1] * 1.2, body.map(cm).join(' < '));
   ok('yerel: 3 m ötesi yerinde', most((x) => x.f.far / x.f.depth) < 0.1 && most((x) => x.f.wide) < 1.2, `cebin en çok ${pc(most((x) => x.f.far / x.f.depth))} kadarı`); ok('hareket hızla yayılır', most((x) => x.f.spread) < 0.24, `2 m öteye en geç ${ms(most((x) => x.f.spread))}`);
   // The slow one used to end leaning against the net and was left out for that. Now it drops off it at walking pace and the cloth sinks back with it: nothing has thrown it, so it does not have to swing
   const thrown = free.filter((x) => x !== all[0]); ok('geri salınır, taşmaz', free.length >= 6 && least((x) => x.f.back, thrown) > 0.02 && most((x) => x.f.back) < 0.45, `${pc(least((x) => x.f.back, thrown))} - ${pc(most((x) => x.f.back))}`); ok('sert şutta top geri döndükten sonra dalga sürer', all[2].f.still > 2.1 && all[2].f.back > 0.2, ms(all[2].f.still));
@@ -100,6 +100,18 @@ console.log('1. Kaleye giren top             cep   çevresi  yarı derinlik     
 // ------------------------------------------------------------------ 2. never through the ball
 console.log('\n2. Top ve ağ'); const right = new Net(1);
 { let gap = 9, torn = 0, n = 0, quiet = 0, who = ''; for (const [face, p] of SHOTS) for (const [fps, rate] of [[20, 1], [30, 1], [60, 1], [60, 0.3], [144, 1]]) { const f = feel(right, p, face, fps, rate); n++; torn += f.torn; quiet = Math.max(quiet, f.quiet); if (f.gap < gap) { gap = f.gap; who = `${p.name}, ${fps} kare/sn`; } } ok('ağ topun içine girmez', gap > F.BALL - 0.004, `en yakın ${cm(gap)}, top ${cm(F.BALL)} (${who})`); ok('top hep ağın iç yüzünde', torn === 0, `${torn} kare, ${n} çekim`); ok('hiçbir kare hızında erken kıpırdamaz', quiet < 1e-4, cm(quiet)); }
+
+// A diagonal drive may travel from the first knot to a resting
+// neighbour in one frame. A falling ball must ride up over the hem.
+for (const [fps, p] of [
+  [20, shot('drive across the pocket', 1.2473, 1.0822, 37.3835, -0.4856, 0.11907, 1, 0.12539)],
+  [20, shot('near the right post', 0.8983, 3.6774, 39.4526, -0.39725, 0.01247, -1, 0.08811)],
+  [60, shot('falling into the corner', 1.8927, -2.4106, 15.0588, -0.38951, -0.14689, 1, 0.10552)],
+  [144, shot('rolling against the hem', 1.4139, -2.3022, 10.3954, -0.43715, -0.05481, -1, 0.07783)],
+] as const) {
+  const f = feel(new Net(p.end), p, 'arka', fps);
+  ok(p.name, f.touch < 0.6 && f.gap > F.BALL - 0.004 && f.gap < F.BALL + 0.05 && f.torn === 0, `${fps} Hz, ${cm(f.gap)}, ${f.torn} frames outside`);
+}
 
 // ------------------------------------------------------------------ 3. from outside
 console.log('\n3. Dışarıdan vuran top');

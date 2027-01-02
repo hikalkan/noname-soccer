@@ -9,7 +9,7 @@ import { G, Sim } from '../src/game/sim.ts';
 import { newInput } from '../src/game/types.ts';
 import { copy } from '../src/net/flow.ts';
 import { Goal } from '../src/render/goal.ts';
-import { aside, held, pushed, within } from './boxnet.ts';
+import { aside, BACK, held, POCKET, pushed, within } from './boxnet.ts';
 const T0 = Date.now(), DT = 1 / 60, IDLE = newInput(), W: any = globalThis; let bad = 0, dice = new Rng(1); Math.random = () => dice.next(); W.window = W;
 const ok = (name: string, good: boolean, note = '') => { if (!good) bad++; console.log(`  ${good ? 'ok  ' : 'HATA'} ${name.padEnd(62)} ${note}`); };
 const most = (a: number[]) => a.reduce((x, y) => Math.max(x, y), -Infinity), least = (a: number[]) => a.reduce((x, y) => Math.min(x, y), Infinity), middle = (a: number[]) => a.slice().sort((x, y) => x - y)[a.length >> 1] ?? NaN, m = (x: number) => `${x.toFixed(2)} m`, cm = (x: number) => `${(x * 100).toFixed(1)} cm`;
@@ -33,7 +33,8 @@ function run(S: Sim, end: number): Flight {
   S.fly = (q, h, real) => {
     if (!real) return fly.call(S, q, h, false); const was = spot(q), n = S.events.length; if (!held(was)) { came = pace(was); top = was.y; } fly.call(S, q, h, true); const now = spot(q); f.way.push(now); f.nets += S.events.slice(n).filter((e) => e.e === 'net').length;
     if (past(was) > 0 && past(now) > 0 && within(was) !== within(now)) f.torn++; f.jump = Math.max(f.jump, hypot(now.x - was.x, now.y - was.y, now.z - was.z) - Math.max(pace(was), pace(now)) * h); f.gain = Math.max(f.gain, pace(now) - G * h - (held(was) || held(now) ? Math.sqrt(Math.max(0, came * came + 2 * G * (top - now.y))) : pace(was)));
-    if (past(now) <= 0) return; const q0 = pushed(now); if (q0 > 0) met = true; else free = true; if (free && q0 > DEEP) { free = false; f.strikes++; } if (met) f.out = Math.max(f.out, -end * now.vx);
+    // A ricochet can go past the end line again much later, wide of the posts.
+    if (past(now) <= 0) return; const q0 = pushed(now); if (q0 > 0) met = true; else free = true; if (free && q0 > DEEP && Math.abs(now.z) < WIDE && now.y < HIGH) { free = false; f.strikes++; } if (met) f.out = Math.max(f.out, -end * now.vx);
   };
   for (let i = 0; i < 560 && calm < 20; i++) {
     S.step(DT, IDLE); f.steps.push(spot(b)); for (const e of S.events) if (e.e === 'goal') { f.goals++; f.told ||= JSON.stringify([S.score, S.stats, S.rng.s]); } S.events.length = 0; if (S.phase !== 'play' && S.phase !== 'goal') break;
@@ -127,7 +128,7 @@ console.log('4. Çizilen ağ ve gergi ipleri');
         if (rest[j + 1] < 0.01 || rest[j] < 0.001) anchor = Math.max(anchor, d);
         if (rest[j] > 2.29 && rest[j + 1] > 2.59 && Math.abs(rest[j + 2]) > 3.99) tie = Math.max(tie, d);
       } far = Math.max(far, off); if (n * dt > 2.1) late = Math.max(late, off);
-      if (B.x > 0 && B.x < 3.2) for (let j = 0; j < idx.length; j += 3) { const c = idx[j] * 3; if (Math.abs(now[c] - B.x) + Math.abs(now[c + 1] - B.y) + Math.abs(now[c + 2] - B.z) > 1.2) continue; A.a.fromArray(now, c); A.b.fromArray(now, idx[j + 1] * 3); A.c.fromArray(now, idx[j + 2] * 3); gap = Math.min(gap, A.closestPointToPoint(B, Q).distanceTo(B)); }
+      if (B.x > 0 && B.x < BACK + POCKET + BALL) for (let j = 0; j < idx.length; j += 3) { const c = idx[j] * 3; if (Math.abs(now[c] - B.x) + Math.abs(now[c + 1] - B.y) + Math.abs(now[c + 2] - B.z) > 1.2) continue; A.a.fromArray(now, c); A.b.fromArray(now, idx[j + 1] * 3); A.c.fromArray(now, idx[j + 2] * 3); gap = Math.min(gap, A.closestPointToPoint(B, Q).distanceTo(B)); }
     } return { anchor, tie, gap, far, late };
   };
   for (const [name, f] of [['vole', volley], ['sert şut', from(31, 1.2, 2.1)], ['üst köşe', from(34, 2.35, 2.2)], ['yerden', from(32, BALL, 1.8)]] as const) {

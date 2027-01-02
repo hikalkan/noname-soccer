@@ -1,0 +1,1 @@
+export{t as World}from"./world-CQu38INX.js";

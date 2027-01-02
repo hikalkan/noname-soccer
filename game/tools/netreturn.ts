@@ -17,7 +17,7 @@ import { STYLES } from '../src/game/styles.ts';
 import { BTNS, newInput, type Pl } from '../src/game/types.ts';
 import { copy } from '../src/net/flow.ts';
 import { Goal } from '../src/render/goal.ts';
-import { BACK, above, aside, held, pushed, within } from './boxnet.ts';
+import { BACK, POCKET, above, aside, held, pushed, within } from './boxnet.ts';
 
 const T0 = Date.now(), DT = 1 / 60, IDLE = newInput(), W: any = globalThis; let bad = 0, dice = new Rng(1); Math.random = () => dice.next(); W.window = W;
 const ok = (name: string, good: boolean, note = '') => { if (!good) bad++; console.log(`  ${good ? 'ok  ' : 'HATA'} ${name.padEnd(60)} ${note}`); }, pc = (a: number, b: number) => `%${b ? ((100 * a) / b).toFixed(1) : 0}`, cm = (x: number) => `${(x * 100).toFixed(1)} cm`;
@@ -63,8 +63,10 @@ console.log('1. Aynı yere, artan hızla (1,1 m yüksek, dümdüz)\n     şut   
   const V = [5, 8, 12, 16, 20, 22, 25, 28, 32, 38, 45], L = V.map((v, i) => ({ v, o: keep(hurl({ end: END(i), y: 1.1, z: 0.4, v }, 5, 330 /* until it lies still */)) })); for (const { v, o } of L) console.log(`  ${`${v} m/s`.padStart(7)} ${o.into.toFixed(1).padStart(8)} ${cm(o.pocket).padStart(9)} ${`${(o.hold * 1000).toFixed(0)} ms`.padStart(8)} ${`${o.out.toFixed(1)} m/s`.padStart(9)} ${(o.back < 0 ? 'kalır' : `${o.back.toFixed(2)} s`).padStart(8)} ${`${o.front.toFixed(1)} m`.padStart(9)}`);
   const hard = L.filter((x) => x.v >= 25), slow = L.filter((x) => x.v <= 9), rise = (f: (o: Trip) => number, A = L) => A.every((x, i) => !i || f(x.o) > f(A[i - 1].o) - 0.02);
   ok('25 m/s ve üstü bir saniyede bütünüyle sahada', hard.every((x) => soon(x.o)), `en geç ${most(hard.map((x) => x.o.back)).toFixed(2)} s`); ok('8 m/s ve altı kalede kalır', slow.every((x) => x.o.back < 0 && within(x.o.way.at(-1)!)));
-  ok('hız arttıkça file daha derine gider, top daha hızlı döner', rise((o) => o.pocket) && rise((o) => o.out, L.filter((x) => x.v >= 8)) /* the one with 5 m/s bounces before it is there, it comes from below */ && L.every((x) => x.o.out > -0.02), `${cm(L[0].o.pocket)} - ${cm(most(L.map((x) => x.o.pocket)))}`); ok('sert top bir an gerilir, bir adımda dönmez', hard.every((x) => x.o.hold > 0.03 && x.o.hold < 0.14), `${(1000 * least(hard.map((x) => x.o.hold))).toFixed(0)} - ${(1000 * most(hard.map((x) => x.o.hold))).toFixed(0)} ms`);
+  ok('hız arttıkça file daha derine gider, top daha hızlı döner', rise((o) => o.pocket) && rise((o) => o.out, L.filter((x) => x.v >= 8)) /* the one with 5 m/s bounces before it is there, it comes from below */ && L.every((x) => x.o.out > -0.02), `${cm(L[0].o.pocket)} - ${cm(most(L.map((x) => x.o.pocket)))}`); ok('sert top bir an gerilir, bir adımda dönmez', hard.every((x) => x.o.hold > 0.14 && x.o.hold < 0.20), `${(1000 * least(hard.map((x) => x.o.hold))).toFixed(0)} - ${(1000 * most(hard.map((x) => x.o.hold))).toFixed(0)} ms`);
   ok('en sert top bile geliş hızının yarısından yavaş, 17 m/s altında', L.every((x) => x.o.into > 0 && x.o.out < x.o.into / 2) && most(L.map((x) => x.o.out)) < 17, `en çok ${most(L.map((x) => x.o.out)).toFixed(1)} m/s, ${pc(most(L.map((x) => x.o.out / Math.max(1, x.o.into))), 1)}`);
+  const drive = L.find(x => x.v === 32)!.o;
+  ok('Deeper drive with a controlled return', drive.pocket > 1.03 && drive.pocket < 1.16 && Math.abs(drive.out - 13.4) < 0.5 && drive.back < 0.46, cm(drive.pocket) + ', ' + drive.out.toFixed(2) + ' m/s');
   const fast = L.filter((x) => x.v >= 30), fair = L.filter((x) => x.v >= 24 && x.v <= 26), calm = L.filter((x) => x.v >= 12 && x.v <= 20), span = (A: typeof L, f: (o: Trip) => number) => `${least(A.map((x) => f(x.o))).toFixed(2)} - ${most(A.map((x) => f(x.o))).toFixed(2)}`;
   ok('30 m/s üstü 12 m/s’den hızlı döner, yarım saniyede dışarıdadır', fast.every((x) => x.o.out > 12 && x.o.back >= 0.25 && x.o.back <= 0.5 && x.o.front >= 12 && x.o.front <= 27), `${span(fast, (o) => o.back)} s, ${span(fast, (o) => o.front)} m`); ok('25 m/s biraz daha yavaş, ama çıkar', fair.length > 0 && fair.every((x) => x.o.out < fast[0].o.out && x.o.back <= 0.6 && x.o.front > 8 && x.o.out > 8), `${span(fair, (o) => o.out)} m/s, ${span(fair, (o) => o.back)} s, ${span(fair, (o) => o.front)} m`); ok('12 m/s içeride kalır, 20 m/s döner, sert şuta yetişmez', calm[0].o.back < 0 && soon(calm.at(-1)!.o) && calm.every((x) => x.o.out < 8), `çıkış ${span(calm, (o) => o.out)} m/s`);
 
@@ -72,9 +74,13 @@ console.log('1. Aynı yere, artan hızla (1,1 m yüksek, dümdüz)\n     şut   
   const near = (A: Trip[]) => most(A.slice(1).map((o, i) => Math.abs(o.out - A[i].out))), pacey = near(Array.from({ length: 113 }, (_, i) => hurl({ end: 1, y: 1.1, z: 0.4, v: 12 + i * 0.25 }, 5, 60))), moved = most([22, 25, 28, 32].flatMap((v) => [near([0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4].map((y) => hurl({ end: 1, y, z: 0.4, v }, 5, 60))), near([0, 0.1, 0.2, 0.3, 0.4].map((z) => hurl({ end: 1, y: 1.1, z, v }, 5, 60)))]));
   ok('0,25 m/s hızlısı ya da 10 cm ötesi neredeyse aynı döner', pacey < 0.5 && moved < 0.6, `en çok ${pacey.toFixed(2)} ve ${moved.toFixed(2)} m/s fark`);
   /** m/s² with which the back holds a ball that has carried it `q` metres along and goes into it with `w` m/s, below 0 = comes out of it. Asked for so short a moment that neither of the two changes */
-  const pull = (q: number, w: number) => { const t = 1e-6, y = 1.1, x = LINE + BACK + q, b = { x, y, z: 0, vx: w, vy: 0, vz: 0 }; net({ x: x - w * t, y, z: 0, left: t }, b, true); return (w - b.vx) / t; }, Q = Array.from({ length: 188 }, (_, i) => 0.0001 + i * 0.005), P = [-8, -5, -2, 2, 5, 10, 20, 30];
-  const turn = most(Q.map((q) => Math.abs(pull(q, 0.02) - pull(q, -0.02)))), deeper = most(P.flatMap((w) => Q.slice(1).map((q, i) => Math.abs(pull(q, w) - pull(Q[i], w))))), faster = most(Q.flatMap((q) => Array.from({ length: 80 }, (_, i) => Math.abs(pull(q, i * 0.5 - 9.75) - pull(q, i * 0.5 - 10.25))))), peak = most(Q.map((q) => pull(q, 30)));
-  ok('ağın çekişi hiçbir yerde sıçramaz: ilk temasta, dururken, dönerken', pull(1e-4, 40) < 5 && turn < 0.01 * peak && deeper < 0.08 * peak && faster < 0.08 * peak, `en çok ${peak.toFixed(0)} m/s²; dönüş anında ${turn.toFixed(0)}, 5 mm'de ${deeper.toFixed(0)}, 0,5 m/s'de ${faster.toFixed(0)}`);
+  // A material curve belongs to one loaded stroke. Sweep velocity at fixed extension
+  // rather than giving the ball a different incident speed at every sample.
+  for (const netStroke of [0.94, 1.12, POCKET]) {
+    const pull = (q: number, w: number) => { const t = 1e-6, y = 1.1, x = LINE + BACK + q, b = { x, y, z: 0, vx: w, vy: 0, vz: 0, netStroke }; net({ x: x - w * t, y, z: 0, left: t }, b, true); return (w - b.vx) / t; }, Q = Array.from({ length: Math.floor(netStroke / 0.005) }, (_, i) => 0.0001 + i * 0.005), P = [-8, -5, -2, 2, 5, 10, 20, 30];
+    const turn = most(Q.map((q) => Math.abs(pull(q, 0.02) - pull(q, -0.02)))), deeper = most(P.flatMap((w) => Q.slice(1).map((q, i) => Math.abs(pull(q, w) - pull(Q[i], w))))), faster = most(Q.flatMap((q) => Array.from({ length: 80 }, (_, i) => Math.abs(pull(q, i * 0.5 - 9.75) - pull(q, i * 0.5 - 10.25))))), peak = most(Q.map((q) => pull(q, 30)));
+    ok('ağın çekişi hiçbir yerde sıçramaz: ilk temasta, dururken, dönerken', pull(1e-4, 40) < 5 && turn < 0.01 * peak && deeper < 0.08 * peak && faster < 0.08 * peak, `en çok ${peak.toFixed(0)} m/s²; dönüş anında ${turn.toFixed(0)}, 5 mm'de ${deeper.toFixed(0)}, 0,5 m/s'de ${faster.toFixed(0)}`);
+  }
 }
 
 // ------------------------------------------------------------------ 2.
@@ -158,11 +164,11 @@ console.log('\n7. Çizilen file');
       for (let n = 1; n * dt < 2.4; n++) {
         acc += dt; while (acc >= DT) { acc -= DT; i++; } const a = steps[Math.max(0, i - 1)], b = steps[i], k = acc / DT; goal.update(dt, B.set(lerp(a.x, b.x, k), lerp(a.y, b.y, k), lerp(a.z, b.z, k)), Vel.set(b.vx, b.vy, b.vz)); B.x -= LINE;
         const time = n * dt; let far = 0; for (let j = 0; j < now.length; j += 3) far = Math.max(far, hypot(now[j] - rest[j], now[j + 1] - rest[j + 1], now[j + 2] - rest[j + 2])); if (time < let_go) peak = Math.max(peak, far); else if (after < 0 && time >= let_go + 0.1) after = far; if (time > 2.1) late = Math.max(late, far);
-        if (B.x > 0 && B.x < 3) for (let j = 0; j < idx.length; j += 3) { const c = idx[j] * 3; if (Math.abs(now[c] - B.x) + Math.abs(now[c + 1] - B.y) + Math.abs(now[c + 2] - B.z) > 1.2) continue; T.a.fromArray(now, c); T.b.fromArray(now, idx[j + 1] * 3); T.c.fromArray(now, idx[j + 2] * 3); gap = Math.min(gap, T.closestPointToPoint(B, Q).distanceTo(B)); }
+        if (B.x > 0 && B.x < BACK + POCKET + BALL) for (let j = 0; j < idx.length; j += 3) { const c = idx[j] * 3; if (Math.abs(now[c] - B.x) + Math.abs(now[c + 1] - B.y) + Math.abs(now[c + 2] - B.z) > 1.2) continue; T.a.fromArray(now, c); T.b.fromArray(now, idx[j + 1] * 3); T.c.fromArray(now, idx[j + 2] * 3); gap = Math.min(gap, T.closestPointToPoint(B, Q).distanceTo(B)); }
       }
       tall.push(peak); left.push(after); over.push(late);
     }
-    ok(`${name}: file topun içine girmez, geriye taşınır`, gap > BALL - 0.004 && least(tall) > (t.y === BALL ? 0.2 : 0.55) && most(tall) < 1, `topa en yakın ${cm(gap)}, en derini ${tall.map((x, i) => `${RATES[i][0]}: ${cm(x)}`).join(', ')}`); ok(`${name}: top çıkınca file onunla toplanır`, left.every((x, i) => x >= 0 && x < tall[i] * 0.5) && most(over) < 0.03, `0,1 sn sonra ${left.map(cm).join(', ')}; sonunda ${cm(most(over))}`); ok(`${name}: her kare hızında aynı derinlik`, tall.every((x) => Math.abs(x / tall[0] - 1) < 0.2));
+    ok(`${name}: file topun içine girmez, geriye taşınır`, gap > BALL - 0.004 && least(tall) > (t.y === BALL ? 0.35 : t.v >= 30 ? 1 : 0.65) && most(tall) < (t.y === BALL ? 0.6 : t.v >= 30 ? 1.3 : 1), `topa en yakın ${cm(gap)}, en derini ${tall.map((x, i) => `${RATES[i][0]}: ${cm(x)}`).join(', ')}`); ok(`${name}: top çıkınca file onunla toplanır`, left.every((x, i) => x >= 0 && x < tall[i] * 0.5) && most(over) < 0.03, `0,1 sn sonra ${left.map(cm).join(', ')}; sonunda ${cm(most(over))}`); ok(`${name}: her kare hızında aynı derinlik`, tall.every((x) => Math.abs(x / tall[0] - 1) < 0.2));
   }
 }
 

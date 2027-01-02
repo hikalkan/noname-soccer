@@ -26,6 +26,10 @@ export function netRoof(u: number, z: number): number {
 const behind = (p: Spot) => Math.abs(p.x) - F.HX;
 const BACK = F.GD - F.BALL; // centre of the ball at first contact
 const REAR = 0.94, SIDE = 0.12, HEM = 0.15, RISE = 1.22; // travel at full stretch, metres
+// Extra travel on a hard drive. The force law stays in reference metres
+// so the same work is done over a longer stroke. The hem has half the give.
+const GIVE = 0.42, HEM_GIVE = 0.5;
+export const MAX_STROKE = REAR * (1 + GIVE);
 const TIED = 0.2, LOOSE = 0.4, CUT = 24;
 const GRIP = 0.012; // loss along the sheet per m/s of normal impulse
 
@@ -92,7 +96,8 @@ function pocket(from: Turn, b: Flying, h: number): boolean {
         // ball would put energy into it. Allow for its travel as it loads.
         const foot = Math.max(R, y + Math.min(0, dy) * 0.04);
         const tie = hypot(F.GH - y - Math.max(0, dy) * 0.04, Math.max(0, F.GW - Math.abs(z + dz * 0.04)));
-        stroke = Math.min(REAR, HEM + RISE * (foot - R), 0.12 + 0.96 * tie);
+        const travel = 1 + GIVE * smooth(12, 27, du) * lerp(HEM_GIVE, 1, smooth(R, 0.58, foot));
+        stroke = travel * Math.min(REAR, HEM + RISE * (foot - R), 0.12 + 0.96 * tie);
         // The hem turns part of a low drive upwards before the net returns it.
         const lift = 0.048 * (1 - smooth(R, 0.28, y)) * smooth(3, 16, du);
         if (lift > 0) dy = Math.max(dy, du * lift);
@@ -103,7 +108,9 @@ function pocket(from: Turn, b: Flying, h: number): boolean {
       u = Math.min(u, BACK + stroke); du -= d; dy *= k; dz *= k; met = true;
       // A ball descending in the pocket rests on the lower strands until
       // the pocket opens. It cannot fall through the fixed bottom rail.
-      const floor = R + (u - BACK - HEM) / RISE;
+      // Start lifting 2.5 cm before the centre is above the fixed rail.
+      // Waiting for the full hem stroke pins the bottom row inside the ball.
+      const floor = R + (u - (F.GD - 0.025)) / (RISE * (1 + GIVE * smooth(HEM, 0.55, stroke)));
       if (y < floor) { y = floor; dy = Math.max(0, dy); }
     } else stroke = 0;
     // At the frame there is no run-up for a spring. Limit travel and bleed

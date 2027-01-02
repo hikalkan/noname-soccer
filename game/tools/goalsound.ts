@@ -147,7 +147,12 @@ const field = () => new Sim({ half: 600, difficulty: 0.76, seed: 5, human: false
     clock += 3; Object.assign(s.seen, seen); const n = made.length, now = clock; s.net(0, v, 0.2, out); const L = made.slice(n), take = L.find((x) => x.buffer?.kind === 'net' && !x.off)!, cut = take.to[0].to[0].frequency, loops = L.filter((x) => x.made === 'BufferSource' && x.loop), tails = L.filter((x) => x.buffer?.kind === 'net' && x.off > 0);
     return { cut: [0, 0.1, 1].map((t) => cut.at(now + t)), g: take.to[0].gain.value, tones: L.filter((x) => x.made === 'Oscillator').length, body: loops.length ? Math.max(...loops[0].to[0].to[0].gain.list.map((e) => e.v)) : 0, lasts: Math.max(0, ...loops.map((x) => x.to[0].to[0].gain.list.at(-1)!.t - now)), sides: tails.map((x) => x.to[0].to[0].to[0].pan.at(now + 1)), nodes: L.length };
   };
-  const soft = look(8), hard = look(34), outside = look(24, true), inside = look(24); check('ilk an koyu, hemen açılıyor, sonra kapanıyor: kamçı yok', [soft, hard].every(({ cut: [a, b, c] }) => a < b * 0.65 && c < b * 0.8) && !hard.tones && !soft.tones, [soft, hard].map((x) => x.cut.map(Math.round).join(' > ') + ' Hz').join(' | '));
+  const soft = look(8), hard = look(34);
+  // Compare the same take with the same random pitch, gain and cutoff.
+  // Previous matches can use a different number of random draws.
+  const take = die, outside = look(24, true);
+  die = take;
+  const inside = look(24); check('ilk an koyu, hemen açılıyor, sonra kapanıyor: kamçı yok', [soft, hard].every(({ cut: [a, b, c] }) => a < b * 0.65 && c < b * 0.8) && !hard.tones && !soft.tones, [soft, hard].map((x) => x.cut.map(Math.round).join(' > ') + ' Hz').join(' | '));
   check('vuruşun ardından hışırtı iki yana yayılıyor, sertte daha uzun', hard.lasts > 0.7 && soft.lasts > 0.3 && soft.lasts < hard.lasts * 0.75 && [soft, hard].every((x) => x.sides.length === 2 && Math.min(...x.sides) < -0.5 && Math.max(...x.sides) > 0.5), `${f2(soft.lasts)} / ${f2(hard.lasts)} s`);
   check('dış ağ daha kısık ve boğuk, içinde yakalanan ağırlık yok', outside.g < inside.g * 0.8 && outside.cut[1] < inside.cut[1] * 0.75 && !outside.body && !outside.sides.length, `${f2(outside.g)} / ${f2(inside.g)}, ${Math.round(outside.cut[1])} / ${Math.round(inside.cut[1])} Hz`);
   const straight = look(34, false, { x: 0, vx: 33.5, v: 34 }), along = look(34, false, { x: 0, vx: 14, v: 34 }); check('ağa sürtünerek giren top daha az tok', along.body < straight.body * 0.9 && along.body > straight.body * 0.6, `${f2(along.body)} / ${f2(straight.body)}`); check('bir temas tableti yormuyor', hard.nodes < 40, `${hard.nodes} düğüm`);

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp, clamp01, lerp } from '../core/math.ts';
 import { F } from '../game/field.ts';
-import { inNet, net, netRoof } from '../game/mouth.ts';
+import { inNet, MAX_STROKE, net, netRoof } from '../game/mouth.ts';
 import { airU, castU, SUNLIGHT } from './daylight.ts';
 import { woodwork } from './woodwork.ts';
 
@@ -12,10 +12,10 @@ const TOP_MESH = Math.round(F.GD / HOLE), BACK_MESH = Math.round(F.GH / HOLE);
 /** how it moves, metres and seconds. It has a clock of its own, so that every frame rate and slow motion show the same */
 const STEP = 1 / 240, /** a wave runs this fast through it */ WAVE = 8.4, /** 1/s²: what pulls it back to its place, and at the upper ties */ HOME = 54, STAYS = 32000, /** 1/s: how soon it is calm again */ CALM = 2.38, /** neighbours swing together, share of the difference in every step: more of it, and a ripple is gone before it gets anywhere */ TOGETHER = 0.014, /** a thread can be pulled this much longer */ SLACK = 1.15, /** no part of it is ever faster */ FASTEST = 26;
 /** How near the middle of the ball gets to the threads, and how near they are when the match turns it round, from inside and from outside: it leaves some room there (mouth.ts). The place itself may fall between two pictures, so a ball that will be there in EARLY seconds has arrived */
-const SKIN = F.BALL + 0.015, INSIDE = { side: SKIN, roof: SKIN, back: SKIN }, OUTSIDE = { side: 0.2, roof: SKIN, back: SKIN }, EARLY = 0.005, /** no further than this is it taken for having gone through: from outside the other faces are near as well */ DEEP = { in: 1.06, out: 0.15 };
+const SKIN = F.BALL + 0.015, INSIDE = { side: SKIN, roof: SKIN, back: SKIN }, OUTSIDE = { side: 0.2, roof: SKIN, back: SKIN }, EARLY = 0.005, /** no further than this is it taken for having gone through: from outside the other faces are near as well */ DEEP = { in: MAX_STROKE + F.BALL, out: 0.15 };
 /** Wider strikes carry more neighbouring strands with them. The initial
  * impulse forms a pocket, then travels through the shared seams as a ring. */
-const GIVE = 0.76, BLOW = { WIDE: 0.30, MORE: 0.295, FROM: 9, TO: 31 }, HARDEST = 23;
+const GIVE = 0.76, BLOW = { WIDE: 0.30, MORE: 0.315, FROM: 9, TO: 31 }, HARDEST = 23.5;
 /** During contact follow the same ball as mouth.ts at the net's own frequency.
  * This preserves the turn even if the screen misses the deepest instant. */
 const RIDE = { ALONE: 0.06, OVER: 0.12 };
@@ -173,10 +173,13 @@ export class Goal {
   update(dt: number, ball: THREE.Vector3, vel: THREE.Vector3) {
     const { from, to, way, last, side } = this; from.copy(to); to.set((ball.x - side * F.HX) * side, ball.y, ball.z * side); V.set(vel.x * side, vel.y, vel.z * side);
     // further than it can have flown: another scene, another angle of the replay. Whoever has less than 30 pictures a second gets no more than a thirtieth of one here, but the ball has gone on for up to a tenth
-    const gone = from.distanceTo(to), pace = V.length(), most = dt < 0.033 ? 1.6 * dt : 0.12; if (this.fresh || gone > 0.5 + Math.max(pace, way.length()) * most || (gone > 1 && !pace) || (gone > 0.5 && this.jumps(most))) this.cut();
+    // meet() consumes the normal component of way. The last full velocity
+    // still bounds the distance covered as the ball loads the back at 30 Hz.
+    const gone = from.distanceTo(to), pace = V.length(), most = dt < 0.033 ? 1.6 * dt : 0.12; if (this.fresh || gone > 0.5 + Math.max(pace, way.length(), last.length()) * most || (gone > 1 && !pace) || (gone > 0.5 && this.jumps(most))) this.cut();
     this.fresh = false; last.copy(V); if (dt <= 0) return; this.go.subVectors(to, from).divideScalar(dt);
     // the match has turned the ball round already while the picture, up to a step behind, still shows it on its way into the net: what counts is the pace it had
-    this.age += dt; if (pace > 0.8 * way.length() || this.age > 0.02 + 2 * dt) { way.copy(V); this.age = 0; }
+    const retain = lerp(0.8, 0.97, clamp01((way.x - 9) / 8));
+    this.age += dt; if (pace > retain * way.length() || this.age > 0.02 + 2 * dt) { way.copy(V); this.age = 0; }
     if (to.x <= 0) this.where = 0; else if (!this.where) this.where = inNet(ball) ? 1 : -1;
     if (this.knock) this.wood(dt); const rolls = gone > 1e-4; if (!this.awake && !rolls) return;
     this.gather(); if (!this.awake) { if (!this.count && !this.bent) return; this.awake = true; this.fast = 1; this.acc = 0; }
@@ -231,8 +234,11 @@ export class Goal {
   private corners(x: Float32Array, t: number) { const { tri } = this; T.a.fromArray(x, tri[t]); T.b.fromArray(x, tri[t + 1]); T.c.fromArray(x, tri[t + 2]); return T; }
   /** the netting the ball can meet on its way through this picture */
   private gather() {
-    const { from, to, p, tri, near } = this, room = 0.72; this.count = 0; if (!this.where || to.x > F.GD + 1.2 || Math.abs(to.z) > F.GW + 0.8 || to.y > F.GH + 0.8) return;
-    const x0 = Math.min(from.x, to.x) - room, x1 = Math.max(from.x, to.x) + room, y0 = Math.min(from.y, to.y) - room, y1 = Math.max(from.y, to.y) + room, z0 = Math.min(from.z, to.z) - room, z1 = Math.max(from.z, to.z) + room;
+    const { from, to, p, tri, near } = this, room = 0.72; this.count = 0; if (!this.where || to.x > F.GD + MAX_STROKE + F.BALL || Math.abs(to.z) > F.GW + 0.8 || to.y > F.GH + 0.8) return;
+    // At a low frame rate a slanting drive can move across the loaded
+    // pocket before the next gather. Include the neighbouring strands
+    // still at rest behind the ball, so they can wrap round it.
+    const x0 = Math.min(from.x, to.x, this.where > 0 ? F.GD : Infinity) - room, x1 = Math.max(from.x, to.x) + room, y0 = Math.min(from.y, to.y) - room, y1 = Math.max(from.y, to.y) + room, z0 = Math.min(from.z, to.z) - room, z1 = Math.max(from.z, to.z) + room;
     for (let t = 0; t < tri.length; t += 3) { const k = tri[t], x = p[k], y = p[k + 1], z = p[k + 2]; if (x > x0 && x < x1 && y > y0 && y < y1 && z > z0 && z < z1) near[this.count++] = t; }
   }
 
@@ -240,7 +246,7 @@ export class Goal {
     const { p, v, was, rest, ends, lay, most, pull, free, home } = this, m = most.length;
     // Carry large ripples through the seams after the ball leaves. Suppress
     // the last few millimetres of buzz as the mesh settles.
-    const calm = Math.exp(-lerp(5.2, CALM, clamp01(this.far / 0.09)) * STEP);
+    const calm = Math.exp(-lerp(5.8, CALM, clamp01(this.far / 0.11)) * STEP);
     was.set(p); if (this.count) { this.meet(b); if (this.where > 0) this.lead(b); }
     // whoever is further from his place than his neighbour pulls him along: that is how a blow runs through the net
     for (let l = 0, a = 0, c = 0, k = 0; l < m; l++) {
