@@ -12,6 +12,7 @@ import type { Pl, SetPiece } from './types.ts';
  *  - it is gone for good: it runs on out of the picture or behind the boards, and he takes another one, as they lie ready round every pitch. That one is never seen to appear: somebody outside the
  *    picture tosses it to him, or he bends over it with his back to the lens.
  * One ball is all there is to be seen of it. Only when the other one has to be on its way to the near line before the first has left the picture, that one rolls on out there as a `stray` for the moment it still takes.
+ * When it does so on the shortest way in, the other one is tossed from beside it: the two never meet.
  * Nothing of this gets back into the simulation.
  */
 const STEP = 1 / 60, /** samples of its way: four seconds */ N = 240;
@@ -30,6 +31,8 @@ const SOON = 0.567, /** no rolling ball loses more than that, m/s2: long grass, 
 const HIDE = 0.7, ROUND = 0.1, /** so far over the line the lit boards hide all of a ball on the grass, m */ BEHIND = 5.2 + 1.1 * F.BALL;
 /** a tossed ball: how high he catches it and how high it was let go, from below, m; for how long it is on its way, s, and how fast it comes at the most, m/s. That it is on its way earlier than planned, s */
 const TOSS = { AT: 1.15, FROM: 0.3, MOST: 0.65, LEAST: 0.2, FAST: 16.5, EARLY: 0.16 };
+/** so far beside the shortest way it may come in, rad: he still has it in front of him. And how far the whole of its way stays from that of the first one, m */
+const ASLANT = [0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85], APART = 1.3, /** so many times the shortest way it may be from there. It takes no longer for it, so it is that much faster as well */ DETOUR = 1.25;
 /** so much of the grass round it, m, has something of a ball: the ball itself, and in the last light its shadow as well */
 const BARE = 1.1 * F.BALL, SHADE = 0.5;
 type Free = ReturnType<Sim['ghost']>;
@@ -39,12 +42,12 @@ export class Retrieve {
   set: SetPiece | null = null; p: Pl | null = null; /** seconds until his hands are on the ball, below 0 = since then. One picture shows the very moment, 0, however few there are in a second */ left = Infinity; /** how long before that picture it was, s: the next one makes up for it */ private over = 0;
   /** where they get to it */ at = new Vector3(); /** the way he faces then */ f = 0; /** how far he is from where the simulation has him, m, and how much faster, m/s */ x = 0; z = 0; vx = 0; vz = 0;
   /** it is the ball that has gone out */ own = true; /** it lies on his way: he runs straight to it and not to the line first */ private direct = false; /** the simulation has him slide past his place: he goes on to it from there, and that is the way he faces meanwhile, null = not yet */ private past = false; private h: number | null = null; /** how fast he makes way for it, m/s */ private aside = 0; /** the other one lies where nobody sees it before he has it */ private hidden = false; /** and with it he keeps his back to the lens until the first one is out of sight */ private waits = false;
-  private way = new Float32Array((N + 1) * 3); private t0 = 0; private run = 1; /** the other one was tossed that long before he catches it, s, 0 = not yet, and that far away, m */ private toss = 0; private from = 0;
+  private way = new Float32Array((N + 1) * 3); private t0 = 0; private run = 1; /** the other one was tossed that long before he catches it, s, 0 = not yet, and that far away, m, so far beside the shortest way, rad */ private toss = 0; private from = 0; private slant = 0;
   /** the moment of its own way the ball is at, s: the same as in the match until he bends down, then it keeps the date with his hands, `due` */ private now = 0; private due = 0; /** how far ahead he runs, m: he has to brake for it earlier than the simulation does */ private ahead = 0;
   /** where he is and how fast, on his own way to the ball and back */ private q = { x: 0, z: 0, vx: 0, vz: 0, on: false }; /** seconds he needs back to the line, -1 = not on his way yet, 0 = he throws it from where he is; and how far from it he stays, m */ private home = -1; private hx = 0; private hz = 0;
   /** the first ball while the other one is in the air or in his hands already, and where it was in the last picture, which `at` tells before that as well. It goes on as it was planned, so it neither jumps nor changes its pace */ readonly stray = { on: false, at: new Vector3() };
 
-  clear() { this.set = this.p = null; this.left = Infinity; this.x = this.z = this.vx = this.vz = this.toss = this.due = this.over = this.aside = 0; this.q.on = this.rushed = this.hidden = this.waits = this.direct = this.past = this.stray.on = false; this.h = null; this.home = -1; }
+  clear() { this.set = this.p = null; this.left = Infinity; this.x = this.z = this.vx = this.vz = this.toss = this.slant = this.due = this.over = this.aside = 0; this.q.on = this.rushed = this.hidden = this.waits = this.direct = this.past = this.stray.on = false; this.h = null; this.home = -1; }
   /** he throws it straight from the turf: there is no time to swing it behind his head */ rushed = false;
   /** he goes his own way: the small corrections of the simulation mean nothing to him */
   get alone() { return this.q.on; }
@@ -57,7 +60,7 @@ export class Retrieve {
   get bend() { const l = this.left; return smooth(1.1, 0.3, this.at.y) * (l > 0 ? smooth(FETCH.BEND, 0.05, l) : 1 - smooth(0.02, FETCH.RISE, -l)); }
   /** the middle of the ball in the picture of moment `t`, as long as nobody has it in his hands */
   ball(o: Vector3, t: number) {
-    const l = Math.max(0, this.left), T = this.toss; if (T) { const u = l / T; o.copy(this.at); o.y = lerp(TOSS.AT, TOSS.FROM, u) + (G / 2) * l * (T - l); o.z += Math.sign(o.z) * this.from * u; return o; }
+    const l = Math.max(0, this.left), T = this.toss; if (T) { const u = l / T; o.copy(this.at); o.y = lerp(TOSS.AT, TOSS.FROM, u) + (G / 2) * l * (T - l); o.x += Math.sin(this.slant) * this.from * u; o.z += Math.sign(o.z) * Math.cos(this.slant) * this.from * u; return o; }
     return t < this.t0 ? o : this.sample(o, this.own ? this.now : t);
   }
   /** he has another one in his hands, but it is still so low that it could be seen between his legs: only behind his back it takes the place of the first, and not before that one is out of sight. Until then he does not turn round with it either */
@@ -140,11 +143,28 @@ export class Retrieve {
   /** Where the other ball comes from. With his back to the lens it lies in front of his feet and nobody has seen it; otherwise it is tossed from outside the picture as soon as the first one has left that */
   private other(dt: number, cam: PerspectiveCamera, X: number, Z: number, t: number) {
     const c = cam.position, dx = X - c.x, dz = Z - c.z; if (dx * Math.sin(this.f) + dz * Math.cos(this.f) > 0.75 * hypot(dx, dz)) { this.hidden = this.waits = true; return; }
-    this.from = 1.5; while (this.from < 6 && !this.away(cam, _v.set(this.at.x, TOSS.FROM, this.at.z + this.from * Math.sign(Z)), BARE)) this.from += 0.1;
-    const o = this.stray.at, gone = (u: number) => this.away(cam, this.sample(_v, u), BARE), lost = this.away(cam, _v.copy(o), BARE), out = gone(t), due = Math.max(TOSS.LEAST, this.from / TOSS.FAST); this.sample(o, t);
+    const unseen = this.aim(cam, 0, 1.5, 6), o = this.stray.at, gone = (u: number) => this.away(cam, this.sample(_v, u), BARE), lost = this.away(cam, _v.copy(o), BARE), out = gone(t), due = Math.max(TOSS.LEAST, this.from / TOSS.FAST); this.sample(o, t);
     if (this.left > due && !(lost && out)) return;      // the first one has until then to leave the picture, and has to be missing from one before the other comes
     const open = Z > 0 && !lost && !out; if (open && dt > 0 && this.left > due - dt && gone(t + dt)) return;      // it is on the very edge: the other one waits for a single picture, and nobody needs two of them
     this.toss = this.left; this.stray.on = open && this.outside(cam, t);      // it has not made it. Over there the lit boards stand in its way, over here the lens looks over them and they are not drawn
+    if (this.stray.on) this.dodge(cam, t, unseen);      // when it is tossed is settled by now, only from where is not
+  }
+  /** it is to come from that far beside the shortest way, and from as near as the picture allows, but no nearer than `from` and no further than `most`, m. Returns whether nobody sees it there */
+  private aim(cam: PerspectiveCamera, slant: number, from: number, most: number) {
+    const s = Math.sin(slant), c = Math.cos(slant) * Math.sign(this.at.z); this.slant = slant; this.from = from;
+    while (!this.away(cam, _v.set(this.at.x + s * this.from, TOSS.FROM, this.at.z + c * this.from), BARE)) { if (this.from >= most) return false; this.from += 0.1; } return true;
+  }
+  /** If the first one rolls where it would come in: as little beside that as keeps them apart, rather on the side the first one does not roll to; if nothing does, where they stay furthest apart. Never from inside the picture when the shortest way begins outside, `unseen` */
+  private dodge(cam: PerspectiveCamera, t: number, unseen: boolean) {
+    let best = this.apart(t), to = 0, from = this.from; if (best >= APART) return; const far = from, side = Math.sign(this.at.x - this.stray.at.x) || 1;
+    for (const a of ASLANT) for (const s of [a * side, -a * side]) { if (!this.aim(cam, s, far, far * DETOUR) && unseen) continue; const d = this.apart(t); if (d >= APART) return; if (d > best) { best = d; to = s; from = this.from; } }
+    this.slant = to; this.from = from;
+  }
+  /** How near the first one still comes to any point of the way the other one is to take, m, seen from above. It does not matter when each of them is where: his hands may be ready a little sooner or later than planned */
+  private apart(t: number) {
+    const s = Math.sin(this.slant), c = Math.cos(this.slant) * Math.sign(this.at.z), end = t + this.left + 0.5; let d = Infinity;
+    for (let u = t; u < end; u += STEP) { this.sample(_v, u); const x = _v.x - this.at.x, z = _v.z - this.at.z, l = clamp(x * s + z * c, 0, this.from); d = Math.min(d, hypot(x - s * l, z - c * l)); }
+    return d;
   }
   /** nothing within r metres of `v` is in the picture: it lies that far outside one of the planes that bound it. `v` is used up */
   private away(cam: PerspectiveCamera, v: Vector3, r: number) { const e = cam.projectionMatrix.elements, w = e[0], h = e[5]; v.applyMatrix4(cam.matrixWorldInverse); return Math.abs(v.x) * w + v.z > r * hypot(w, 1) || Math.abs(v.y) * h + v.z > r * hypot(h, 1); }
