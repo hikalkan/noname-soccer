@@ -101,7 +101,7 @@ const FLESH = [...new Set([...TRUNK, ...ARM.flat()].flatMap(([a, b]) => [a, b]))
 const HINGE = [-1, 1].map((s) => new THREE.Vector3(-Math.SQRT1_2, s * Math.SQRT1_2, 0));
 /** Friends in their joy stand shirt to shirt. A hand that would go into one of them stays on him and slides along him: its own man takes it in to his chest, only as far as that needs.
  *  From middle to middle, m, up to which they are looked at; how deep a shirt gives way, m; that many seconds ahead he feels somebody run up to him; how quickly the hand sets off, how quickly it goes in at most and out again, shares of its way in a second: a hand at rest gathers pace, it has all of it once it is SOFT of its way in; how often a picture looks again */
-const TACT = { NEAR: 1.7, GIVES: 0.005, FEELS: 0.045, OFF: 5, SOFT: 0.25, IN: 15, OUT: 3, LOOKS: 5 };
+const TACT = { NEAR: 1.7, GIVES: 0.005, FEELS: 0.045, OFF: 5, SOFT: 0.5, IN: 15, OUT: 3, LOOKS: 5 };
 /** a keeper on the turf: the saves that leave him there, m from him in which others look where they put their feet, and seconds: before he is down from which on they do, or his body would come down on their legs, before he stands again in which they no longer do,
  *  after the ball until his arms have nothing more to do with it, and after a strike until that leg is free */
 const LIES = { FLAT: ['low', 'mid', 'top'], NEAR: 2, FALLS: 0.085, RISES: 0.3, IDLE: 0.1, STRUCK: 0.12 };

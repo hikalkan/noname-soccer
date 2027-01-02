@@ -33,7 +33,7 @@ const HAIR: Record<string, readonly [number, number, number]> = {
  */
 const PADDED: Record<string, readonly [number, number, number]> = {
   crop: [0.001, 0.002, 0], quiff: [0.0015, 0.0012, 0], side: [0.0012, 0.0014, 0], afro: [0, 0.0008, 0.0008], mohawk: [0, 0, 0.0022], bun: [0.0018, 0, 0.0012], long: [0, 0.0015, 0],
-}, /** the same for a bare hand: a quiff falls away under it half-way along his brow, while at the edge its fingers are soon too deep in it. Not taken off HAIR, which gloves and the way round his head (clear) go by too */ UNPADDED: Record<string, readonly [number, number, number]> = { quiff: [0, 0.00055, 0.00105] }, AS_IS = [0, 0, 0] as const, HALF = { FROM: 0.4, THERE: 0.52, LEAVES: 0.62, TO: 0.82 };
+}, /** the same for a bare hand: a quiff falls away under it half-way along his brow, while at the edge its fingers are soon too deep in it. Not taken off HAIR, which gloves and the way round his head (clear) go by too */ UNPADDED: Record<string, readonly [number, number, number]> = { quiff: [0, 0.00055, 0.0015] }, AS_IS = [0, 0, 0] as const, HALF = { FROM: 0.4, THERE: 0.52, LEAVES: 0.62, TO: 0.82 };
 /** from the joint of his head to the middle of his skull, m, and how far his brow stands out half-way to its edge */
 const SKULL = new THREE.Vector3(0, 0.115, -0.01), ARCH = 0.003;
 /** the middle of his palm, m from the wrist: along the hand, out of it, and out of a padded glove */
