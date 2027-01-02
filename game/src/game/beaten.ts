@@ -20,6 +20,9 @@ const TURNS = 8;
 const SHORT = 0.16;
 /** beyond this angle it is behind him, and he keeps looking over the shoulder it went past */
 const BEHIND = 1.28;
+/** A ball that comes back out of the net and goes on round him, the way he has turned after it already: he goes on turning with it, back round the other way he would lose it altogether. HAS = radians he has turned at least, EASE = radians off his chest his neck does for him,
+ *  OTHER = so far on his other side the way on is still the shorter one for his head, BY = seconds after the goal until which that can begin, WISH = he is sent round to the ball no faster than that (TELLS in highlight.ts), and is on his way there already */
+const GOES = { HAS: 0.3, EASE: 0.75, OTHER: 2.1, BY: 1, WISH: 0.2 };
 /** Left standing by a shot that is behind him now and in within so many seconds, he turns round for it and does not throw himself after it as well. So many seconds later it has to be in: if it is not, down he goes */
 const GONE = { SOON: 0.1, IN: 0.12 };
 /** Sent into a dive with less time than PUSH, seconds, he still has to get off the ground first. By what is missing the picture is behind, and it catches up with that share of it, 1/s */
@@ -44,13 +47,13 @@ const EYES = { FROM: -0.06, TO: 0.1 }, STARES = { FROM: -0.2, TO: 0.02 };
 export class Beaten {
   /** how far he has turned beyond what the simulation says */ turn = 0; private v = 0; private to = 0;
   /** the side it goes by: 1 = his own left, 0 = not known yet, how far from his middle and how high */ private side = 0; private wide = 0; private high = 0;
-  private save: Save | null = null; /** it was a miss from the start */ private late = false; private face = 0; private at = 0;
+  private save: Save | null = null; /** it was a miss from the start */ private late = false; /** he goes on round after it, and which way: 1 = to his left, 0 = he does not */ private on = 0; private face = 0; private at = 0;
   /** match time at which one has last left him standing, and whether he stays on his feet although the simulation has him dive */ private stood = -9; private stays = false;
   /** seconds the picture of his dive is behind, and since when, in seconds of that dive */ private rush = 0; private since = 0;
   /** While his legs still bring him to where the simulation has thrown him: how far off he is, m, how much slower or faster that makes him, and how fast it moves him, m/s. null = he is there, as nearly always */
   trail: { x: number; z: number; vx: number; vz: number; sx: number; sz: number; /** seconds since then */ t: number } | null = null;
   /** he has been put somewhere else */
-  clear() { this.turn = this.v = this.to = this.side = this.rush = 0; this.save = this.trail = null; this.late = this.stays = false; this.stood = -9; }
+  clear() { this.turn = this.v = this.to = this.side = this.on = this.rush = 0; this.save = this.trail = null; this.late = this.stays = false; this.stood = -9; }
 
   /** the same moment goes on in another match (Actors.moves): that is still the save he is in */
   moves(was: Save | null, now: Save | null) { if (this.save === was) this.save = now; }
@@ -60,15 +63,17 @@ export class Beaten {
     const s = p.state === 'dive' ? p.save : null, goal = S.phase === 'goal' && S.lastGoal !== p.team, look = C.look;
     if (s && s !== this.save) this.begins(S, p, s); this.save = s; if (this.stays && (!s || (S.phase === 'play' && t > s.hit + GONE.IN))) { this.stays = false; if (s) { this.rush = RUSH.PUSH + t - s.hit; this.since = t; } }      // off the post, or off somebody on the line
     const T = this.trail; if (T) { T.vx += T.sx - p.vx; T.vz += T.sz - p.vz; T.sx = p.vx; T.sz = p.vz; } const x = p.x + (T?.x ?? 0), z = p.z + (T?.z ?? 0);
-    if (goal && p.state === 'emote' && p.face !== this.face && hypot(p.wx, p.wz) < 0.1) this.clear(); this.face = p.face;      // somebody has turned him to the lens: a new scene
-    this.to = 0; if (s ? s.out !== 'miss' && !this.late : !goal || (p.state !== 'move' && p.state !== 'emote')) { if (!s) this.side = 0; return false; }
+    const wish = hypot(p.wx, p.wz); if (goal && p.state === 'emote' && p.face !== this.face && wish < 0.1 && !(this.on && !p.clip) /* a slow screen sees the end of his way round only now */) this.clear(); this.face = p.face;     // somebody has turned him to the lens: a new scene
+    this.to = 0; if (s ? s.out !== 'miss' && !this.late : !goal || (p.state !== 'move' && p.state !== 'emote')) { if (!s) this.side = 0; this.on = 0; return false; }
     if (s && !this.stays && CLIPS[p.clip]?.free) { const E = this.late && (s.again || alone(drawn(p, s)) !== null) ? STARES : EYES; C.gaze = smooth(E.FROM, E.TO, t - s.hit); C.vain = this.late; C.behind = this.rush * Math.exp(-RUSH.CATCH * (t - this.since)); return false; }      // in the air or on the turf only his head can turn
-    const w = S.phaseT + ago; if (p.state === 'emote' && p.clip) { const late = goal ? DROPS.FOR - w + t : 0; if (late <= 0 || w >= DROPS.FOR) { this.to = this.turn; C.behind = Math.max(0, late) * Math.exp(DROPS.CATCH * (DROPS.FOR - w)); return false; } }      // hands on his head: that is a movement of its own, he does it where he stands
+    const w = S.phaseT + ago; if (p.state === 'emote' && p.clip) { const late = goal ? DROPS.FOR - w + t : 0; if (late <= 0 || w >= DROPS.FOR) { this.to = this.turn; this.on = 0; C.behind = Math.max(0, late) * Math.exp(DROPS.CATCH * (DROPS.FOR - w)); return false; } }      // hands on his head: that is a movement of its own, he does it where he stands
 
-    const a = wrapPi(Math.atan2(look.x - x, look.z - z) - p.face), r = wrapPi(a - this.turn); this.side ||= Math.sign(a) || 1; C.gaze = 1;
-    if (this.stays || ((!s || t > s.hit) && hypot(p.wx, p.wz) < 0.1)) this.to = a * this.side < 0 && Math.abs(a) > BEHIND ? this.side * ROUND : clamp(a, -ROUND, ROUND);
+    const dx = look.x - x, dz = look.z - z, at = Math.atan2(dx, dz), a = wrapPi(at - p.face); let r = wrapPi(a - this.turn), over = (this.side ||= Math.sign(a) || 1); C.gaze = 1;
+    if (goal && w < GOES.BY && !this.stays && this.turn * over > GOES.HAS && a * over < 0 && (r * over > 0 || (Math.abs(a) > BEHIND && Math.abs(r) > GOES.OTHER))) this.on ||= over; if (wish >= 0.1 && (wish > GOES.WISH || p.wx * dx + p.wz * dz < 0.9 * wish * hypot(dx, dz))) this.on = 0;      // he is sent somewhere else
+    if (this.on) { r = wrapPi(at - this.at - this.turn) /* from where the last picture had him */; if (r * this.on < -GOES.OTHER) r += this.on * 2 * Math.PI; over = Math.sign(r); this.to = this.turn + over * Math.max(0, Math.abs(r) - GOES.EASE); }
+    else if (this.stays || ((!s || t > s.hit) && wish < 0.1)) this.to = a * this.side < 0 && Math.abs(a) > BEHIND ? this.side * ROUND : clamp(a, -ROUND, ROUND);
     if (s && !this.stays && t < s.hit + FOLLOW + (this.late && this.foot(s) ? BOOT : 0)) { if (this.late) this.reach(p, s, C, t); return this.late; }      // a ball that has turned away from hands that were right: they finish what they began
-    if (Math.abs(r) > BEHIND) { const f = p.face + this.turn + this.side * BEHIND, l = hypot(look.x - x, look.z - z); look.x = x + Math.sin(f) * l; look.z = z + Math.cos(f) * l; }
+    if (Math.abs(r) > BEHIND) { const f = (this.on ? this.at : p.face) + this.turn + over * BEHIND, l = hypot(look.x - x, look.z - z); look.x = x + Math.sin(f) * l; look.z = z + Math.cos(f) * l; }
 
     const c = ((S.score[0] + S.score[1]) % 3 ? 'gk_let' : 'gk_curse') + (this.side < 0 ? '_M' : ''); C.guard = goal ? 0.1 + 0.75 * (1 - smooth(0.05, 0.5, w)) : 1;
     if (goal && w < CLIPS[c].dur) { C.clip = c; C.t = Math.max(0, w); } return true;
@@ -91,9 +96,9 @@ export class Beaten {
   }
   /** a turn begins and ends softly, whatever he is asked to do in between. `face` = the way the simulation has him face in this picture: where it turns him into a dive he does not make he stays as he is */
   step(dt: number, face: number): number {
-    const from = this.turn, d = from || (this.save && this.late) ? wrapPi(face - this.at) : 0; this.at = face; if (this.stays) this.turn -= d;
+    const from = this.turn, d = from || (this.save && this.late) ? wrapPi(face - this.at) : 0; this.at = face; if (this.stays || this.on) this.turn -= d; if (this.on) { const n = Math.abs(this.turn) > Math.PI ? Math.sign(this.turn) * 2 * Math.PI : 0; this.turn -= n; this.to -= d + n; }      // the way he goes on is his own, and once round is no turn
     const T = this.trail; if (T) { const w = WALKS.SOON * smooth(0, WALKS.FROM, T.t += dt), q = Math.exp(-w * dt), cx = T.vx + w * T.x, cz = T.vz + w * T.z; T.x = (T.x + cx * dt) * q; T.z = (T.z + cz * dt) * q; T.vx = (T.vx - w * cx * dt) * q; T.vz = (T.vz - w * cz * dt) * q; if (!this.save && hypot(T.x, T.z) + hypot(T.vx, T.vz) < 0.02) this.trail = null; }
-    const om = this.to && !this.stays ? 6 : 7, e = Math.exp(-om * dt), x = this.turn - this.to, c = this.v + om * x; this.turn = this.to + (x + c * dt) * e; this.v = (this.v - om * c * dt) * e; if (d && !this.stays) { const all = d + this.turn - from, most = TURNS * dt; this.turn += clamp(all, -most, most) - all; }
+    const om = this.to && !this.stays ? 6 : 7, e = Math.exp(-om * dt), x = this.turn - this.to, c = this.v + om * x; this.turn = this.to + (x + c * dt) * e; this.v = (this.v - om * c * dt) * e; if (d && !this.stays && !this.on) { const all = d + this.turn - from, most = TURNS * dt; this.turn += clamp(all, -most, most) - all; }
     if (!this.to && Math.abs(this.turn) + Math.abs(this.v) < 1e-3) this.turn = this.v = 0; return this.turn;
   }
 }
