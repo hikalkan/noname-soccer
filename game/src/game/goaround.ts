@@ -10,6 +10,11 @@ const AROUND = {
   /** the most he leaves his way for it, sideways for every metre ahead */ MOST: 0.6,
   /** the side he is drifting to already counts for so long: with somebody right in front of him he does not change his mind at every step */ KEEP: 0.15,
 };
+/** The man with the ball in his hands at the touchline gives way to nobody, see Sim.pullUp: whoever has his place beyond him walks round him. Metres */
+const THROWER = {
+  /** from so far away he sees him in his way, and so far from middle to middle he goes past: they touch at 0.95 */ SEES: 3.5, CLEAR: 1.05,
+  /** he would meet him so squarely that neither shoulder is the nearer one: then he takes the one on the side of the pitch */ EVEN: 0.02,
+};
 /** m/s his legs give him, see Sim.move */
 const top = (p: Pl) => (p.run ? 8.6 : 6.1) * p.speed;
 
@@ -25,4 +30,13 @@ export function goAround(S: Sim, p: Pl, to: { x: number; z: number }) {
     const k = side * Math.min(AROUND.MOST, need / (t * v)); first = t; x = nx * k; z = nz * k;
   }
   if (!x && !z) return; const l = hypot(ux + x, uz + z); p.wx = ((ux + x) / l) * m; p.wz = ((uz + z) / l) * m;
+}
+/** A throw-in is awaited and `t` has the ball in his hands. Every man of the computer, of either side, whose way (`wx`, `wz`) leads through him takes the straight line past his nearer shoulder instead, as fast as he was going: his legs take him round. With a clear way nothing is changed, and an arrow of a person stays what it is */
+export function roundThrower(S: Sim, t: Pl) {
+  for (const p of S.ps) {
+    if (p === t || p.off || p.state !== 'move' || S.who(p)) continue; const m = hypot(p.wx, p.wz), dx = t.x - p.x, dz = t.z - p.z, d = hypot(dx, dz); if (m < 0.1 || d > THROWER.SEES || d < 1e-4) continue;
+    const ux = p.wx / m, uz = p.wz / m, on = dx * ux + dz * uz, off = dx * uz - dz * ux, to = S.plan[p.id]; if (on <= 0 || Math.abs(off) >= THROWER.CLEAR || on >= hypot(to.x - p.x, to.z - p.z)) continue;      // behind his back, beside his way, or beyond the place he is going to
+    const even = off - AROUND.KEEP * (p.vx * uz - p.vz * ux), side = Math.abs(even) > THROWER.EVEN ? -Math.sign(even) : Math.sign(ux * Math.sign(t.z) + uz * S.dir[p.team] * 0.01) || 1;      // straight into the pitch or out of it: the shoulder on the way he attacks
+    const sin = Math.min(1, THROWER.CLEAR / d), cos = Math.sqrt(1 - sin * sin), ex = dx / d, ez = dz / d; p.wx = (ex * cos + ez * side * sin) * m; p.wz = (ez * cos - ex * side * sin) * m;
+  }
 }

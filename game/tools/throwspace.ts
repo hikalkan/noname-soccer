@@ -4,6 +4,8 @@
 // 2. iki çizgi, iki takım; kişinin oynadığı arkadaş, bilgisayarın arkadaşı, rakip; beş yönden, tam üstüne ve biraz yanına
 // 3. top çıkınca kural biter, yanından geçeni hiç ilgilendirmez
 // 4. eşlenik maçlar: elinde top olan atıcıya kimse dayanmadıkça bit bit aynı
+// Two rules, so three builds of the same sim.ts: BEFORE has neither, STANDS only keeps the thrower where he is, and in the game a computer's man whose way leads through him walks round him as well (roundThrower in goaround.ts).
+// Whoever walks round him does not touch him any more, so what happens at his chest is measured in STANDS, and everything else in STANDS and in the game
 import { registerHooks } from 'node:module';
 import { Rng } from '../src/core/math.ts';
 import { F } from '../src/game/field.ts';
@@ -18,24 +20,27 @@ const HEELS = 0.32, HANDS = 0.1, MATES = 0.95, FOES = 0.8;
 const ok = (name: string, good: boolean, note = '') => { if (!good) bad++; console.log(`  ${good ? 'ok  ' : 'HATA'} ${name.padEnd(58)} ${note}`); }, cm = (m: number) => `${(m * 100).toFixed(1)} cm`, most = (L: number[]) => Math.max(...L), least = (L: number[]) => Math.min(...L);
 const hold = (I: Input, k: BtnName, on: boolean) => { const q = I[k]; q.pressed = on && !q.down; q.released = !on && q.down; q.t = on ? (q.down ? q.t + DT : 0) : q.t; q.down = on; };
 const RULE = 'if (T && (a === T || b === T)) { this.pullUp(a === T ? b : a, T, rr, dt); continue; }';
-registerHooks({ load: (url, c, next) => { const r = next(url, c); if (!url.endsWith('/sim.ts?before')) return r; const source = String(r.source); if (source.split(RULE).length !== 2) throw Error('sim.ts: kural bulunamadı: ' + RULE); return { ...r, source: source.replace(RULE, '') }; } });
-const Before = ((await import('../src/game/sim.ts?before' as string)) as { Sim: typeof Sim }).Sim;
+const ROUND = 'if (this.thrower) roundThrower(this, this.thrower);', WITHOUT: Record<string, string[]> = { before: [RULE, ROUND], stands: [ROUND] };
+registerHooks({ load: (url, c, next) => { const r = next(url, c), cut = WITHOUT[url.split('/sim.ts?')[1]]; if (!cut) return r; let source = String(r.source); for (const rule of cut) { if (source.split(rule).length !== 2) throw Error('sim.ts: kural bulunamadı: ' + rule); source = source.replace(rule, ''); } return { ...r, source }; } });
+const Before = ((await import('../src/game/sim.ts?before' as string)) as { Sim: typeof Sim }).Sim, Stands = ((await import('../src/game/sim.ts?stands' as string)) as { Sim: typeof Sim }).Sim;
 
 /** one throw-in, from the step in which he has the ball until it leaves him. Metres */
 interface Throw {
   by: Pl; /** his place */ x: number; z: number; /** how far he was moved from it, across the line and along it, and how far off it the ball has left him */ out: number; along: number; off: number; /** thrown, and after how many steps */ done: boolean; steps: number;
   /** how near anybody came to him, who, and for how many steps they touched */ near: number; who: Pl | null; touched: number; /** the most somebody beside him moved in one step, and by how much that changed his speed, m/s */ step: number; jolt: number;
+  /** for how many steps a computer's man was held up by him: within HELD metres, his legs still want to go on, and they get him less than a quarter of a walk */ held: number;
 }
+const HELD = 1.2, WALK = 6.1 * 0.8;
 /** `step` after every step of the match, while its events are still there. In the step of the release he is free again, so the man himself is looked at up to the one before */
 function watch(S: Sim) {
   const all: Throw[] = [], copy = () => S.ps.map(({ x, z, vx, vz, state }) => ({ x, z, vx, vz, state })); let t: Throw | null = null, was = copy();
   return { all, step() {
     const s = S.set, on = S.phase === 'setpiece' && s?.kind === 'throwin', first = !t; if (t && !on) { t.done = S.events.some((e) => e.e === 'kick' && e.kind === 'throwin'); if (t.done) t.off = hyp(S.ball.x - t.x, S.ball.z - t.z + Math.sign(t.z) * HANDS); t = null; }
-    if (on && first) all.push((t = { by: s.taker, x: s.x, z: s.z + Math.sign(s.z) * HEELS, out: 0, along: 0, off: 0, done: false, steps: 0, near: 99, who: null, touched: 0, step: 0, jolt: 0 }));
+    if (on && first) all.push((t = { by: s.taker, x: s.x, z: s.z + Math.sign(s.z) * HEELS, out: 0, along: 0, off: 0, done: false, steps: 0, near: 99, who: null, touched: 0, step: 0, jolt: 0, held: 0 }));
     if (t) {
       t.steps++; t.out = Math.max(t.out, Math.abs(t.by.z - t.z)); t.along = Math.max(t.along, Math.abs(t.by.x - t.x)); let near = 99;
       for (const p of S.ps) if (p !== t.by && !p.off) { const d = hyp(p.x - t.by.x, p.z - t.by.z), q = was[p.id]; near = Math.min(near, d); if (d < t.near) { t.near = d; t.who = p; } if (first || d > 2.4) continue; t.step = Math.max(t.step, hyp(p.x - q.x, p.z - q.z)); if (p.state === 'move' && q.state === 'move') t.jolt = Math.max(t.jolt, hyp(p.vx - q.vx, p.vz - q.vz)); }
-      if (near < MATES + 0.02) t.touched++;
+      if (near < MATES + 0.02) t.touched++; if (S.ps.some((p) => { const w = hyp(p.wx, p.wz); return p !== t!.by && !p.off && p.state === 'move' && !S.who(p) && hyp(p.x - t!.by.x, p.z - t!.by.z) < HELD && w > 0.2 && hyp(p.vx, p.vz) < 0.25 * w * WALK; })) t.held++;
     }
     was = copy();
   } };
@@ -94,60 +99,70 @@ function meeting(Game: typeof Sim, { people, team, side, half, seed, from }: Cas
   Object.assign(S.ball, { x, z: z - side * 0.05, vz: side * 9, last: foe, lastTeam: foe.team }); S.events.length = 0;
   const W = watch(S), I = [newInput(), newInput()], legs = new Hand(seed); let held = 0, gap = 0, third = 99;
   for (let i = 0; i < 600 && !W.all[0]?.done; i++) {
-    if (people) hold(I[0], 'pass', held >= WAITS && held < WAITS + 10); if (people === 2) I[1] = legs.step(S, team, runner); S.step(DT, I); W.step(); S.events.length = 0; if (S.phase !== 'setpiece') continue;
-    if (!held++) gap = hyp(runner.x - thrower.x, runner.z - thrower.z); for (const p of S.ps) if (p !== thrower && p !== runner) third = Math.min(third, hyp(p.x - thrower.x, p.z - thrower.z));
+    const { x, z } = runner; /* before this step: in the first one of the throw-in he may already be on his way round him */ if (people) hold(I[0], 'pass', held >= WAITS && held < WAITS + 10); if (people === 2) I[1] = legs.step(S, team, runner); S.step(DT, I); W.step(); S.events.length = 0; if (S.phase !== 'setpiece') continue;
+    if (!held++) gap = hyp(x - thrower.x, z - thrower.z); for (const p of S.ps) if (p !== thrower && p !== runner) third = Math.min(third, hyp(p.x - thrower.x, p.z - thrower.z));
   }
   const t = W.all[0]; if (!t?.done) throw Error(`taç atılmadı: ${JSON.stringify({ people, team, side, half, seed, from })}`); return { t, right: t.by === thrower && t.who === runner, gap, third };
 }
 console.log('\n1b. Aynı çarpışma, maçtan bağımsız kurulmuş: iki çizgi, iki takım, iki devre, dört tohum');
 for (const { name, people, from } of PAIRS) {
-  const L = from.flatMap((from) => ([0, 1] as const).flatMap((team) => ([1, -1] as const).flatMap((side) => ([1, 2] as const).flatMap((half) => [530029, 1, 2, 3].map((seed) => { const c: Case = { people, team, side, half, seed, from }; return { was: meeting(Before, c), now: meeting(Sim, c) }; }))))), both = L.flatMap((s) => [s.was, s.now]), W = L.map((s) => s.was.t), T = L.map((s) => s.now.t);
+  const L = from.flatMap((from) => ([0, 1] as const).flatMap((team) => ([1, -1] as const).flatMap((side) => ([1, 2] as const).flatMap((half) => [530029, 1, 2, 3].map((seed) => { const c: Case = { people, team, side, half, seed, from }; return { was: meeting(Before, c), stands: meeting(Stands, c), now: meeting(Sim, c) }; }))))), both = L.flatMap((s) => [s.was, s.stands, s.now]), W = L.map((s) => s.was.t), T = L.map((s) => (people === 2 ? s.now.t : s.stands.t)), N = L.map((s) => s.now.t);
   console.log(`  ${name}, ${L.length} taç`);
-  ok('koşan uzaktan gelir, başka kimse karışmaz', both.every((m) => m.right && m.gap > 1.5 && m.third > 2.4) && L.every((s) => s.was.gap === s.now.gap), `en az ${least(both.map((m) => m.gap)).toFixed(2)} m öteden başlar, üçüncü adam en yakın ${least(both.map((m) => m.third)).toFixed(2)} m`);
+  ok('koşan uzaktan gelir, başka kimse karışmaz', both.every((m) => m.right && m.gap > 1.5 && m.third > 2.4) && L.every((s) => s.was.gap === s.now.gap && s.was.gap === s.stands.gap), `en az ${least(both.map((m) => m.gap)).toFixed(2)} m öteden başlar, üçüncü adam en yakın ${least(both.map((m) => m.third)).toFixed(2)} m`);
   ok('eski hata: her birinde atıcıyı sürükler', W.every(dragged), `en az ${cm(least(W.map((t) => t.out)))} enine, ${cm(least(W.map((t) => t.along)))} boyuna, top ${cm(least(W.map((t) => t.off)))} öteden; en çok ${most(W.map((t) => t.off)).toFixed(2)} m`);
   ok('şimdi aynı çarpışmada kıpırdamaz', T.every(stood) && least(T.map((t) => t.near)) > MATES - 0.01, `en az ${least(T.map((t) => t.touched))} adım dibinde, en yakın ${least(T.map((t) => t.near)).toFixed(2)} m; kayma en çok ${cm(most(T.map((t) => Math.max(t.out, t.along, t.off))))}`);
+  if (people < 2) { const H = T.filter((t) => t.held > 10).map((t) => t.held); ok('he only stood: many a man who walks is held up by him', H.length > T.length / 4, `${H.length} of ${T.length} for more than 10 steps, the longest for ${most(H)}`); }
+  if (people < 2) ok('now he walks round him and is never held up', N.every((t) => firm(t) && !t.held) && least(N.map((t) => t.near)) > MATES, `nearest ${least(N.map((t) => t.near)).toFixed(2)} m, and the thrower moves ${cm(most(N.map((t) => Math.max(t.out, t.along, t.off))))}`);
 }
 
 // ------------------------------------------------------------------ somebody runs at him
 type Who = 'kişi' | 'arkadaş' | 'rakip'; interface Scene { team: Side; side: 1 | -1; who: Who; /** where he comes from: along the line, into the pitch; and how far beside the man he wants to pass */ from: readonly [number, number]; by: number }
-interface Run { t: Throw; /** seconds until he is past him, Infinity = not before the ball has gone */ past: number; /** how far the man is moved in the half second after the release, and the most either of the two moves in one step of it */ after: number; hop: number; /** as far as the one who runs gets in one step at a full sprint, `move` in sim.ts */ sprint: number; /** the way of both, step by step */ way: string }
+interface Run { t: Throw; /** seconds until he is past the ball in those hands, Infinity = not even half a second after it has left them. The computer throws when it likes, and that may be the very moment he comes past: the clock runs on, and from then on the place the ball has left counts */ past: number; /** how far the man is moved in the half second after the release, and the most either of the two moves in one step of it */ after: number; hop: number; /** as far as the one who runs gets in one step at a full sprint, `move` in sim.ts */ sprint: number; /** the way of both, step by step */ way: string }
 /** A throw-in with nobody near but the one who runs: a person holds his arrow and sprints, a computer's man has his place behind him and goes there as he always does */
 function run(Game: typeof Sim, c: Scene): Run {
   const human = c.who === 'kişi', S = new Game({ half: 600, difficulty: 0.76, seed: 11, human, seats: human ? [c.team, c.team] : undefined }, [0.8, 0.8]), I = [newInput(), newInput()]; S.setPhase('play'); S.dead('throwin', c.team, -4, c.side * F.HZ); for (let i = 0; i < 400 && S.phase !== 'setpiece'; i++) S.step(DT, I);
   const t = S.set!.taker, his = S.people.who(t), q = human ? his!.mate!.man : S.mates(c.who === 'rakip' ? 1 - c.team : c.team).find((p) => p !== t && p.idx > 5)!, x = c.from[0], z = -c.side * c.from[1], l = hyp(x, z), ux = -x / l, uz = -z / l, two = [t, q], spots = () => two.map((p) => ({ x: p.x, z: p.z }));
   const clear = () => { for (const p of S.ps) if (!two.includes(p) && p.idx) { p.x = 30 + p.idx; p.z = -c.side * (10 + p.team * 8); p.vx = p.vz = 0; } }; clear(); Object.assign(q, { x: t.x + x - uz * c.by, z: t.z + z + ux * c.by, vx: ux * 5, vz: uz * 5, state: 'move', kick: null }); S.events.length = 0;
-  const W = watch(S), way: number[] = []; W.step(); const r: Run = { t: W.all[0], past: Infinity, after: 0, hop: 0, sprint: 8.6 * 1.05 * q.speed * DT, way: '' }; let gone = -1, last = spots(), left = last[0];
+  const W = watch(S), way: number[] = []; W.step(); const r: Run = { t: W.all[0], past: Infinity, after: 0, hop: 0, sprint: 8.6 * 1.05 * q.speed * DT, way: '' }; let gone = -1, last = spots(), left = last[0], at = last[0];
   for (let i = 0; i < 260 && gone < 30; i++) {
     clear(); if (human) { const me = I[his!.mate!.seat]; me.mx = ux; me.mz = uz; me.sprint = true; hold(I[his!.seat], 'pass', i >= 80 && i < 90); } else { q.think = 9; Object.assign(S.plan[q.id], { x: t.x + ux * 6 - uz * c.by, z: t.z + uz * 6 + ux * c.by, run: true }); }
     S.step(DT, I); W.step(); S.events.length = 0; way.push(t.x, t.z, q.x, q.z); if (r.t.done) { if (++gone === 0) left = spots()[0]; r.after = Math.max(r.after, hyp(t.x - left.x, t.z - left.z)); two.forEach((p, j) => { r.hop = Math.max(r.hop, hyp(p.x - last[j].x, p.z - last[j].z)); }); }
-    else if (r.past === Infinity && (q.x - t.x) * ux + (q.z - t.z) * uz > MATES) r.past = (i + 1) * DT; last = spots();
+    else at = spots()[0]; if (r.past === Infinity && (q.x - at.x) * ux + (q.z - at.z) * uz > MATES) r.past = (i + 1) * DT; last = spots();
   } r.way = way.join(); return r;
 }
 const FROM = [[-4, 0], [4, 0], [0, 4], [-3, 3], [2.5, -2.5]] as const /* along the line from either end, straight and across from the pitch, and from behind */, WHO = ['kişi', 'arkadaş', 'rakip'] as const;
-const scenes = (by: number) => WHO.flatMap((who) => ([0, 1] as const).flatMap((team) => ([1, -1] as const).flatMap((side) => FROM.map((from) => ({ c: { team, side, who, from, by }, was: run(Before, { team, side, who, from, by }), now: run(Sim, { team, side, who, from, by }) })))));
-const straight = scenes(0), brush = [0.15, 0.4, 0.7].flatMap(scenes), all = [...straight, ...brush], beside = [1.3, -1.6].flatMap(scenes);
+const scenes = (by: number) => WHO.flatMap((who) => ([0, 1] as const).flatMap((team) => ([1, -1] as const).flatMap((side) => FROM.map((from) => ({ c: { team, side, who, from, by }, was: run(Before, { team, side, who, from, by }), stands: run(Stands, { team, side, who, from, by }), now: run(Sim, { team, side, who, from, by }) })))));
+const straight = scenes(0), brush = [0.15, 0.4, 0.7, -0.15, -0.4, -0.7].flatMap(scenes), all = [...straight, ...brush], beside = [1.3, -1.6].flatMap(scenes);
 console.log(`\n2. Üstüne koşulan ${all.length} taç: iki çizgi, iki takım, beş yön`);
-for (const who of WHO) { const L = all.filter((s) => s.c.who === who), T = L.map((s) => s.was.t); ok(`eski hata: ${who} her birinde onu iter`, L.every((s) => s.was.t.off > 0.05), `topun çıktığı yer en az ${cm(least(T.map((t) => t.off)))}, en çok ${(most(T.map((t) => t.off))).toFixed(2)} m kayar`); ok('şimdi ayağı çizgide, top elinde', L.every((s) => s.now.t.done && firm(s.now.t)), `${L.length} taç, ${cm(most(L.map((s) => s.now.t.off)))}`); }
-{ const L = all.map((s) => ({ ...s, lap: (s.c.who === 'rakip' ? FOES : MATES) - s.now.t.near })), hit = L.filter((s) => s.lap > -0.02); ok('kimse içinden geçmez, dibine kadar gelebilir', most(L.map((s) => s.lap)) < 0.01 && hit.length > all.length / 2, `iki gövde en çok ${cm(Math.max(0, most(L.map((s) => s.lap))))} iç içe; ${hit.length} taçta değerler`); }
-{ const T = all.map((s) => s.now.t), W = all.map((s) => s.was.t); ok('koşan ışınlanmaz, duvara çarpmış gibi de durmaz', all.every((s) => s.now.t.step <= s.now.sprint + 1e-9) && most(T.map((t) => t.jolt)) < 1.2, `adımda en çok ${cm(most(T.map((t) => t.step)))}, kendi deparından hızlı değil; hızı adımda en çok ${most(T.map((t) => t.jolt)).toFixed(2)} m/s değişir, önce ${most(W.map((t) => t.jolt)).toFixed(2)}`); }
-{ const L = brush.filter((s) => s.c.by >= 0.4), slow = most(L.map((s) => s.now.past - s.was.past)); ok('omzuna gelen takılmaz, yanından geçip gider', L.every((s) => s.now.past < 1.4) && slow < 0.1, `en geç ${most(L.map((s) => s.now.past)).toFixed(2)} s, öncekinden en çok ${Math.max(0, slow).toFixed(2)} s geç`); }
-ok('taç gecikmez', all.every((s) => s.now.t.steps === s.was.t.steps), `${least(all.map((s) => s.now.t.steps))} ile ${most(all.map((s) => s.now.t.steps))} adım, hepsi önceki kadar`);
+for (const who of WHO) { const L = all.filter((s) => s.c.who === who), T = L.map((s) => s.was.t); ok(`eski hata: ${who} her birinde onu iter`, L.every((s) => s.was.t.off > 0.05), `topun çıktığı yer en az ${cm(least(T.map((t) => t.off)))}, en çok ${(most(T.map((t) => t.off))).toFixed(2)} m kayar`); ok('şimdi ayağı çizgide, top elinde', L.every((s) => [s.stands, s.now].every((r) => r.t.done && firm(r.t))), `${L.length} taç, ${cm(most(L.flatMap((s) => [s.stands.t.off, s.now.t.off])))}`); }
+{ const L = all.map((s) => ({ ...s, lap: (s.c.who === 'rakip' ? FOES : MATES) - Math.min(s.stands.t.near, s.now.t.near) })), hit = L.filter((s) => s.lap > -0.02); ok('kimse içinden geçmez, dibine kadar gelebilir', most(L.map((s) => s.lap)) < 0.01 && hit.length > all.length / 2, `iki gövde en çok ${cm(Math.max(0, most(L.map((s) => s.lap))))} iç içe; ${hit.length} taçta değerler`); }
+{ const T = all.flatMap((s) => [s.stands.t, s.now.t]), W = all.map((s) => s.was.t); ok('koşan ışınlanmaz, duvara çarpmış gibi de durmaz', all.every((s) => Math.max(s.stands.t.step, s.now.t.step) <= s.now.sprint + 1e-9) && most(T.map((t) => t.jolt)) < 1.2, `adımda en çok ${cm(most(T.map((t) => t.step)))}, kendi deparından hızlı değil; hızı adımda en çok ${most(T.map((t) => t.jolt)).toFixed(2)} m/s değişir, önce ${most(W.map((t) => t.jolt)).toFixed(2)}`); }
+{ const L = brush.filter((s) => Math.abs(s.c.by) >= 0.4), R = L.flatMap((s) => [s.stands, s.now]), slow = most(L.flatMap((s) => [s.stands.past - s.was.past, s.now.past - s.was.past])); ok('omzuna gelen takılmaz, yanından geçip gider', R.every((r) => r.past < 1.4) && slow < 0.1, `en geç ${most(R.map((r) => r.past)).toFixed(2)} s, öncekinden en çok ${Math.max(0, slow).toFixed(2)} s geç`); }
+{ const L = straight.filter((s) => s.c.who !== 'kişi'), P = L.map((s) => s.stands), H = P.map((r) => r.t.held * DT); ok('he only stood: whoever comes straight at him is stuck', P.every((r) => r.t.held > 20 && !(r.past < 1.4)), `held up for ${least(H).toFixed(2)} to ${most(H).toFixed(2)} s at his chest; ${P.filter((r) => r.past === Infinity).length} of ${P.length} are not past him half a second after the ball has gone either`); }
+{ const L = all.filter((s) => s.c.who !== 'kişi'), R = L.map((s) => s.now), slow = most(L.map((s) => (s.was.past < Infinity ? s.now.past - s.was.past : 0))); ok('now every man of the computer walks round him', R.every((r) => !r.t.held && r.past < 1.4) && slow < 0.1, `${R.length} throw-ins, straight at him and off either shoulder: nobody is held up, past him after ${most(R.map((r) => r.past)).toFixed(2)} s at the latest, never nearer than ${least(R.map((r) => r.t.near)).toFixed(2)} m`);
+  const key = ({ c }: (typeof L)[number]) => [c.who, c.from, c.by].join(), odd = L.filter((s) => s.now.past !== L.find((q) => key(q) === key(s))!.now.past); ok('the same for both sides, on both lines', !odd.length, odd.length ? odd.slice(0, 3).map((s) => JSON.stringify(s.c)).join(' | ') : `${L.length / 4} ways to come, each of them four times to the step`); }
+ok('a person who holds his arrow is not steered', all.every((s) => s.c.who !== 'kişi' || s.now.way === s.stands.way), `${all.filter((s) => s.c.who === 'kişi').length} runs are the same bit for bit with and without the walk round him`);
+ok('taç gecikmez', all.every((s) => s.now.t.steps === s.was.t.steps && s.stands.t.steps === s.was.t.steps), `${least(all.map((s) => s.now.t.steps))} ile ${most(all.map((s) => s.now.t.steps))} adım, hepsi önceki kadar`);
 
 console.log('\n3. Kuralın sınırı');
-{ const L = straight.filter((s) => s.c.who === 'kişi'); ok('top çıkınca atıcı yine itilir', L.every((s) => s.now.after > 0.05), `üstüne yürüyen kişi yarım saniyede en az ${cm(least(L.map((s) => s.now.after)))} iter`); ok('bırakış anında kimse sıçramaz', all.every((s) => s.now.hop <= s.now.sprint + 1e-9), `adımda en çok ${cm(most(all.map((s) => s.now.hop)))}`); }
-ok('yanından geçene karışmaz', beside.every((s) => s.now.way === s.was.way), `1,3 ve 1,6 m öteden ${beside.length} koşu bit bit aynı`);
+{ const L = straight.filter((s) => s.c.who === 'kişi'); ok('top çıkınca atıcı yine itilir', L.every((s) => s.now.after > 0.05), `üstüne yürüyen kişi yarım saniyede en az ${cm(least(L.map((s) => s.now.after)))} iter`); ok('bırakış anında kimse sıçramaz', all.every((s) => Math.max(s.stands.hop, s.now.hop) <= s.now.sprint + 1e-9), `adımda en çok ${cm(most(all.flatMap((s) => [s.stands.hop, s.now.hop])))}`); }
+ok('yanından geçene karışmaz', beside.every((s) => s.now.way === s.was.way && s.stands.way === s.was.way), `1,3 ve 1,6 m öteden ${beside.length} koşu bit bit aynı`);
 
 // ------------------------------------------------------------------ the rest of the football
 console.log('\n4. Eşlenik maçlar');
 {
-  const print = (S: Sim) => [S.phase, S.rng.s, S.ball.x, S.ball.y, S.ball.z, ...S.ps.flatMap((p) => [p.x, p.z, p.vx, p.vz, p.face, p.t])].join(), sets = new Map<string, number>(), wrong: string[] = []; let same = 0, split = 0, held = 0, soft = 0;
+  const print = (S: Sim) => [S.phase, S.rng.s, S.ball.x, S.ball.y, S.ball.z, ...S.ps.flatMap((p) => [p.x, p.z, p.vx, p.vz, p.face, p.t])].join(), sets = new Map<string, number>(), wrong: string[] = []; let same = 0, split = 0, held = 0, soft = 0, round = 0, odd = 0;
   for (const seats of [null, [0], [0, 1], [0, 0]] as const) for (let i = 0; i < 6; i++) {
-    const m: Match = { seed: 530000 + i, seats }, A = match(Before, m), B = match(Sim, m); let parted = false; for (;;) {
+    { // the walk round him by itself: nothing changes before a man of the computer is near somebody who waits with the ball in his hands
+      const m: Match = { seed: 530000 + i, seats }, A = match(Stands, m), B = match(Sim, m); for (;;) { const a = A.next(), b = B.next(); if (a.done || b.done) { if (a.done !== b.done) odd++; break; } const S = b.value, s = S.set; if (print(a.value) === print(S)) continue; round++; if (S.phase !== 'setpiece' || s?.kind !== 'throwin' || !S.ps.some((p) => p !== s.taker && !p.off && !S.who(p) && hyp(p.x - s.taker.x, p.z - s.taker.z) < 3.6)) odd++; break; }
+    }
+    const m: Match = { seed: 530000 + i, seats }, A = match(Before, m), B = match(Stands, m); let parted = false; for (;;) {
       const a = A.next(), b = B.next(); if (a.done || b.done) { if (a.done !== b.done) wrong.push(`${m.seed} biri önce biter`); break; } const S = b.value; for (const e of S.events) if (e.e === 'kick' && S.sinceKick === 0 && S.rules.direct) sets.set(S.rules.direct, (sets.get(S.rules.direct) ?? 0) + 1); if (S.ball.owner && S.inHands(S.ball.owner)) held++;
       if (print(a.value) === print(S)) continue; parted = true; const s = S.set, t = s?.taker; if (S.phase !== 'setpiece' || s?.kind !== 'throwin' || !S.ps.some((p) => p !== t && Math.hypot(p.x - t!.x, p.z - t!.z) < 2)) wrong.push(`${m.seed} ${S.phase} ${s?.kind}`); break;
     } if (parted) split++; else same++;
   }
   for (let i = 0; i < 12; i++) soft += +throws(Sim, { seed: 530000 + i, seats: [0, 0] }).some((t) => t.done && !firm(t));
   ok('yalnız elinde top olan atıcıya dayanılan taçta ayrılır', !wrong.length && same > split, wrong.slice(0, 4).join(' | ') || `${same} maç bit bit aynı, ${split} maç böyle bir taçta ayrılır`); ok('aynı kalanlarda öteki duran toplar ve kaleci de vardı', ['corner', 'goalkick', 'freekick', 'penalty'].every((k) => sets.has(k)) && held > 600, `${[...sets].map(([k, n]) => `${k} ${n}`).join(', ')}; top ${(held * DT).toFixed(0)} s kalecinin elinde`); ok('iki kişinin aynı takımda oynadığı maçlarda hiçbir taç kaymaz', !soft, '12 maç');
+  ok('the walk round him changes nothing anywhere else', !odd && round < 12, `24 matches, ${24 - round} of them the same bit for bit with and without it, ${round} part while a man of the computer is near such a thrower`);
 }
 console.log(bad ? `\n${bad} HATA` : `\nhepsi sınırların içinde, ${((Date.now() - T0) / 1000).toFixed(0)} s`); process.exitCode = bad ? 1 : 0;
