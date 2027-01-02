@@ -33,13 +33,16 @@ const lies = (g: Pl) => g.state === 'dive' && !!g.save?.done && /low|mid|top/.te
 /** They are all the same men, but each has dice of his own for where he is in his stride and when he thinks next.
  *  Here both sides get what this match has dealt to one of them: another stride in every match, and nobody's place in the list is touched */
 function alike(s: Sim, side: End) { for (const p of s.ps) { const { ph, think } = s.ps[side * 11 + p.idx]; Object.assign(p, { ph, think }); } }
+/** The save is over and the ball is given to him: where he has been off to until now belongs to the ball before. Gloves throw their dice for one touchline first and then for the other, which is fair to both but not the same rebound at either end,
+ *  and he would begin the scene on his way to another place */
+function afresh(s: Sim, p: Pl) { const r = s.rescue as any; Object.assign(s.plan[p.id], { x: p.x, z: p.z, run: false }); r.jobs[p.id] = r.after[p.team] = null; }
 /** how good he is, and how he begins */
 const begins = (s: Sim, p: Pl) => JSON.stringify([p.left, p.speed, p.skill, p.power, p.ph, p.think, s.cpu(p.team)]);
 
 /** a real save, hard and wide enough that he can only turn it away. From the moment he lies there the scene is ours */
 function down(n: number, end: End, R: Rng, side: Lot): Scene | null {
   const s = new Sim({ half: 600, difficulty: 0.76, seed: 5000 + n, human: false }, [0.8, 0.8]), g = s.gk(end), by = s.mates(1 - end)[9], d = s.dir[end], z = R.range(-3, 3), to = (R.chance(0.5) ? 1 : -1) * R.range(1.5, 2.3), y = R.range(0.15, 1.3), v = R.range(30.5, 33);
-  if (side !== null) alike(s, side); const lot = begins(s, g) + begins(s, by);
+  s.tilt = [d, d]; /* the side a shape leans to before the ball has been anywhere is turned round with the pitch */ if (side !== null) alike(s, side); const lot = begins(s, g) + begins(s, by);
   for (const p of s.ps) p.off = p !== g && p !== by; s.setPhase('play'); s.set = null; s.now = 1; s.tick = end * TURN; Object.assign(g, { x: d * (1.2 - F.HX), z: 0, face: (Math.PI / 2) * d, react: 0.1 }); Object.assign(by, { x: d * (17.5 - F.HX), z: d * z, cool: 2 });
   s.putBall(d * (17 - F.HX), d * z); (s as any).launch(-d * F.HX, y, d * to, hyp(17, to - z) / v); Object.assign(s.ball, { last: by, lastTeam: by.team, shot: { by, t: 0, on: false, fine: false, dist: 17, pen: false } }); s.lastShot = { by, t: s.now }; s.sinceKick = 0; s.turnedAt = s.now;
   for (let i = 0; i < 80 && s.phase === 'play'; i++) { s.step(DT, IDLE); if (lies(g)) return g.save!.out === 'miss' || s.ball.owner ? null : { s, g, by, d, lot }; } return null;
@@ -67,7 +70,7 @@ function slides(c: Scene, R: Rng) {
 /** he has got it in front of him and puts it at the goal: over him, beside him or into him */
 function shoots(c: Scene, R: Rng) {
   const { s, g, by, d } = c, a = R.chance(0.5) ? R.range(0.05, 0.9) : R.range(0.9, 3), l = R.range(-0.9, 1.2), k = front(c), [x, z] = place(g, a * k, l), [X, Z] = place(g, (a + 0.45) * k, l + R.range(-0.2, 0.2)), shot = R.chance(0.7);
-  s.putBall(x, z); Object.assign(by, { x: X, z: Z, vx: 0, vz: 0, wx: 0, wz: 0, face: Math.atan2(x - X, z - Z), cool: 0 }); s.gain(by); s.startKick(by, shot ? 'shot' : 'pass', R.range(0.1, 0.5), -d, d * (R.chance(0.5) ? 1 : -1) * R.range(0.3, 0.8), null); by.kick!.fine = 0 /* only the second side is given these by the difficulty */;
+  s.putBall(x, z); Object.assign(by, { x: X, z: Z, vx: 0, vz: 0, wx: 0, wz: 0, face: Math.atan2(x - X, z - Z), cool: 0 }); afresh(s, by); s.gain(by); s.startKick(by, shot ? 'shot' : 'pass', R.range(0.1, 0.5), -d, d * (R.chance(0.5) ? 1 : -1) * R.range(0.3, 0.8), null); by.kick!.fine = 0 /* only the second side is given these by the difficulty */;
   if (shot) { const luck = s.rng.gauss.bind(s.rng); let asked = 0; s.rng.gauss = () => luck() * (asked++ % 2 ? 1 : d); }      // how far it goes astray is asked for across the pitch first, and that is turned round too, then upwards
 }
 /** nobody but the two of them: he lies along his goal line, `deep` metres behind it, and the ball rolls in */

@@ -148,6 +148,7 @@ export const REFLEX = {
   /** from the middle of him to the ball that touches him */ SKIN: 0.24, /** with all of it seen: how far he leans over to it, how much higher his head gets */ LEAN: 0.45, RISE: 0.35,
   /** lower it is a matter for his legs, then for his chest, then for his head, there it meets him square on, higher it flies over him */ HIP: 0.9, CHIN: 1.45, BROW: 1.72, CROWN: 1.95,
   /** what is left of its pace straight into somebody who gives way, and along him */ BOUNCE: 0.35, SLIP: 0.85, /** off the top of a head it climbs no faster, m/s */ LOOP: 8, /** the neck alone turns it no further, radians */ NECK: 0.15,
+  /** m/s: what comes off a boot slower than this has hardly any way of its own, and a ball that lies dead has none at all: it goes where he strikes it */ DEAD: 0.5,
 };
 /** A header at goal. With a full jump behind it he puts it where he wants. One he goes up for too late, or that takes him away from the goal, has less pace, less precision and less of the corner in it. Seconds, m/s */
 export const HEAD = {
@@ -180,9 +181,10 @@ export const nodPace = (p: Pl, k: KickPlan, a: number) => ((k.plain ? 11 : 16) +
  *  the neck gives: it comes down short of him. Returns the share of `v` that is left */
 const STRAIN = 0.85;
 export function strain(p: Pl, k: KickPlan, a: number, v: number) { const own = nodPace(p, k, a); return v > own ? lerp(1, own / v, smooth(STRAIN, most(k), Math.abs(off(p, k, a)))) : 1; }
-/** the way it leaves a head that was late for it: from where it comes off him (`raw`) his neck takes it to where he wants it, or as far towards it as it goes, past his face and not round the back: the further the more of it is his own doing (`c`) */
+/** the way it leaves a head that was late for it: from where it comes off him (`raw`) his neck takes it to where he wants it, or as far towards it as it goes, past his face and not round the back: the further the more of it is his own doing (`c`).
+ *  The same for a boot at a ball that has been knocked off it. One that a body has stopped dead in front of him comes off him no way at all: to ask for its angle there is to ask the pitch, and the same strike would lean towards the same touchline at either end */
 export function nudge(p: Pl, k: KickPlan, raw: number[], want: number, c: number) {
-  const a = Math.atan2(raw[0], raw[2]), m = lerp(REFLEX.NECK, Math.PI, c * c); return Math.abs(wrapPi(want - a)) <= m ? want : a + m * Math.sign(off(p, k, want) - off(p, k, a));
+  const a = Math.atan2(raw[0], raw[2]), m = lerp(REFLEX.NECK, Math.PI, Math.max(c * c, byFoot(k.kind) ? smooth(REFLEX.DEAD, 0, hypot(raw[0], raw[2])) : 0)); return Math.abs(wrapPi(want - a)) <= m ? want : a + m * Math.sign(off(p, k, want) - off(p, k, a));
 }
 /** A FIRTINA is hit with all he has. That he meets it dead in the middle all the same he owes to the goal in front of him. From out wide that is a slit: he is no more exact than anybody who swings that hard,
  *  and a ball not quite met in the middle swims no more than any other long drive. [in a slit, with the goal open in front of him]: SPREAD = share of the spread of a full swing, SWIM = metres to either side.
