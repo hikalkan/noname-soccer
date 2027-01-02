@@ -53,7 +53,7 @@ function lunge(S: Sim, p: Pl, shot: boolean): boolean {
  *  still puts on speed, and what the grass takes off a man who slides on it, m/s2. How fast he can run and jog (`move` in sim.ts), m/s, and the share of it he never goes below for a cut. Nearer to him than FOOT, metres, a way leads over him */
 const ROUND = { ROOM: 1.05, SEES: 4, HALF: 0.8, CUT: 24, PUSH: 8, GRASS: 15, RUN: 8.6, JOG: 6.1, LEAST: 0.5, FOOT: 0.36 };
 /** D metres along (ux, uz): does that lead over his legs, his trunk or his head? (dx, dz) = from where it begins to the middle of him, (hx, hz) = from his hips to his head */
-function over(dx: number, dz: number, hx: number, hz: number, ux: number, uz: number, D: number): boolean {
+export function over(dx: number, dz: number, hx: number, hz: number, ux: number, uz: number, D: number): boolean {
   const half = (LYING.HEAD - LYING.KNEES) / 2, end = (l: number): [number, number] => { const x = dx + hx * l, z = dz + hz * l; return [x * ux + z * uz, x * uz - z * ux]; }, near = (on: number, off: number) => hypot(on - clamp(on, 0, D), off) < ROUND.FOOT;
   const [a, p] = end(-half), [b, q] = end(half); if (near(a, p) || near(b, q)) return true; if (p * q >= 0) return false; const on = a + ((b - a) * p) / (p - q); return on > 0 && on < D;
 }

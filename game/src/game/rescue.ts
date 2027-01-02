@@ -5,7 +5,7 @@ import { contact } from './deflection.ts';
 import { F } from './field.ts';
 import { course } from './keeper.ts';
 import { aisle } from './runs.ts';
-import { around } from './scramble.ts';
+import { around, laid, LYING, over } from './scramble.ts';
 import type { Sim } from './sim.ts';
 import type { Ball, Pl, Save } from './types.ts';
 
@@ -41,6 +41,11 @@ const LEAP = {
 };
 /** a keeper on the turf, metres from his hips towards his head: his knees, and the middle of him. And so much room whoever turns off behind his feet leaves to those knees, m: his boots are further out still, and never less than FOOT, however near to them his place is. Whoever has the ball means to go on that far at least, m */
 const LEGS = { AT: -0.5, MID: 0.125, ROOM: 0.7, FOOT: 0.36, ON: 6 };
+/** Nearer to the middle of him than NEAR, m, a circle round that middle leads over his knees or his head: from there it goes round one of the two, with so much ROOM, m, or KEEPS of what he has of it already, but never less than LEAST. What his legs give in a cut, m/s2, what a metre weighs that he would be short of an end,
+ *  and nearer than ON, m, he is on top of him */
+const ENDS = { NEAR: 1.05, ROOM: 0.5, LEAST: 0.42, KEEPS: 0.92, TURNS: 23, LATE: 10, ON: 0.3 };
+/** A place on top of him nobody gets to: whoever was on his way there stops beside him, so far from the middle of his body, m, braking no harder than that, m/s2 */
+const BESIDE = { ROOM: 0.55, BRAKE: 16 };
 /** from the line of his body, boots to gloves, `t` seconds into the save, to a place that is (x, z) away from the middle of him, m */
 function beside(g: Pl, s: Save, t: number, x: number, z: number) {
   const a = g.face + (g.clip.endsWith('_M') ? -1 : 1) * (Math.PI / 2 - LEAP.TILT), hx = Math.sin(a), hz = Math.cos(a), out = s.again ? 1 : smooth(0.2, 0.75, t / s.hit), l = clamp(x * hx + z * hz, -(s.kind === 'top' ? LEAP.KNEES : LEAP.BOOTS) * out, LEAP.GLOVES * out); return hypot(x - hx * l, z - hz * l);
@@ -160,18 +165,37 @@ export class Rescue {
     const S = this.S; for (const p of S.ps) {
       if (!p.idx || p.off || p.state !== 'move' || S.who(p)) continue; if (p === S.ball.owner) { this.leads(p); continue; } const to = this.bound(p);
       const w = Math.abs(p.z), within = w < F.GW; if (Math.abs(p.x) > F.HX && within !== Math.abs(to.z) < F.GW) { const x = Math.sign(p.x) * (F.HX - 0.6) - p.x, z = Math.sign(p.z) * ((within ? Math.min(w, F.GW - 0.7) : Math.max(w, F.GW + 0.7)) - w), k = hypot(p.wx, p.wz) / hypot(x, z); p.wx = x * k; p.wz = z * k; }
-      else for (const t of [0, 1]) if (S.ball.owner !== S.gk(t)) { if (!this.pastLegs(S.gk(t), p, to)) around(S.gk(t), p, to.x, to.z); this.makeWay(S.gk(t), p, to); }
+      else for (const t of [0, 1]) if (S.ball.owner !== S.gk(t)) { if (!this.stops(S.gk(t), p, to) && !this.pastEnd(S.gk(t), p, to)) around(S.gk(t), p, to.x, to.z); this.makeWay(S.gk(t), p, to); }
     }
   }
   /** The computer's man has the ball at his foot, and his way leads over a keeper on the turf: he takes it round him, as he would run round him without it. Where he wants to go is up to him (`carry` in ai.ts), his foot and the ball follow his run as ever.
    *  A ball that rolls out of his reach comes first: he goes after it (`follow` in dribble.ts) */
   private leads(p: Pl) { const S = this.S, w = hypot(p.wx, p.wz); if (S.dr.free || w < 0.2) return; for (const t of [0, 1]) around(S.gk(t), p, p.x + (p.wx / w) * LEGS.ON, p.z + (p.wz / w) * LEGS.ON); }
-  /** He is beside a keeper on the turf and already has the middle of him behind him, but his way to the other side still leads over the legs: first he goes past the feet, then across. Everything else is for `around`. True when he does */
-  private pastLegs(g: Pl, p: Pl, to: { x: number; z: number }): boolean {
+  /** He is beside a keeper on the turf and already has the middle of him behind him, but his way to the other side still leads over the legs: first he goes past the feet, then across. Nearer to the middle of him it is a matter for `roundEnd`, everything else is for `around`. True when he does */
+  private pastEnd(g: Pl, p: Pl, to: { x: number; z: number }): boolean {
     const s = g.save; if (g.off || g.state !== 'dive' || !s?.done || (s.kind !== 'low' && s.kind !== 'mid' && s.kind !== 'top') || g.lock - g.t < 0.3) return false; const x = g.x - p.x, z = g.z - p.z, w = hypot(p.wx, p.wz); if (!w || hypot(x, z) > 2) return false;
-    const m = g.clip.endsWith('_M') ? -1 : 1, hx = Math.cos(g.face) * m, hz = -Math.sin(g.face) * m /* from his hips to his head */, dx = x + hx * LEGS.AT, dz = z + hz * LEGS.AT, wx = p.wx / w, wz = p.wz / w, ahead = dx * wx + dz * wz; if (ahead <= 0 || ahead >= hypot(to.x - p.x, to.z - p.z) || (x + hx * LEGS.MID) * wx + (z + hz * LEGS.MID) * wz > 0) return false;
+    const m = g.clip.endsWith('_M') ? -1 : 1, hx = Math.cos(g.face) * m, hz = -Math.sin(g.face) * m /* from his hips to his head */, wx = p.wx / w, wz = p.wz / w, mx = x + hx * LEGS.MID, mz = z + hz * LEGS.MID, D = hypot(to.x - p.x, to.z - p.z); if (mx * wx + mz * wz > 0) return this.roundEnd(g, p, to, mx, mz, hx, hz);
+    const dx = x + hx * LEGS.AT, dz = z + hz * LEGS.AT, ahead = dx * wx + dz * wz; if (ahead <= 0 || ahead >= D) return this.roundEnd(g, p, to, mx, mz, hx, hz);
     const near = Math.sign(z * hx - x * hz) || 1 /* past the feet, not back over his hips */, far = hypot(dx, dz), room = clamp(hypot(to.x - p.x - dx, to.z - p.z - dz), LEGS.FOOT, LEGS.ROOM); if ((dx * wz - dz * wx) * near >= room) return false;
     const a = Math.atan2(dx, dz) - near * Math.asin(Math.min(1, room / far)); p.wx = Math.sin(a) * w; p.wz = Math.cos(a) * w; return true;
+  }
+  /** The place he is on his way to is right where the keeper lies now: as long as nobody knew where the ball goes he was to hold up level with the gloves (`level`), and there they are. He pulls up beside him. Only for a place: whoever goes for the ball or for the man who has it gets as near as he has to. True when it is such a place */
+  private stops(g: Pl, p: Pl, to: { x: number; z: number }): boolean {
+    const S = this.S, o = S.ball.owner; if (to === o || (!o && S.inter[p.team] === p)) return false; const L = laid(g); if (!L || !g.save!.done) return false;
+    const ux = L[2] - L[0], uz = L[3] - L[1], off = (x: number, z: number): [number, number] => { const k = clamp(((x - L[0]) * ux + (z - L[1]) * uz) / (ux * ux + uz * uz || 1), 0, 1); return [L[0] + ux * k - x, L[1] + uz * k - z]; };
+    if (hypot(...off(to.x, to.z)) >= BESIDE.ROOM) return false; const [x, z] = off(p.x, p.z), d = hypot(x, z) || 1, most = Math.sqrt(2 * BESIDE.BRAKE * Math.max(0, d - BESIDE.ROOM)) / ((p.run ? 8.6 : 6.1) * p.speed), on = (p.wx * x + p.wz * z) / d; if (on > most) { p.wx -= (x / d) * (on - most); p.wz -= (z / d) * (on - most); } return true;
+  }
+  /** And while he still has the middle of him, (mx, mz) away, in front of him, but is too near to get round that in a circle: along him to his knees or to his head, and round there. Whichever takes less, with the run he has, but not one he would only get to when he is on top of him. (hx, hz) = from his hips to his head */
+  private roundEnd(g: Pl, p: Pl, to: { x: number; z: number }, mx: number, mz: number, hx: number, hz: number): boolean {
+    const E = ENDS, w = hypot(p.wx, p.wz), tx = to.x - p.x, tz = to.z - p.z; if (hypot(mx, mz) >= E.NEAR) return false;
+    // where his run still takes him along him before it goes the way he wants, m
+    const vx = p.vx - g.vx, vz = p.vz - g.vz, on = vx * hx + vz * hz, back = on * (p.wx * hx + p.wz * hz) < 0 ? (on * Math.abs(on)) / (2 * E.TURNS) : 0; if (!over(mx, mz, hx, hz, p.wx / w, p.wz / w, hypot(tx, tz)) && !(back && over(mx - hx * back, mz - hz * back, hx, hz, p.wx / w, p.wz / w, hypot(tx, tz)))) return false;
+    const half = (LYING.HEAD - LYING.KNEES) / 2, l = -mx * hx - mz * hz, s = mx * hz - mz * hx, off = Math.abs(s); if (hypot(l - clamp(l, -half, half), off) < E.ON) return false;      // he is on top of him already, the keeper has come to him or somebody has pushed him there: off him, not along him
+    // how fast he runs at him, and the time that leaves him when he cannot stop short any more
+    const at = (vx * hz - vz * hx) * Math.sign(s), T = at > 0 && (at * at) / (2 * E.TURNS) > off - LEGS.FOOT ? off / at : Infinity;
+    const end = (k: number) => { const x = mx + hx * half * k, z = mz + hz * half * k, X = x + hx * E.ROOM * k, Z = z + hz * E.ROOM * k, short = T < Infinity ? Math.max(0, half + LEGS.FOOT - k * (l + on * T) - (E.TURNS / 2) * T * T) : 0; return { k, x, z, cost: hypot(X, Z) + hypot(tx - X, tz - Z) - (k * on * Math.abs(on)) / E.TURNS + short * E.LATE }; }, A = end(-1), B = end(1), e = A.cost < B.cost ? A : B;
+    // past that end already he is not sent outwards any more than he has to be
+    const turn = e.k * on < 0 ? (on * Math.abs(on)) / (2 * E.TURNS) : 0, into = at > 0 && Math.abs(l) < half ? (Math.sign(s) * at * at) / (2 * E.TURNS) : 0, ex = e.x - hx * turn - hz * into, ez = e.z - hz * turn + hx * into, far = hypot(ex, ez) || 1, room = Math.min(clamp(hypot(tx - e.x, tz - e.z), E.LEAST, e.k < 0 ? LEGS.ROOM : E.ROOM), Math.max(E.LEAST, far * E.KEEPS)), a = Math.atan2(ex, ez) - (Math.sign(s) * e.k || 1) * Math.asin(Math.min(1, room / far)); p.wx = Math.sin(a) * w; p.wz = Math.cos(a) * w; return true;
   }
   /** The keeper throws himself at a shot, and the way this man runs leads right through him before his gloves are there. Nobody can expect a keeper to wait: the man holds his run for a moment, or goes past him where that costs him less. Whoever gets by as he runs notices nothing, and the shot gets no more and no less in its way than before.
    *  He has lost a moment by it, and where he would have been past the shot he may now be right in front of it. So whoever has made way for his own keeper minds that shot until the gloves have it, however far away he is by then (`inShot`). Whoever was in its way from the start, or was about to get there on his own, stays with it: that is his block, and a rival goes for the ball as ever.
