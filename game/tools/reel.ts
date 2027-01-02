@@ -30,7 +30,7 @@ let copies = 0; const BLANK: Source = { take: (from, n) => { copies++; return { 
 const shifts = (e: Ev, S: Pick<Sim, 'set'>) => e.e === 'phase' && (e.p === 'kickoff' || (e.p === 'setpiece' && S.set?.kind !== 'throwin')), id = (c: Clip) => c.hero.team * 11 + c.hero.idx, near = (a: Clip, b: Clip) => a.cut.from < b.cut.from + b.cut.n && b.cut.from < a.cut.from + a.cut.n;
 
 // ---------------------------------------------------------------- 1. whole matches; the bot has its own dice, so a match never depends on who looks on
-interface Real { f: number; e: Ev['e']; who: number; score: string; min: number }
+interface Real { f: number; e: Ev['e']; who: number; score: string; min: number; when: string }
 interface Played { end: string; reel: Reel; log: Real[]; most: number; dice: number; copies: number; frames: number }
 /** human = somebody at the keys, otherwise the computer plays itself, and that goes on to the last kick of a shoot-out */
 const play = (m: number, look: boolean): Played => {
@@ -38,7 +38,7 @@ const play = (m: number, look: boolean): Played => {
   for (let i = 0; i < 60 * 1200 && S.phase !== 'full' && !(human && S.so); i++) {
     if (human) { const own = R; R = luck; game.ctl.bot(I); R = own; } S.step(DT, S.phase === 'play' || S.phase === 'setpiece' || S.phase === 'kickoff' ? I : idle); for (const b of BTNS) I[b].pressed = I[b].released = false;
     if (look) { const was = thrown; reel.step(S, T, BLANK); dice += thrown - was; most = Math.max(most, reel.pool.length); }
-    for (const e of S.events) { const p = e.e === 'goal' || e.e === 'miss' || e.e === 'so' ? e.by : e.e === 'save' ? e.gk : e.e === 'block' || e.e === 'kick' || e.e === 'touch' ? e.p : e.e === 'post' ? S.lastShot?.by : null; if (p) log.push({ f: T.total, e: e.e, who: p.id, score: S.score.join('-'), min: Math.max(1, Math.ceil(S.minute)) }); if (e.e === 'goal') scored = e.team; if (shifts(e, S)) T.cut(); } S.events.length = 0;
+    for (const e of S.events) { const p = e.e === 'goal' || e.e === 'miss' || e.e === 'so' ? e.by : e.e === 'save' ? e.gk : e.e === 'block' || e.e === 'kick' || e.e === 'touch' ? e.p : e.e === 'post' ? S.lastShot?.by : null; if (p) log.push({ f: T.total, e: e.e, who: p.id, score: S.score.join('-'), min: Math.max(1, Math.ceil(S.minute)), when: S.so ? '' : S.minute > S.cap ? `${S.cap}+${Math.ceil(S.minute - S.cap)}` : String(Math.max(1, Math.ceil(S.minute))) }); if (e.e === 'goal') scored = e.team; if (shifts(e, S)) T.cut(); } S.events.length = 0;
     T.push(S.ball, [...S.ps, ...S.refs]); if (S.phase === 'goal' && S.phaseT > 2.2) { if (look) reel.flush(T, BLANK); S.afterGoal((1 - scored) as 0 | 1); T.cut(); } else if (S.phase === 'half') S.nextHalf();
   }
   reel.flush(T, BLANK); return { end: JSON.stringify([S.score, S.stats, S.rng.s, S.ball.x, S.ball.z, S.time, S.ps.map((p) => [p.x, p.z, p.face])]), reel, log, most, dice, copies, frames: top(reel.pool.map((c) => c.cut.n)) };
@@ -46,7 +46,7 @@ const play = (m: number, look: boolean): Played => {
 {
   const L = Array.from({ length: MATCHES }, (_, m) => play(m, true)), C = L.flatMap((p) => p.reel.pool.map((c) => ({ c, p }))), WHAT: Record<Kind, Ev['e'][]> = { goal: ['goal', 'so'], save: ['save'], post: ['post'], miss: ['miss'], line: ['block', 'kick', 'touch'] }, tally = Object.entries(Object.groupBy(C, ({ c }) => c.kind)).map(([k, l]) => `${l!.length} ${words('tr').reel.kind[k as Kind]}`).join(', ');
   console.log(`1. Gerçek maçlar  ${MATCHES} maç, ${C.length} klip: ${tally}; ${sec()}`); for (const [m, p] of L.entries()) console.log(`       maç ${m}: ${p.reel.show().map((c) => `${c.so ? 'P' : c.min + "'"} ${c.kind} ${c.worth.toFixed(2)}${c === p.reel.best() ? '*' : ''}`).join(', ') || 'gösterilecek an yok'}`);
-  const real = ({ c, p }: (typeof C)[number]) => p.log.some((e) => e.f === c.strike.line && WHAT[c.kind].includes(e.e) && e.who === id(c) && (c.so || (e.min === c.min && e.score === c.score.join('-'))));
+  const real = ({ c, p }: (typeof C)[number]) => p.log.some((e) => e.f === c.strike.line && WHAT[c.kind].includes(e.e) && e.who === id(c) && e.when === c.when && (c.so || (e.min === c.min && e.score === c.score.join('-'))));
   ok('her klip o karede gerçekten olmuş bir an; kahramanı, dakikası, skoru doğru', C.length > MATCHES && C.every((q) => real(q) || q.c.so), `${C.filter(real).length} / ${C.length}`); ok('iki takımın da kahramanı var', new Set(C.map(({ c }) => c.hero.team)).size === 2, [0, 1].map((t) => C.filter(({ c }) => c.hero.team === t).length).join(' ve '));
   ok('havuz sınırlı', L.every((p) => p.most <= POOL && p.frames <= 54 + 180 + 33), `en çok ${top(L.map((p) => p.most))} klip, en uzunu ${top(L.map((p) => p.frames))} kare; bir maçta en çok ${((top(L.map((p) => p.reel.pool.reduce((a, c) => a + c.cut.n, 0))) * 10032) / 1e6).toFixed(1)} MB, ${top(L.map((p) => p.copies))} kopya`);
   ok('hiçbir pozisyon iki kez yok', L.every(({ reel: { pool } }) => pool.every((a, i) => pool.every((b, j) => i === j || (!near(a, b) && Math.abs(a.strike.line - b.strike.line) > APART))))); ok('yalnız sınırın üstündekiler, en iyisi başta', L.every(({ reel: { pool } }) => pool.every((c, i) => c.worth >= BAR && c.worth <= 1 && (!i || c.worth <= pool[i - 1].worth))));
@@ -58,7 +58,7 @@ const play = (m: number, look: boolean): Played => {
 class Scene {
   T = new Tape(); R = new Reel(); S: any; private refs = [{ x: 0, z: 30 }, { x: 20, z: 32 }, { x: -20, z: -32 }];
   constructor(o: object = {}) {
-    const ps = Array.from({ length: 22 }, (_, id) => ({ id, team: id > 10 ? 1 : 0, idx: id % 11, x: 0, z: ((id % 11) - 5) * 3, save: null as any })), dir = [1, -1]; this.S = { ps, dir, ball: { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, owner: null, shot: null }, events: [], score: [0, 0], minute: 30, period: 1, lastMinute: false, so: null, set: null, phase: 'play', now: 0, lastShot: null, goalX: (t: number) => dir[t] * F.HX, gk: (t: number) => ps[t * 11], ...o };
+    const ps = Array.from({ length: 22 }, (_, id) => ({ id, team: id > 10 ? 1 : 0, idx: id % 11, x: 0, z: ((id % 11) - 5) * 3, save: null as any })), dir = [1, -1]; this.S = { ps, dir, ball: { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, owner: null, shot: null }, events: [], score: [0, 0], minute: 30, period: 1, /* the clock of ledger.ts, in minutes */ get len() { return this.period > 2 ? 15 : 45; }, get time() { return this.minute - [0, 45, 90, 105][this.period - 1]; }, lastMinute: false, so: null, set: null, phase: 'play', now: 0, lastShot: null, goalX: (t: number) => dir[t] * F.HX, gk: (t: number) => ps[t * 11], ...o };
     for (const t of [0, 1]) { ps[t * 11].x = -dir[t] * (F.HX - 6); ps[t * 11].z = 0; }
   }
   /** n steps, with these events at the end of the first; to = the way the ball goes from then on */

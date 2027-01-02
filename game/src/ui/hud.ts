@@ -30,8 +30,8 @@ export const PERSON = [{ tag: 'P1', color: '#ffc531' }, { tag: 'P2', color: '#45
 export const personAt = (place: number, seat: number) => (seat < 0 ? place : place ? -1 : seat), placeOf = (person: number, seat: number) => (seat < 0 ? person : person === seat ? 0 : -1);
 /** one person, two against each other, two on one side */
 export type Together = 'single' | 'versus' | 'coop';
-/** a goal as the panel lists it. mark = his own net, or from the spot */
-export interface Scored { team: number; name: string; min: number; mark?: 'own' | 'pen' }
+/** a goal as the panel lists it. min = the minute as it is written, 45+2 (ledger.ts), mark = his own net, or from the spot */
+export interface Scored { team: number; name: string; min: string; mark?: 'own' | 'pen' }
 /** The goal of a keeper who had gone up for the last corner and was still up there. A long ball out of his own half, one from the mark and one into his own net are none: he is not up there then. Asked while the goal is news, the next step sends him home */
 export const keeperScored = (S: Sim, e: { by: Pl; own: boolean }) => !e.own && !e.by.idx && S.raid.plays(e.by);
 /** what one person sees of himself: name and gauges, the tag over his man, the pointer to him at the rim */

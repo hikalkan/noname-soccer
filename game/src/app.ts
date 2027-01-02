@@ -29,6 +29,7 @@ import { FlightBeat, type Meets } from './game/flightbeat.ts';
 import { tell, type GoalBeat } from './game/goalbeat.ts';
 import { GoalNews } from './game/goalnews.ts';
 import { inNet } from './game/mouth.ts';
+import { moment, stamp } from './game/ledger.ts';
 import { rise, WIDE } from './game/penalty.ts';
 import { FEW, Reel, Screening, type Clip } from './game/reel.ts';
 import { NEXT } from './game/shootout.ts';
@@ -393,7 +394,7 @@ class Game {
   /** when it was, what it was, and whose. And how to get out of it */
   private caption() {
     const T = words(), c = this.film!.R.clip, e = c.ev, N = T.reel, by = (c.hero.team ? away : home).players[c.hero.idx], how = e?.pen ? T.penalty : (T.how as Partial<Record<string, string>>)[e?.how ?? c.kick?.kind ?? ''];
-    hud.skip(this.caps() + ' ' + shows(lang()).skip); hud.reel(c === this.reel.best() ? N.play : N.all, [c.so ? T.period[4] : `${c.min}'`, e?.own ? T.own : N.kind[c.kind], c.kind !== 'save' && c.kind !== 'line' && !e?.own && how, by].filter(Boolean).join(' · '));
+    hud.skip(this.caps() + ' ' + shows(lang()).skip); hud.reel(c === this.reel.best() ? N.play : N.all, [c.so ? T.period[4] : `${c.when}'`, e?.own ? T.own : N.kind[c.kind], c.kind !== 'save' && c.kind !== 'line' && !e?.own && how, by].filter(Boolean).join(' · '));
   }
   private rolling(dt: number) { const f = this.film!; if (f.out) { this.unreel(); f.quit(); } else switch (f.R.step(dt)) { case 'dark': this.blink(); break; case 'next': this.clip(); break; case 'end': this.unreel(); f.done(); } }
   /** the boot, and what the ball came to, as it was heard then */
@@ -605,7 +606,7 @@ class Game {
   goal(e: Goal) {
     this.bodies.clear();
     if (this.duel.live) { const S = this.duel.copy(); this.real = this.S; this.A.moves(S); this.S = S; e = { ...e, by: S.ps[e.by.id] }; this.acc = this.duel.part / 60; this.due = 1 / 60 - this.acc; } /* they celebrate as long as this machine likes, the match itself does not hear of it */
-    const S = this.S, t = e.team ? away : home, k = e.team ? home : away, by = e.by, hero = e.own ? S.mates(e.team).filter((p) => p.idx).sort((a, b) => hypot(a.x - S.ball.x, a.z - S.ball.z) - hypot(b.x - S.ball.x, b.z - S.ball.z))[0] : by, min = Math.max(1, Math.ceil(S.minute));
+    const S = this.S, t = e.team ? away : home, k = e.team ? home : away, by = e.by, hero = e.own ? S.mates(e.team).filter((p) => p.idx).sort((a, b) => hypot(a.x - S.ball.x, a.z - S.ball.z) - hypot(b.x - S.ball.x, b.z - S.ball.z))[0] : by, min = stamp(moment(S));
     const name = (e.own ? k : t).players[by.idx]; this.goals.push({ team: e.team, name, min, mark: e.own ? 'own' : e.pen ? 'pen' : undefined }); hud.play(false); hud.scoreOnly(); hud.replay(false); hud.clearBanner(); hud.clearPops(); hud.hint(false, ''); this.radial = this.lines = 0;
     // the ball in the net is what everybody wants to see: until the scorer comes on it has the clock, the lens and the one blow that is felt, when it meets the net (case 'net')
     const { cinema } = this, big = weight(e, S, this.goals.filter((g) => g.team === e.team && g.mark !== 'own' && g.name === name).length) >= GREAT, show = new Show(big && cinema, e.own, { replay: presentation.now.replay, cinema }); Object.assign(this, tell(S, show.leaves, calm())); this.felt = false;

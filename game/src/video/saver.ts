@@ -23,7 +23,7 @@ const JUST = 3e-3;
 
 /** what is needed of the match. tick = its steps, they stand still while a goal is shown again */
 export interface Match { period: number; phase: string; so: unknown; tick?: number }
-export interface Info { home: string; away: string; score: readonly [number, number]; min: number }
+export interface Info { home: string; away: string; score: readonly [number, number]; /** as it is written, 45+2 */ min: string }
 /** a goal whose film is still being made. All on the clock of the film: it went in at `at`, the film wants to begin at `from`, not before the scene began at `since`, and ends at `end`. `due` = when to stop waiting for the encoders, 0 = it has not ended yet */
 interface Pending { info: Info; at: number; from: number; since: number; late: boolean; end: number; due: number }
 /** a finished one */

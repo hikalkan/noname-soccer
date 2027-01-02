@@ -7,7 +7,7 @@ import './analysis.css';
 import { button, type From } from '../core/input.ts';
 import { lang, type Lang } from '../core/lang.ts';
 import type { How } from '../game/chance.ts';
-import { Ledger, minutes, stamp, type Goal, type Moment, type Shot } from '../game/ledger.ts';
+import { dated, Ledger, minutes, stamp, type Goal, type Moment, type Shot } from '../game/ledger.ts';
 import type { Sim } from '../game/sim.ts';
 import { Territory } from '../game/territory.ts';
 import type { Team } from '../player/kit.ts';
@@ -147,7 +147,7 @@ export class Analysis {
       const c = this.colors[team], end = shot && turn(team, shot.to), at0 = turn(team, p), spot = svg('g', { transform: `translate(${at0.x.toFixed(2)} ${at0.z.toFixed(2)})` }, mark(s, r, c)), row = h('div', 'row', icon(s, c), t('span', 'min', `${stamp(at)}'`), t('span', 'tm', teams[team].short), t('b', '', name));
       return { team, at, shot, goal, name, sign: s, ...at0, end: end && { x: inside(end.x, VIEW.x, VIEW.w), z: inside(end.z, VIEW.y, VIEW.h) }, r, spot, row };
     };
-    const L = [...shots.map((s) => make(s.team, s.at, teams[s.team].players[s.by], sign(s.end), size(s.xg), s, s, null)), ...goals.filter((g) => !g.shot).map((g) => make(g.team, g.at, teams[g.own ? 1 - g.team : g.team].players[g.by], g.own ? 'own' : 'goal', 1.5, g, null, g))].sort((a, b) => a.at.period - b.at.period || a.at.m - b.at.m);
+    const L = [...shots.map((s) => make(s.team, dated(s, goals), teams[s.team].players[s.by], sign(s.end), size(s.xg), s, s, null)), ...goals.filter((g) => !g.shot).map((g) => make(g.team, g.at, teams[g.own ? 1 - g.team : g.team].players[g.by], g.own ? 'own' : 'goal', 1.5, g, null, g))].sort((a, b) => a.at.period - b.at.period || a.at.m - b.at.m);
     L.forEach((q, i) => { q.row.append(t('span', 'kind', this.kind(q)), t('span', 'xg', q.shot ? num(q.shot.xg, 2) : '-')); q.row.id = `ma-${i}`; q.row.setAttribute('role', 'option'); q.row.setAttribute('aria-selected', 'false'); q.row.setAttribute('aria-label', `${stamp(q.at)}' ${teams[q.team].name}, ${q.name}, ${this.kind(q)}, ${this.ending(q)}${q.shot ? `, xG ${num(q.shot.xg, 2)}` : ''}`); q.row.onclick = () => this.pick(i); }); return L;
   }
   private build() {

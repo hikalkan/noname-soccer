@@ -1,6 +1,6 @@
 // Third page of the match analysis: the man of the match and those next to him, each with two or three things he has really done and the sum behind every one of them. Who that is, and why, is decided in game/merits.ts; there are no marks.
 import { lang, type Lang } from '../core/lang.ts';
-import { stamp, type Shot } from '../game/ledger.ts';
+import { dated, stamp, type Shot } from '../game/ledger.ts';
 import { SHOWN, standouts, type Deed, type Kind, type Standout } from '../game/merits.ts';
 import type { Pass } from '../game/territory.ts';
 import type { Role } from '../game/types.ts';
@@ -79,7 +79,7 @@ export class StarPage implements Page {
     const way = ({ shot: s }: Glimpse) => { const a = place(s.team, s.x, s.z), b = place(s.team, s.to.x, s.to.z); return [svg('path', { d: `M${a.x.toFixed(2)} ${a.z.toFixed(2)}L${b.x.toFixed(2)} ${b.z.toFixed(2)}`, class: 'path' }), svg('circle', { cx: b.x.toFixed(2), cy: b.z.toFixed(2), r: 0.55, class: 'end' })]; };
     this.show(colors, [...shots.filter((g) => g.kind === 'save').flatMap(way), ...this.drawn(L.flatMap((g) => g.pass ?? []), shots.map((g) => g.shot))], [...shots.map((g) => legend(icon(sign(g.shot.end), '#c9d3e6'), what(g))), ...(L.length > shots.length ? [passSign(T.pass)] : [])]);
     const told = (g: Glimpse) => {
-      const { team, by, foe, at } = g.shot, xg = worth([g.shot], T.total), his = `${man(team, by)}, ${teams[team].name}`;
+      const { team, by, foe } = g.shot, at = dated(g.shot, this.m.book.goals), xg = worth([g.shot], T.total), his = `${man(team, by)}, ${teams[team].name}`;
       return deed(`${stamp(at)}'`, what(g), ...(g.kind === 'save' ? [`${man(1 - team, foe)}, ${teams[1 - team].name}`, `${T.from(man(team, by))}, ${xg}`] : [g.pass ? `${man(team, g.pass.by)} → ${his}` : his, xg]));
     };
     this.info.replaceChildren(h('div', 'none', t('b', '', T.none), t('p', '', T.why)), ...(L.length ? [h('ul', 'deeds', ...L.map(told))] : [])); this.list.replaceChildren();

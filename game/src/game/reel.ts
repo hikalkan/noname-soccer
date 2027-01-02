@@ -1,6 +1,7 @@
 import { hypot, smooth } from '../core/math.ts';
 import { F } from './field.ts';
 import { plan, Tape, weight, type Goal, type P3, type Strike, type Take } from './highlight.ts';
+import { moment, stamp } from './ledger.ts';
 import { worth } from './savecut.ts';
 import { G, type Sim } from './sim.ts';
 import type { Ev, KickKind, Pl, Save, SaveKind } from './types.ts';
@@ -27,7 +28,7 @@ export type Kind = 'goal' | 'save' | 'line' | 'post' | 'miss';
 export interface Kick { id: number; f: number; kind: KickKind; power: number; hot: boolean; fine: boolean; pen: boolean; v: number; x: number; z: number }
 /** What has happened and whose moment it was, with the minute and the score of then. strike = what the cameras want to know: `line` is the frame it is all about, `gk` whoever has to be seen beside the ball then: the man it beat, or the one who has kept it out */
 export interface Moment {
-  kind: Kind; hero: Pick<Pl, 'team' | 'idx'>; min: number; /** in the shoot-out */ so: boolean; score: [number, number]; /** 0 .. 1 */ worth: number; /** a goal: how late it came, if the match was open before it or is after it, 0 .. 1 */ late: number; strike: Strike; /** null = nobody has struck it, it came off somebody */ kick: Kick | null; /** how fast the ball came, m/s */ v: number;
+  kind: Kind; hero: Pick<Pl, 'team' | 'idx'>; min: number; /** that minute as it is written, 45+2. Empty in the shoot-out */ when: string; /** in the shoot-out */ so: boolean; score: [number, number]; /** 0 .. 1 */ worth: number; /** a goal: how late it came, if the match was open before it or is after it, 0 .. 1 */ late: number; strike: Strike; /** null = nobody has struck it, it came off somebody */ kick: Kick | null; /** how fast the ball came, m/s */ v: number;
   /** a goal of the match, not one of the shoot-out */ ev?: Goal; save?: { kind: SaveKind; caught: boolean; out?: Save['out'] }; /** it was the bar */ bar?: boolean;
 }
 /** pictures taken out of the recording of actors.ts: every joint of everybody, and the ball. from = the number of the first */
@@ -88,7 +89,7 @@ export class Reel {
   private sent(id: number, f: number, most = FLIGHT) { for (let i = this.kicks.length - 1; i >= 0; i--) { const k = this.kicks[i]; if (k.id === id) return f - k.f <= most ? k : null; } return null; }
   /** gx = the goal it went for, by = the man beside the ball at the end */
   private put(S: Sim, kind: Kind, hero: Pl, worth: number, kick: Kick | null, line: number, gx: number, by: Pl, more: Partial<Moment> = {}) {
-    if (worth >= BAR) this.wait.push({ kind, hero: { team: hero.team, idx: hero.idx }, min: Math.max(1, Math.ceil(S.minute)), so: !!S.so, score: [S.score[0], S.score[1]], worth: Math.min(1, worth), late: 0, kick, v: speed(this.v), strike: { who: kick?.id ?? hero.id, hit: kick ? Math.min(kick.f, line - 2) : line - 30, line, s: Math.sign(gx), gk: by.id }, ...more });
+    if (worth >= BAR) this.wait.push({ kind, hero: { team: hero.team, idx: hero.idx }, min: Math.max(1, Math.ceil(S.minute)), when: S.so ? '' : stamp(moment(S)), so: !!S.so, score: [S.score[0], S.score[1]], worth: Math.min(1, worth), late: 0, kick, v: speed(this.v), strike: { who: kick?.id ?? hero.id, hit: kick ? Math.min(kick.f, line - 2) : line - 30, line, s: Math.sign(gx), gk: by.id }, ...more });
   }
   private goal(e: Goal, S: Sim, f: number) {
     const n = (this.tally.get(e.by.id) ?? 0) + (e.own ? 0 : 1), last = this.kicks.at(-1); this.tally.set(e.by.id, n); const k = (e.own ? null : this.sent(e.by.id, f)) ?? (last && f - last.f <= FLIGHT ? last : null);

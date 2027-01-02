@@ -24,8 +24,12 @@ export interface Spell { period: number; m: number; ran: number[]; push: [number
 const BASE = [0, 45, 90, 105], FULL = [45, 45, 15, 15];
 /** minutes of a period without what is added */
 export const minutes = (period: number) => FULL[period - 1];
-/** the minute as it is written: 45+2 */
+/** how late it is in a match right now. Not for the shoot-out: no clock runs there */
+export const moment = ({ period, time, len }: Pick<Sim, 'period' | 'time' | 'len'>): Moment => ({ period, m: (time / len) * FULL[period - 1] });
+/** the minute as it is written, everywhere but on the running clock: 45+2 */
 export const stamp = ({ period, m }: Moment) => { const p = period - 1, n = Math.max(1, Math.ceil(m)); return n > FULL[p] ? `${BASE[p] + FULL[p]}+${n - FULL[p]}` : String(BASE[p] + n); };
+/** when a shot is told to have been: one that went in has the minute of its goal, like the score, also if it was struck just before that minute began */
+export const dated = (s: Shot, goals: readonly Goal[]): Moment => (s.end === 'goal' ? goals.find((g) => g.shot === s)?.at : null) ?? s.at;
 
 /** Pressure, 0..1: how near to the goal it attacks a side has the ball. Nothing further away than FAR metres, all of it from NEAR on */
 const FAR = 46, NEAR = 15;
@@ -49,7 +53,6 @@ export class Ledger {
   xg(team: number) { return this.shots.reduce((s, q) => s + (q.team === team ? q.xg : 0), 0); }
 
   // ------------------------------------------------------------------ shots
-  private now(S: Sim): Moment { return { period: S.period, m: (S.time / S.len) * FULL[S.period - 1] }; }
   private place(S: Sim, team: number, at = S.ball) { const d = S.dir[team]; return { x: at.x * d, z: at.z * d }; }
 
   private hear(e: Ev, S: Sim) {
@@ -66,7 +69,7 @@ export class Ledger {
     }
   }
   private open(S: Sim, by: Pl) {
-    this.seen = S.lastShot; const l = look(S, by), p = this.place(S, by.team), shot: Shot = { team: by.team, by: by.idx, at: this.now(S), ...p, look: l, xg: xg(l), end: 'lost', to: p, on: false, post: false, turned: false, foe: -1 };
+    this.seen = S.lastShot; const l = look(S, by), p = this.place(S, by.team), shot: Shot = { team: by.team, by: by.idx, at: moment(S), ...p, look: l, xg: xg(l), end: 'lost', to: p, on: false, post: false, turned: false, foe: -1 };
     this.shots.push(shot); this.live = { shot, t: S.now, end: null }; const w = this.spells.at(-1); if (w) w.push[by.team][w.ran.length - 1] += SHOT * shot.xg;
   }
   /** something has happened to the ball that is on its way */
@@ -76,7 +79,7 @@ export class Ledger {
   private follow(S: Sim) { const L = this.live; if (L && (S.phase !== 'play' || S.ball.owner || S.now - L.t > LONG)) this.close(S, S.phase === 'play' ? S.ball.owner : null); }
   /** The match says whose goal it is. It is the end of his shot if that ball was still on its way, or went in off somebody who tried to stop it */
   private goal(e: Extract<Ev, { e: 'goal' }>, S: Sim) {
-    const b = S.ball, s = this.shots.at(-1), his = !e.own && s?.team === e.team && s.by === e.by.idx && (!!b.shot || b.last?.team !== e.team), at = this.now(S), from = this.place(S, e.team, { ...b, ...this.last }); this.goals.push({ team: e.team, by: e.by.idx, own: e.own, pen: e.pen && !e.own, at, shot: his ? s : null, ...from });
+    const b = S.ball, s = this.shots.at(-1), his = !e.own && s?.team === e.team && s.by === e.by.idx && (!!b.shot || b.last?.team !== e.team), at = moment(S), from = this.place(S, e.team, { ...b, ...this.last }); this.goals.push({ team: e.team, by: e.by.idx, own: e.own, pen: e.pen && !e.own, at, shot: his ? s : null, ...from });
     if (his) { s.end = 'goal'; s.to = this.place(S, e.team); s.foe = -1; this.live = null; }
   }
 

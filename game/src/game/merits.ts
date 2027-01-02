@@ -1,6 +1,6 @@
 // Who has stood out in a match, and what for. Nothing but what really happened, out of the two books of the match (ledger.ts, territory.ts): no marks out of ten, nothing about fame, strength or who has won.
 // To choose, everything is counted in goals: a goal is one, a save is worth what the shot was worth (its xG), and so on. That number is for choosing only, the screen shows the deeds and their own sums.
-import type { Ledger, Moment, Shot } from './ledger.ts';
+import { dated, type Ledger, type Moment, type Shot } from './ledger.ts';
 import type { Pass, Territory } from './territory.ts';
 import type { Pl } from './types.ts';
 
@@ -27,7 +27,7 @@ function judge(p: Pl, book: Ledger, field: Territory): Standout {
   const { team, idx, id } = p, deeds: Deed[] = [], add = (kind: Kind, n: number, worth: number, o: Partial<Deed> = {}) => { if (n) deeds.push({ kind, n, of: 0, worth, at: [], shots: [], passes: [], ...o }); };
   const mine = book.goals.filter((g) => g.by === idx && (g.own ? g.team !== team : g.team === team)), goals = mine.filter((g) => !g.own), past = idx ? [] : book.goals.filter((g) => g.team !== team && !g.own);
   add('goal', goals.length, goals.reduce((s, g) => s + (g.pen ? WORTH.pen : WORTH.goal), 0), { at: goals.map((g) => g.at), shots: goals.flatMap((g) => g.shot ?? []) });
-  const fed = field.made.filter((q) => q.team === team && q.by === idx), led = (kind: 'assist' | 'key', passes: Pass[], worth: (L: Shot[]) => number) => { const shots = passes.map((q) => q.shot!); add(kind, passes.length, worth(shots), { at: shots.map((s) => s.at), shots, passes }); };
+  const fed = field.made.filter((q) => q.team === team && q.by === idx), led = (kind: 'assist' | 'key', passes: Pass[], worth: (L: Shot[]) => number) => { const shots = passes.map((q) => q.shot!); add(kind, passes.length, worth(shots), { at: shots.map((s) => dated(s, book.goals)), shots, passes }); };
   led('assist', fed.filter((q) => q.shot!.end === 'goal'), (L) => L.length * WORTH.assist); led('key', fed.filter((q) => q.shot!.end !== 'goal'), (L) => sum(L) * WORTH.key);
   // a save is a shot that was going in, the match has looked at its way. What else a keeper gets his hands on is no goal he has prevented
   if (!idx) { const shots = book.shots.filter((s) => s.team !== team && s.end === 'save' && s.on); add('save', shots.length, sum(shots), { of: book.goals.filter((g) => g.team !== team).length, at: shots.map((s) => s.at), shots }); }
