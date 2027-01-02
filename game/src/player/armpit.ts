@@ -29,6 +29,9 @@ const ROUND = [-0.3, 0.3] as const;
 const SWELL = 0.06;
 /** An arm that goes up across his breast does not take its armpit along into the ribs: no further inwards than this, m */
 const RIBS = 0.03;
+/** Only a little slack across the ribs when an arm spreads out sideways.
+ * Overhead the seam is free to rise again, as when showing a card. */
+const SLACK = 0.008;
 /** the bones of one side: those in the sleeve, the web between arm and trunk, the flank on his chest, what of it hangs on his back, and the cap over the shoulder */
 const COUNT = TURNS.length + 4, SHIRT = 1;
 
@@ -74,13 +77,14 @@ export class Armpits {
       sleeve[0].matrixAutoUpdate = true; sleeve[0].updateMatrix = () => {
         const q = arm.quaternion, axis = AXIS[s]; let turn = -m * 2 * Math.atan2(q.x * axis.x + q.y * axis.y, q.w); turn -= TAU * Math.ceil((turn - MOST) / TAU);      // about its own length. What is left of the arm without it is the shortest way up there
         _s.copy(q).multiply(_t.setFromAxisAngle(axis, m * turn)); sleeve.forEach((b, i) => { b.quaternion.copy(_s).multiply(_t.setFromAxisAngle(axis, -m * turn * TURNS[i])); b.matrix.compose(b.position, b.quaternion, ONE); });
-        const high = _v.copy(axis).applyQuaternion(q).applyQuaternion(clav.quaternion).y, up = smooth(...UP, high), round = smooth(...ROUND, high); this.up.setComponent(s, up);
+        const high = _v.copy(axis).applyQuaternion(q).applyQuaternion(clav.quaternion).y, spread = smooth(0.58, 0.98, m * _v.x), up = smooth(...UP, high), round = smooth(...ROUND, high); this.up.setComponent(s, up);
         cap.quaternion.identity().slerp(_s, 0.5).multiply(_t.setFromAxisAngle(axis, -m * turn * TURNS[0] * 0.5)); cap.matrix.compose(cap.position, cap.quaternion, _w.setScalar(1 + SWELL * up));
         const A = sleeve[0].matrix.elements, C = cap.matrix.elements; for (let i = 0; i < 12; i++) C[i] = lerp(((i % 5 ? 0 : 1) + A[i]) / 2, C[i], round);
         // _m: where the arm takes the cloth, seen from his chest; _v: how far the armpit has come with it
         _m.compose(clav.position, clav.quaternion, ONE).multiply(sleeve[0].matrix); _v.copy(pit).applyMatrix4(_m).sub(pit).sub(web.position); _v.x = lerp(_v.x, m * Math.max(m * _v.x, -RIBS), up);
+        _v.x -= m * Math.max(0, m * _v.x - SLACK) * spread;
         // about that armpit the web turns back, from the way the arm has it to the way it hung. All the way it keeps its size: half-way between two matrices it would shrink to half of it
-        web.quaternion.copy(clav.quaternion).multiply(sleeve[0].quaternion).slerp(NONE, up); web.matrix.compose(_w.copy(pit).applyQuaternion(web.quaternion).negate().add(pit).add(web.position).add(_v), web.quaternion, ONE);
+        web.quaternion.copy(clav.quaternion).multiply(sleeve[0].quaternion).slerp(NONE, Math.max(up, spread)); web.matrix.compose(_w.copy(pit).applyQuaternion(web.quaternion).negate().add(pit).add(web.position).add(_v), web.quaternion, ONE);
         flank.matrix.makeTranslation(_w.copy(flank.position).addScaledVector(_v, up)); waist.matrix.makeTranslation(_w.copy(waist.position).addScaledVector(_v.applyQuaternion(by.chest.quaternion), up));
         for (const b of [...sleeve, web, flank, waist, cap]) b.matrixWorldNeedsUpdate = true;
       };

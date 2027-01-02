@@ -53,7 +53,7 @@ const HEIGHTS = Array.from({ length: 21 }, (_, i) => 1.1 + i * 0.02), notch = (m
   const Q = new Map(m.shirt.map((i) => [i, m.point(i, k).applyMatrix4(m.seen)])), out = HEIGHTS.map(() => 0); let long = 0;
   for (let t = 0; t < m.ix.length; t += 3) { const T = [Q.get(m.ix[t]), Q.get(m.ix[t + 1]), Q.get(m.ix[t + 2])]; if (!T.every((p) => p)) continue; for (let e = 0; e < 3; e++) {
     const a = T[e]!, b = T[(e + 1) % 3]!; if (SD[s] * a.x > 0.1) long = Math.max(long, a.distanceTo(b)); HEIGHTS.forEach((h, n) => { if ((a.y - h) * (b.y - h) >= 0) return; const u = (h - a.y) / (b.y - a.y); if (Math.abs(a.z + (b.z - a.z) * u) < 0.06) out[n] = Math.max(out[n], SD[s] * (a.x + (b.x - a.x) * u)); });
-  } } const end = out.length - 1; return { deep: Math.max(...out.map((x, i) => out[0] + ((out[end] - out[0]) * i) / end - x)), long };
+  } } const end = out.length - 1; return { out, deep: Math.max(...out.map((x, i) => out[0] + ((out[end] - out[0]) * i) / end - x)), long };
 };
 
 /** The flank one sees between hip and armpit, triangle by triangle in the resting body: how large it is, and how its way up is made of its two edges */
@@ -87,6 +87,19 @@ for (const m of [PLAYER, KEEPER]) {
 }
 
 console.log('\n3. DİK KALKAN KOL: kolun altındaki çizgi bel ile kol ağzı arasında ne kadar geri kalır, omuz ne kadar yassılır, en uzun kenar  (parantezde önce)');
+// A level arm must leave the shirt below it close to the ribs. Measure both
+// flanks in chest space, from 1.24 to 1.30 m, before the sleeve begins.
+for (const m of MEN) {
+  let width = 0;
+  for (const arA of [84, 88, 92]) {
+    m.pose(toPose({ arA, arF: 2, foF: 8 }));
+    for (const s of [0, 1]) {
+      const { out } = notch(m, s, 1);
+      HEIGHTS.forEach((y, i) => { if (y >= 1.24 && y <= 1.30) width = Math.max(width, out[i]); });
+    }
+  }
+  ok(who(m) + ': the sleeve does not pull the ribs out', width > 0.175 && width < 0.228, mm(width));
+}
 const UP = [['ref_card', 1.5, 1], ['ref_indirect', 2, 1], ['flag_offside', 0.8, 1], ['ref_count', 0.8, 0]] as const; for (const m of MEN) for (const [clip, t, s] of [['ref_card', 0.86, 1] as const, ...UP]) {
   m.pose(sampleClip(CLIPS[clip], t, newPose())); const [a, b] = [notch(m, s, 0), notch(m, s, 1)], [x, y] = [thick(m, s, 0), thick(m, s, 1)];
   ok(`${who(m)}, ${clip} ${t.toFixed(2)} s`, m.high(s) > 0.85 && b.deep < 0.025 && y > 0.75 && y > x && b.long < a.long * 1.1, `çentik ${cm(b.deep)} (${cm(a.deep)}), omuz ${pc(y)} (${pc(x)}), kenar ${cm(b.long)} (${cm(a.long)})`);

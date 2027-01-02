@@ -241,6 +241,9 @@ def weights(p, part):
         r = thighs(y); W[:, B['hips']] += r
     elif part == 'shirt':
         a = sstep(-0.060, 0.065, u) * sstep(0.135, 0.078, perp) * sstep(0.12, 0.17, ax)
+        # Tether the side seam to the ribs below the shoulder. Points there
+        # are near the upper arm in the rest pose but belong to the torso.
+        a *= 1 - 0.30 * sstep(1.445, 1.323, y) * sstep(0.250, 0.194, ax)
         fo = a * sstep(-0.042, 0.042, u - UP); ha = a * sstep(-0.02, 0.02, u - UP - FO)
         side('arm', a - fo); side('fore', fo - ha); side('hand', ha)
         c = sstep(0.05, 0.16, ax) * sstep(1.28, 1.42, y) * 0.75 * (1 - a)

@@ -608,7 +608,7 @@ def build_boot(res=0.0012):
 # ---------------------------------------------------------------- kit
 TORSO = [  # y, half-width, half-depth, centre z
     (0.835, 0.202, 0.151, -0.005), (0.90, 0.199, 0.148, -0.005), (0.98, 0.189, 0.137, -0.002), (1.07, 0.179, 0.124, 0.004),
-    (1.17, 0.177, 0.121, 0.004), (1.27, 0.189, 0.129, 0.000), (1.35, 0.196, 0.133, -0.004), (1.42, 0.178, 0.118, -0.012),
+    (1.17, 0.180, 0.120, 0.004), (1.27, 0.191, 0.124, 0.001), (1.35, 0.201, 0.128, -0.002), (1.42, 0.180, 0.118, -0.010),
     (1.475, 0.130, 0.093, -0.020), (1.53, 0.080, 0.078, -0.024), (1.58, 0.070, 0.072, -0.026)]
 
 
@@ -625,14 +625,13 @@ def build_shirt(gk=False, res=0.0024):
     T = loft(TORSO)
     f.full(lambda x, y, z: T(x, y, z, 2.25), 0.0)
     for s in (1, -1):
-        f.ell((s * 0.080, 1.335, 0.066), (0.082, 0.066, 0.052), 0.05)      # pecs
         f.ell((s * 0.085, 1.330, -0.085), (0.080, 0.095, 0.048), 0.05)     # lats / scapula
         sh = np.array((s * S[0], S[1], S[2]), F)
         d = np.array((s * ARM, -ARM, 0), F)
         f.cone((s * 0.045, 1.508, -0.046), (s * 0.140, 1.470, -0.030), 0.040, 0.046, 0.03)
         f.cone((s * 0.070, 1.468, -0.020), sh, 0.050, 0.0680, 0.035)
         f.ell(sh + (s * 0.004, 0.004, 0), (0.0720, 0.0700, 0.0680), 0.03)
-        f.cone(sh, sh + d * 0.215, 0.0660, 0.0598, 0.022)
+        f.cone(sh, sh + d * 0.215, 0.0660, 0.0598, 0.014)
     n1, n2, n3, n4 = Noise(41), Noise(42), Noise(43), Noise(44)
 
     def folds(x, y, z):
@@ -640,14 +639,13 @@ def build_shirt(gk=False, res=0.0024):
         # sleeve coordinates
         u = (ax - S[0]) * ARM - (y - S[1]) * ARM
         slv = sstep(0.02, 0.09, u) * sstep(0.16, 0.20, ax) * sstep(1.05, 1.20, y)
-        # diagonal pulls that radiate out of the armpit
-        px, py = ax - 0.200, y - 1.335
-        ang = np.arctan2(py, -px)
-        rad = np.sqrt(px * px + py * py)
-        pit = np.exp(-(rad / 0.16)**2) * sstep(0.01, 0.05, rad)
-        pull = np.sin(ang * 11 + n1(x * 7, y * 7, z * 7) * 3.0) * pit * 0.0034
+        # Shallow bias folds run out along the side seam. Keep them clear
+        # of the front panel, even when the arm stretches the cloth.
+        pit = np.exp(-((y - 1.337) / 0.072)**2) * sstep(0.124, 0.190, ax)
+        bias = (y - 1.331) + (ax - 0.182) * 0.45
+        pull = np.sin(bias * 115 + n1(x * 7, y * 7, z * 7) * 2.5) * pit * 0.0011
         # the cloth sinks into the furrow between shoulder and chest
-        furrow = np.exp(-(((ax - 0.152 - (1.42 - y) * 0.12) / 0.020)**2 + ((y - 1.400) / 0.055)**2)) * sstep(0.02, 0.06, z) * 0.0034
+        furrow = np.exp(-(((ax - 0.152 - (1.42 - y) * 0.12) / 0.020)**2 + ((y - 1.400) / 0.055)**2)) * sstep(0.02, 0.06, z) * 0.0018
         # it piles up over the waist, more so at the sides and in the back
         w = np.exp(-((y - 1.045) / 0.085)**2) * (0.7 + 0.5 * sstep(0.05, -0.05, z))
         waist = roll(n2(x * 4.5 + 2, y * 19 + ax * 12, z * 5)) * w * 0.0095
